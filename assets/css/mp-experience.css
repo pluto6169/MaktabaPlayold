@@ -1,0 +1,430 @@
+/* ============================================================
+   MaktabaPlay — Experience Layer (Motion + Assets UI)
+   طبقة واحدة للحركة والمؤثرات البصرية ومكوّنات الأصول:
+   الظهور التدريجي، عدّادات XP، إشعارات المكافآت، شارات الإنجاز،
+   سلاسل الأيام، رسوم الحالات، وزر الصوت الموحّد.
+
+   تعتمد على متغيّرات design-system.css وتُحمَّل بعدها.
+   ============================================================ */
+
+:root {
+  /* تدرّج زمني واحد لكل الحركات */
+  --mpx-t-fast: 150ms;
+  --mpx-t-base: 240ms;
+  --mpx-t-slow: 420ms;
+  --mpx-t-celebrate: 850ms;
+  --mpx-ease: cubic-bezier(.2, .8, .25, 1);
+  --mpx-ease-out: cubic-bezier(.22, 1, .36, 1);
+
+  /* لون الهوية الناقص في النظام: العنابي الوردي من الشعار */
+  --mp-rose: #a11d4b;
+  --mp-rose-soft: rgba(161, 29, 75, .16);
+}
+
+/* ── ظهور الأقسام ── */
+[data-mpx-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--mpx-t-slow) var(--mpx-ease),
+    transform var(--mpx-t-slow) var(--mpx-ease);
+  transition-delay: calc(var(--i, 0) * 55ms);
+  will-change: opacity, transform;
+}
+[data-mpx-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* دخول الصفحة */
+.mpx-page-in {
+  animation: mpx-page-in var(--mpx-t-slow) var(--mpx-ease) both;
+}
+@keyframes mpx-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── رسم اللعبة (Game Identity) ── */
+.mpx-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.mpx-art--fit { height: 100%; }
+
+/* ── رسوم الحالات (UI Illustrations) ── */
+.mpx-illu {
+  display: block;
+  width: min(210px, 62%);
+  height: auto;
+  margin: 0 auto 10px;
+  object-fit: contain;
+}
+.mpx-illu--sm { width: 96px; margin-bottom: 8px; }
+.mpx-illu--xs { width: 56px; margin-bottom: 0; filter: drop-shadow(0 6px 14px rgba(2, 6, 16, .45)); }
+
+/* ── شعارات الشارات ── */
+.mpx-badge-art {
+  width: 100%;
+  max-width: 74px;
+  height: 62px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 4px;
+}
+.mpx-badge-art--locked {
+  filter: grayscale(1) brightness(.75);
+  opacity: .42;
+}
+.mpx-badge-art--xp { height: 74px; }
+
+/* ── XP وستريك ── */
+.mpx-xp-art {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+  flex: none;
+}
+.mpx-xp-art--lg { width: 82px; height: 82px; }
+
+.mpx-streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--mp-line);
+  background: linear-gradient(135deg, var(--mp-rose-soft), rgba(6, 182, 212, .06));
+}
+.mpx-streak__art {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex: none;
+  animation: mpx-bob 3.8s ease-in-out infinite;
+}
+.mpx-bridge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--mp-line);
+  background: linear-gradient(135deg, var(--mp-rose-soft), rgba(6, 182, 212, .06));
+}
+.mpx-bridge b { font-size: 14px; }
+.mpx-bridge small { display: block; color: #93a7bd; font-size: 11px; }
+.mpx-bridge img { width: 92px; height: 74px; object-fit: contain; flex: none; }
+
+.mpx-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mpx-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 192, 106, .35);
+  background: rgba(232, 192, 106, .09);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f0d69a;
+  animation: mpx-badge-in 420ms var(--mpx-ease-out) both;
+}
+.mpx-badge-pill img { width: 26px; height: 22px; object-fit: contain; }
+
+@keyframes mpx-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes mpx-badge-in {
+  0% { opacity: 0; transform: scale(.82) translateY(6px); }
+  65% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ── شريط التقدم المتحرّك ── */
+.mpx-bar > i,
+[data-mpx-bar] > i {
+  transition: width var(--mpx-t-celebrate) var(--mpx-ease-out);
+}
+
+/* ── إشعار مكافأة ── */
+.mpx-toast {
+  position: fixed;
+  inset-inline-end: 18px;
+  bottom: 18px;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(232, 192, 106, .34);
+  background: linear-gradient(150deg, #14203a 0%, #0b1424 100%);
+  box-shadow: 0 22px 50px rgba(2, 6, 16, .6);
+  color: #e9f1fa;
+  transform: translateY(22px) scale(.97);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--mpx-t-base) var(--mpx-ease-out),
+    opacity var(--mpx-t-base) var(--mpx-ease-out);
+}
+.mpx-toast.is-in {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+.mpx-toast img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+.mpx-toast__body { min-width: 0; }
+.mpx-toast__body b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.35;
+}
+.mpx-toast__body small {
+  display: block;
+  font-size: 11.5px;
+  color: #9fb3c8;
+  line-height: 1.6;
+}
+.mpx-toast__body em {
+  font-style: normal;
+  font-size: 11px;
+  color: #f0d69a;
+  font-weight: 700;
+}
+
+/* ── احتفال الترقية ── */
+.mpx-levelup {
+  position: fixed;
+  inset: 0;
+  z-index: 940;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(232, 192, 106, .18), transparent 62%);
+  opacity: 0;
+  transition: opacity var(--mpx-t-base) var(--mpx-ease);
+}
+.mpx-levelup.is-in { opacity: 1; }
+.mpx-levelup__card {
+  text-align: center;
+  padding: 20px 26px;
+  border-radius: 22px;
+  border: 1px solid rgba(232, 192, 106, .4);
+  background: rgba(11, 20, 36, .96);
+  box-shadow: var(--mp-shadow-lg);
+  transform: scale(.9);
+  transition: transform var(--mpx-t-celebrate) var(--mpx-ease-out);
+}
+.mpx-levelup.is-in .mpx-levelup__card { transform: none; }
+.mpx-levelup__art {
+  width: 96px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 6px;
+}
+.mpx-levelup__card b {
+  display: block;
+  font-size: 26px;
+  color: #f0d69a;
+  font-weight: 800;
+}
+.mpx-levelup__card span { font-size: 12.5px; color: #a8b8ce; }
+
+/* ── زر الصوت الموحّد ── */
+.mpx-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mp-line, #1e2b42);
+  background: rgba(255, 255, 255, .03);
+  color: #c7d6e8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--mpx-t-fast), border-color var(--mpx-t-fast), color var(--mpx-t-fast);
+}
+.mpx-sound:hover {
+  border-color: rgba(6, 182, 212, .45);
+  color: #a5f3fc;
+  background: rgba(6, 182, 212, .08);
+}
+.mpx-sound:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.mpx-sound[aria-pressed="true"] { color: #fca5a5; border-color: rgba(239, 68, 68, .4); }
+.mpx-sound span { font-size: 15px; line-height: 1; }
+.mpx-sound b { font-weight: 800; }
+.mpx-sound__txt { display: inline; }
+
+/* ── زر بأيقونة أصلية ── */.mpx-iconimg {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: -4px;
+  flex: none;
+}
+.mpx-iconimg--sm { width: 16px; height: 16px; vertical-align: -3px; }
+.mpx-iconimg--lg { width: 26px; height: 26px; vertical-align: -6px; }
+
+/* ── شريط مستوى الصوت في الإعدادات ── */
+.mp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 132px;
+  height: 6px;
+  border-radius: 999px;
+  background: #24344d;
+  outline: none;
+  cursor: pointer;
+  flex: none;
+}
+.mp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #06b6d4);
+  border: 2px solid #0b1424;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+.mp-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #0b1424;
+}
+.mp-range:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
+
+/* ── رسم شاشة البدء ── */
+.mp-start__figure {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 250px);
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+.mp-start__figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .5));
+}
+
+/* ── رسم نتيجة الجولة ── */
+.mp-results__illu {
+  display: block;
+  width: 96px;
+  height: auto;
+  margin: -4px auto 8px;
+  object-fit: contain;
+}
+.mp-results__xp .mpx-xp-art { width: 46px; height: 46px; }
+.mp-results__badge img {
+  width: 22px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: -4px;
+}
+.mp-results__levelbar {
+  height: 6px;
+  border-radius: 999px;
+  background: #16233a;
+  border: 1px solid #24344c;
+  overflow: hidden;
+  width: min(320px, 100%);
+  margin: 8px auto 0;
+}
+.mp-results__levelbar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #06b6d4);
+}
+
+/* ── شعار الماركة ── */.mpx-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex: none;
+  display: block;
+}
+
+/* الشعار الأصلي فيه هامش شفاف واسع؛ التكبير البصري لا يعدّل الملف */
+.mp-brand__mark img,
+img.brand-logo {
+  transform: scale(1.18);
+}
+
+/* إخفاء بصري عند الطبع/الحركة المخفّضة */
+@media (prefers-reduced-motion: reduce) {
+  [data-mpx-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .mpx-page-in,
+  .mpx-streak__art,
+  .mpx-badge-pill { animation: none !important; }
+  .mpx-toast,
+  .mpx-levelup,
+  .mpx-levelup__card { transition: none !important; }
+  .mpx-bar > i,
+  [data-mpx-bar] > i { transition: none !important; }
+}
+
+html[data-mp-motion="reduced"] [data-mpx-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+html[data-mp-motion="reduced"] .mpx-page-in,
+html[data-mp-motion="reduced"] .mpx-streak__art,
+html[data-mp-motion="reduced"] .mpx-badge-pill { animation: none !important; }
+html[data-mp-motion="reduced"] .mpx-toast,
+html[data-mp-motion="reduced"] .mpx-levelup,
+html[data-mp-motion="reduced"] .mpx-levelup__card { transition: none !important; }
+html[data-mp-motion="reduced"] .mpx-bar > i,
+html[data-mp-motion="reduced"] [data-mpx-bar] > i { transition: none !important; }
+
+/* ── الموبايل ── */
+@media (max-width: 640px) {
+  .mpx-toast {
+    inset-inline: 12px;
+    inset-inline-end: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+  .mpx-illu { width: min(170px, 70%); }
+  .mpx-sound { height: 34px; padding: 0 10px; }
+  .mpx-sound__txt { display: none; }
+  .mpx-logo { width: 36px; height: 36px; }
+}
+
+@media (max-width: 380px) {
+  .mpx-toast img { width: 42px; height: 42px; }
+  .mpx-toast__body b { font-size: 13px; }
+  .mpx-badge-art { height: 54px; }
+}

@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070c15">
+  <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+  <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
   <title>موجّه المستفيدين – MaktabaPlay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/game-components.css">
   <link rel="stylesheet" href="assets/css/game-polish.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/mp-experience.css">
   <style>
     :root {
       --brand: #22c55e;
@@ -364,6 +368,7 @@
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="data/howto.js"></script>
   <script src="shared/js/howto.js"></script>
@@ -377,6 +382,16 @@
     let canvas, ctx;
     let gameRunning = false;
     let score = 0, anger = 0, timeLeft = 90, routedCount = 0;
+    /* عدادات فعلية للتوجيه — لا تُشتق من النقاط أو عدد المستفيدين */
+    let correctRoutes = 0, wrongRoutes = 0, abandonedCount = 0, ended = false;
+    let conceptMap = {};
+    const NEED_CONCEPT = { book: 'circulation', search: 'reference-interview', internet: 'e-resource', return: 'circulation' };
+    function recordNeed(need, ok) {
+      const cid = NEED_CONCEPT[need] || 'reference-interview';
+      if (!conceptMap[cid]) conceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
+      conceptMap[cid].attempts++;
+      if (ok) conceptMap[cid].correct++;
+    }
     let diffLevel = 2;
     const diffTime = () => diffLevel === 1 ? 120 : diffLevel === 3 ? 70 : 90;
     let patrons = [], particles = [], floatTexts = [];
@@ -1221,6 +1236,8 @@
             spawnFloat(p.x, p.y - 30, '-20 😤', '#ef4444');
             score = Math.max(0, score - 20);
             anger = Math.min(100, anger + 8);
+            abandonedCount++;
+            recordNeed(p.type.need, false);
             updateHUD();
             patrons.splice(i, 1);
             if (anger >= 100) endGame(false);
@@ -1261,9 +1278,15 @@
             if (z.accepts.includes(selectedPatron.type.need)) {
               routePatron(selectedPatron, z);
               explainRoute(selectedPatron, z, true);
+              correctRoutes++;
+              recordNeed(selectedPatron.type.need, true);
+              if (window.MPSfx) window.MPSfx.feedback('correct');
               showToast('✓ توجيه صحيح! +100');
             } else {
               explainRoute(selectedPatron, z, false);
+              wrongRoutes++;
+              recordNeed(selectedPatron.type.need, false);
+              if (window.MPSfx) window.MPSfx.feedback('wrong');
               showToast('✗ قسم خطأ! -30 😠 الغضب يرتفع!', '#ef4444');
               spawnFloat(selectedPatron.x, selectedPatron.y - 30, '-30 😤', '#ef4444');
               score = Math.max(0, score - 30);
@@ -1373,6 +1396,7 @@
       document.getElementById('startScreen').classList.add('hidden');
       patrons = []; particles = []; floatTexts = [];
       score = 0; anger = 0; timeLeft = diffTime(); routedCount = 0;
+      correctRoutes = 0; wrongRoutes = 0; abandonedCount = 0; ended = false; conceptMap = {};
       selectedPatron = null; gameRunning = true;
       updateHUD();
 
@@ -1397,23 +1421,32 @@
     }
 
     function endGame(timeUp) {
+      if (ended) return; // منع تسجيل النتيجة أكثر من مرة
+      ended = true;
       gameRunning = false;
       clearInterval(gameTimer); clearInterval(spawnTimer);
       document.getElementById('gameOverScreen').classList.add('hidden');
 
-      const accuracy = routedCount ? Math.min(100, Math.round(score / (routedCount * 100) * 100)) : 0;
+      const attempts = correctRoutes + wrongRoutes + abandonedCount;
+      const accuracy = attempts ? Math.round(correctRoutes / attempts * 100) : 0;
       const chaos = !timeUp && anger >= 100;
-      if (window.ML) ML.progress.record('traffic', { score: score, correct: routedCount, total: Math.max(routedCount, 1), level: 2 });
+      if (window.ML) ML.progress.record('traffic', { score: score, correct: correctRoutes, total: Math.max(1, attempts), level: diffLevel });
       if (window.maktabaAuth) window.maktabaAuth.updateScore('traffic', score);
       MPGame.results({
         score: score,
-        correct: routedCount,
-        total: Math.max(1, routedCount),
+        correct: correctRoutes,
+        total: Math.max(1, attempts),
+        attempts: attempts,
+        wrong: wrongRoutes,
+        timeouts: abandonedCount,
+        firstTryCorrect: correctRoutes,
         accuracy: accuracy,
+        resultType: 'accuracy',
+        conceptResults: Object.keys(conceptMap).map(k => conceptMap[k]),
         time: diffTime() + ' ث',
-        level: 2,
+        level: diffLevel,
         title: chaos ? 'فوضى! المكتبة غاضبة 😤' : score >= 700 ? 'أداء ممتاز — مكتبي محترف! 🏆' : 'انتهى الوقت 👏',
-        note: 'وجّهت ' + routedCount + ' مستفيدًا، ومؤشر الغضب وصل ' + Math.round(anger) + '%.',
+        note: 'توجيهات صحيحة: ' + correctRoutes + ' · خاطئة: ' + wrongRoutes + ' · مستفيدون انصرفوا بلا خدمة: ' + abandonedCount + ' · الغضب ' + Math.round(anger) + '%.',
         next: false
       });
     }
@@ -1516,6 +1549,7 @@
     id: 'traffic',
     title: 'موجّه المستفيدين',
     icon: '🧭',
+    art: 'pics/Game Identity/Traffic Controller.png',
     field: 'خدمات المستفيدين',
     tagline: 'اسمع طلب المستفيد ووجّهه إلى القسم الصحيح قبل أن يغضب.',
     intro: 'مستفيدون يدخلون المكتبة ولكل واحد حاجة مختلفة. اضغط الشخص ثم القسم المناسب؛ التوجيه الصحيح يزيد نقاطك والخطأ يرفع مؤشر الغضب.',

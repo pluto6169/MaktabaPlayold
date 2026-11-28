@@ -45,6 +45,10 @@
   // --- game state ---
   let wave = 1, score = 0, lives = 3, curBook = null, timerInt = null, maxT = 15, timeR = 15, combo = 0, animId = null;
   let diffLevel = 2;
+  /* عدادات فعلية لكل محاولة — لا تُشتق من رقم الموجة أو القلوب */
+  let attempts = 0, correctCount = 0, wrongCount = 0, timeoutsCount = 0;
+  let ended = false, usedBooks = [];
+  const RACE_CONCEPT = 'ddc-main-classes';
 
   // --- character state ---
   const FLOOR_Y = H - 40;
@@ -323,8 +327,11 @@
 
   function nextBook() {
     if (lives <= 0) { endGame(); return; }
-    const av = BDB.filter(b => b !== curBook);
-    curBook = av[Math.floor(Math.random() * av.length)];
+    // لا يتكرر الكتاب قبل استنفاد المجموعة المتاحة
+    let pool = BDB.filter(b => usedBooks.indexOf(b.title) === -1);
+    if (!pool.length) { usedBooks = []; pool = BDB.slice(); }
+    curBook = pool[Math.floor(Math.random() * pool.length)];
+    usedBooks.push(curBook.title);
     document.getElementById('btit').textContent = curBook.title;
     document.getElementById('bhin').textContent = curBook.hint;
     document.querySelectorAll('.cb').forEach(b => { b.classList.remove('correct', 'wrong'); b.disabled = false; });
@@ -352,7 +359,10 @@
   function checkAns(num, btn) {
     clearInterval(timerInt);
     document.querySelectorAll('.cb').forEach(b => b.disabled = true);
+    attempts++;
     if (num === curBook.cat) {
+      if (window.MPSfx) window.MPSfx.feedback('correct');
+      correctCount++;
       btn.classList.add('correct');
       combo++;
       const bonus = Math.floor(timeR * 10);
@@ -377,7 +387,9 @@
   }
 
   function handleWrong(btn, isT) {
+    if (window.MPSfx) window.MPSfx.feedback('wrong');
     combo = 0;
+    if (isT) { attempts++; timeoutsCount++; } else { wrongCount++; }
     if (btn) btn.classList.add('wrong');
     document.querySelectorAll('.cb').forEach(b => {
       if (b.querySelector('.cn')?.textContent === curBook.cat) b.classList.add('correct');
@@ -391,18 +403,26 @@
   }
 
   function endGame() {
+    if (ended) return; // منع تسجيل النتيجة أكثر من مرة
+    ended = true;
     clearInterval(timerInt); cancelAnimationFrame(animId);
-    const total = Math.max(1, wave - 1 + (3 - lives));
-    if (window.ML) ML.progress.record('race', { score: score, correct: Math.max(0, wave - 1), total: total, level: 2 });
+    const total = Math.max(1, attempts);
+    if (window.ML) ML.progress.record('race', { score: score, correct: correctCount, total: total, level: 2 });
     if (window.maktabaAuth) { try { window.maktabaAuth.updateScore('race', score); } catch (e) { } }
     document.getElementById('rs').classList.remove('show');
     MPGame.results({
       score: score,
-      correct: Math.max(0, wave - 1),
+      correct: correctCount,
       total: total,
-      level: 2,
+      attempts: attempts,
+      wrong: wrongCount,
+      timeouts: timeoutsCount,
+      firstTryCorrect: correctCount,
+      resultType: 'accuracy',
+      conceptResults: [{ conceptId: RACE_CONCEPT, attempts: attempts, correct: correctCount }],
+      level: diffLevel,
       title: lives <= 0 ? 'اصطدمت بالعقبة 🏁' : 'انتهى السباق 🏁',
-      note: 'وصلت إلى الموجة ' + wave + ' — كل فئة خاطئة كانت فرصة لمراجعة DDC.'
+      note: 'أجبت عن ' + attempts + ' كتابًا: ' + correctCount + ' صحيحة، ' + wrongCount + ' خاطئة، ' + timeoutsCount + ' انتهت بالوقت.'
     });
   }
 
@@ -410,6 +430,8 @@
     clearInterval(timerInt); cancelAnimationFrame(animId);
     document.getElementById('rs').classList.remove('show');
     wave = 1; score = 0; combo = 0; parts = []; shards = [];
+    attempts = 0; correctCount = 0; wrongCount = 0; timeoutsCount = 0;
+    ended = false; usedBooks = []; curBook = null;
     lives = diffLevel === 1 ? 4 : diffLevel === 3 ? 2 : 3;
     bgOff = 0; obstX = W + 80; breaking = false; stumbling = false; frameC = 0;
     charY = CHAR_GROUND;
@@ -420,6 +442,7 @@
     id: 'race',
     title: 'سباق التصنيف',
     icon: '🏁',
+    art: '../../pics/Game Identity/Classification Race.png',
     field: 'تصنيف ديوي',
     tagline: 'اجرِ بين رفوف المكتبة واختر فئة DDC الصحيحة قبل العقبة.',
     intro: 'كل موجة تعرض كتابًا وتلميحًا لموضوعه. اختر الفئة الرئيسية الصحيحة لتكسر العقبة وتتقدم؛ والخطأ يفقدك قلبًا.',

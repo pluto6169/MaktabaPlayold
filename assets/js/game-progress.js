@@ -465,6 +465,7 @@
       d: today, game: gameId, resultType: resultType,
       attempts: attempts, total: total, correct: correct,
       wrong: wrong, timeouts: timeouts, firstTryCorrect: firstTryCorrect, hintsUsed: hintsUsed,
+      performance: info.performance || null,
       xp: xp, at: Date.now()
     });
     s.activity = s.activity.slice(-400);

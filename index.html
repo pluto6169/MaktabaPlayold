@@ -5,12 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MaktabaPlay – العب وتعلم مع المكتبات</title>
+    <meta name="description" content="MaktabaPlay: تسع ألعاب عربية لتعلم علم المكتبات والمعلومات — فهرسة MARC21، تصنيف ديوي، مخطوطات، خدمات مستفيدين، وإدارة مكتبات.">
+    <meta name="theme-color" content="#070c15">
+    <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+    <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MaktabaPlay – العب وتعلم مع المكتبات">
+    <meta property="og:description" content="تسع ألعاب تعليمية في علم المكتبات والمعلومات: فهرسة، تصنيف، مخطوطات، خدمات مستفيدين، وإدارة.">
+    <meta property="og:image" content="pics/Brand Identity/maktabaplay_logo.png">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- الرابط لخط Tajawal -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
     <!-- ملف التنسيق الموحد -->
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
         /* تحسينات إضافية لصفحة الفهرس */
         .hero {
@@ -117,22 +127,55 @@
         }
 
         .game-icon {
-            font-size: 48px;
-            background: rgba(6, 182, 212, 0.1);
-            width: 80px;
-            height: 80px;
+            width: 100%;
+            height: 150px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 30px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            transition: 0.3s;
+            margin-bottom: 12px;
+            transition: transform 0.3s ease;
         }
 
-        .game-card:hover .game-icon {
-            transform: scale(1.1) rotate(5deg);
-            background: rgba(6, 182, 212, 0.2);
+        .game-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        .game-card:hover .game-icon,
+        .game-card:focus-within .game-icon {
+            transform: scale(1.045);
+        }
+
+        .game-card:focus-within {
+            border-color: rgba(6, 182, 212, 0.45);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .play-btn:focus-visible,
+        .game-card a:focus-visible {
+            outline: 2px solid #67e8f9;
+            outline-offset: 3px;
+        }
+
+        @media (hover: none) {
+            .game-card:hover {
+                transform: none;
+                box-shadow: none;
+            }
+
+            .game-card:hover .game-icon {
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .game-card,
+            .game-icon,
+            .play-btn {
+                transition: none !important;
+            }
         }
 
         .game-title {
@@ -389,9 +432,33 @@
         .home-next small { color: #9fb3c8; font-size: 11.5px; display: block; }
         .home-next .play-btn { margin-inline-start: auto; }
 
+        .hero-figure {
+            width: 132px;
+            height: auto;
+            margin: 0 auto 14px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            display: block;
+            flex: none;
+        }
+
         @media (max-width: 640px) {
             .hero-title {
                 font-size: 32px;
+            }
+
+            .hero-figure {
+                width: 104px;
+            }
+
+            .game-icon {
+                height: 128px;
             }
 
             .game-grid {
@@ -405,10 +472,10 @@
     <!-- شريط التنقل الموحد -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="brand">
-                <div class="brand-badge">مـ</div>
+            <a class="brand" href="index.html" aria-label="MaktabaPlay — الرئيسية">
+                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async">
                 <span>MaktabaPlay</span>
-            </div>
+            </a>
             <div class="nav-links">
                 <a href="index.html" class="active">الرئيسية</a>
                 <a href="my-learning.html">تعلّمي</a>
@@ -425,7 +492,8 @@
     <!-- Hero Section -->
     <section class="hero">
         <div class="hero-content">
-            <div class="hero-kicker">🎮 9 ألعاب تعليمية متخصصة</div>
+            <img class="hero-figure" src="pics/UI Illustrations/game controler.png" alt="رسم يد تحكم" width="198" height="156" decoding="async">
+            <div class="hero-kicker">9 ألعاب تعليمية متخصصة</div>
             <h1 class="hero-title">تعلم علوم المكتبات بمتعة وتحدي</h1>
             <p class="hero-desc">
                 أول منصة ألعاب عربية متخصصة في علم المكتبات والمعلومات. نافس زملاءك، اجمع النقاط، واحصل على شارات
@@ -445,7 +513,7 @@
         <div class="game-grid">
             <!-- 1. لعبة هانج مان done-->
             <div class="game-card">
-                <div class="game-icon">📜</div>
+                <div class="game-icon"><img src="pics/Game Identity/Manuscript Hangman.png" alt="رسم لعبة هانج مان المخطوط" width="398" height="320" decoding="async"></div>
                 <div class="game-title">هانج مان المخطوط</div>
                 <div class="game-desc">
                     اختبر معرفتك بمصطلحات المخطوطات وعلوم المكتبات. احرف الكلمة قبل أن ينتهي الوقت ويحترق المخطوط!
@@ -458,7 +526,7 @@
 
             <!-- 2. السلم والتصنيف done-->
             <div class="game-card">
-                <div class="game-icon">🪜</div>
+                <div class="game-icon"><img src="pics/Game Identity/Classification Ladder.png" alt="رسم لعبة السلم والتصنيف" width="418" height="317" decoding="async"></div>
                 <div class="game-title">السلم والتصنيف</div>
                 <div class="game-desc">
                     لعبة السلم والثعبان الكلاسيكية مدمجة بأسئلة في تصنيف ديوي العشري. أجب لتصعد السلم وتجنب الثعابين!
@@ -471,7 +539,7 @@
 
             <!-- 3. محقق الكتب done-->
             <div class="game-card">
-                <div class="game-icon">🔎</div>
+                <div class="game-icon"><img src="pics/Game Identity/Book Detective.png" alt="رسم لعبة محقق الكتب" width="445" height="329" decoding="async"></div>
                 <div class="game-title">محقق الكتب (MARC21)</div>
                 <div class="game-desc">
                     العب دور المحقق واكشف الأخطاء المخفية في تسجيلات الفهرسة الآلية (MARC21) وصححها.
@@ -484,7 +552,7 @@
 
             <!-- 4. رتب الرف done-->
             <div class="game-card">
-                <div class="game-icon">📚</div>
+                <div class="game-icon"><img src="pics/Game Identity/Shelf Sorter.png" alt="رسم لعبة رتّب الرف" width="428" height="321" loading="lazy" decoding="async"></div>
                 <div class="game-title">رتّب الرف</div>
                 <div class="game-desc">
                     أرفف مكتبتك مبعثرة! اسحب وأفلت الكتب لترتيبها تصاعدياً حسب أرقام تصنيف ديوي العشري.
@@ -497,7 +565,7 @@
 
             <!-- 5. سلسلة الفهرس الشجري -->
             <div class="game-card">
-                <div class="game-icon">🧠</div>
+                <div class="game-icon"><img src="pics/Game Identity/Index Tree.png" alt="رسم لعبة الفهرس الشجري" width="407" height="302" loading="lazy" decoding="async"></div>
                 <div class="game-title">سلسلة الفهرس الشجري</div>
                 <div class="game-desc">
                     قم بتصنيف المحتوي من الأعم للأخص (من العام إلى الخاص) في نظام تصنيف المعرفة.
@@ -510,7 +578,7 @@
 
             <!-- 6.تدريب سريع-->
             <div class="game-card">
-                <div class="game-icon">🔗</div>
+                <div class="game-icon"><img src="pics/Game Identity/Quick Training.png" alt="رسم لعبة التدريب السريع" width="416" height="333" loading="lazy" decoding="async"></div>
                 <div class="game-title">تدريب سريع</div>
                 <div class="game-desc">
                     لعبتين بشكل مبسط وسهل لتنشيط الذاكرة عن بعض المصطلحات الاساسية </div>
@@ -522,7 +590,7 @@
 
             <!-- 7. مهندس المكتبة  done-->
             <div class="game-card">
-                <div class="game-icon">🃏</div>
+                <div class="game-icon"><img src="pics/Game Identity/Library Tycoon.png" alt="رسم لعبة مهندس المكتبة" width="400" height="309" loading="lazy" decoding="async"></div>
                 <div class="game-title">مهندس المكتبة</div>
                 <div class="game-desc">
                     قم بادارة المكتبة وتخصيص الميزانية باكثر شكل اقتصادي لادارة المكتبة الخاصه بك </div>
@@ -534,7 +602,7 @@
 
             <!-- 8. سباق التصنيف done-->
             <div class="game-card">
-                <div class="game-icon">⏱️</div>
+                <div class="game-icon"><img src="pics/Game Identity/Classification Race.png" alt="رسم لعبة سباق التصنيف" width="419" height="313" loading="lazy" decoding="async"></div>
                 <div class="game-title">سباق التصنيف</div>
                 <div class="game-desc">
                     يظهر لك عنوان كتاب، وعليك اختيار الفئة الرئيسية الصحيحة من تصنيف ديوي بأسرع وقت ممكن!
@@ -547,7 +615,7 @@
 
             <!-- 9. موجه المستفيدين done-->
             <div class="game-card">
-                <div class="game-icon">🚦</div>
+                <div class="game-icon"><img src="pics/Game Identity/Traffic Controller.png" alt="رسم لعبة موجّه المستفيدين" width="402" height="312" loading="lazy" decoding="async"></div>
                 <div class="game-title">موجه المستفيدين</div>
                 <div class="game-desc">
                     قم بتوجيه كل مستفيد وثقاً لما يريد القيام به في المكتبة. زد دقتك وسرعتك لتحصل على أعلى النقاط.
@@ -560,7 +628,7 @@
         </div>
 
         <!-- مسارات التعلم -->
-        <section id="paths">
+        <section id="paths" data-mpx-reveal>
             <h2 class="section-title">مسارات التعلم 🗺️</h2>
             <p style="text-align:center;color:#8fa3c0;font-size:14px;margin:-8px 0 24px">
                 تعلّم بترتيب مترابط بدل التنقل العشوائي بين الألعاب.
@@ -569,13 +637,13 @@
         </section>
 
         <!-- تقدمك المحلي -->
-        <div class="leaderboard-section">
+        <div class="leaderboard-section" data-mpx-reveal>
             <h2 class="leaderboard-title">📊 تقدمك على هذا الجهاز</h2>
             <div id="myProgressPanel" style="text-align:center;color:var(--muted)">جارٍ تحميل تقدمك…</div>
         </div>
 
         <!-- اقتباس -->
-        <div class="library-quote">
+        <div class="library-quote" data-mpx-reveal>
             <div class="quote-text" style="font-family: sans-serif;" dir="ltr">
                 "When in doubt, go to the library."
             </div>
@@ -587,14 +655,19 @@
     <!-- الفوتر الموحد -->
     <footer>
         <div class="footer-inner">
-            <div>© 2026 MaktabaPlay – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="36" height="36" loading="lazy" decoding="async" style="width:36px;height:36px">
+                <span>© 2026 MaktabaPlay – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</span>
+            </div>
             <div><a href="contact.html">اتصل بنا</a> · <a href="partners.html">شراكات</a></div>
         </div>
     </footer>
 
     <!-- Auth JS -->
     <script src="assets/auth.js"></script>
+    <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/mp-experience.js"></script>
     <script>
         (function () {
             const esc = s => String(s == null ? '' : s).replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -621,19 +694,26 @@
                 let S;
                 try { S = window.MPProgress.summary(); } catch (e) { host.textContent = 'تعذّر قراءة التخزين المحلي في هذا المتصفح.'; return; }
                 if (!S.plays && !S.xp) {
-                    host.innerHTML = `<p style="font-size:14px;line-height:1.9">
+                    host.innerHTML = `
+                        <img class="mpx-illu" src="pics/UI Illustrations/empty state.png" alt="" width="201" height="200" loading="lazy">
+                        <p style="font-size:14px;line-height:1.9">
                         لم تُسجّل أي جولة بعد. العب أي لعبة، وسيظهر هنا XP ومهاراتك وشاراتك.
                         <br><a class="play-btn" style="margin-top:12px;display:inline-flex" href="#games">اختر لعبة ←</a>
                     </p>`;
                     return;
                 }
+                const streakImg = window.MPX && S.streak ? window.MPX.streakArt(S.streak) : '';
                 host.innerHTML = `
                     <div class="home-progress">
-                        <div class="stat"><b>${n(S.xp)}</b><span>XP · ${esc(S.level.name)}</span></div>
+                        <div class="stat"><b data-mpx-count="${Number(S.xp) || 0}">${n(S.xp)}</b><span>XP · ${esc(S.level.name)}</span></div>
                         <div class="stat"><b>${S.total ? n(S.accuracy) + '%' : '—'}</b><span>دقة تراكمية</span></div>
                         <div class="stat"><b>${n(S.badges)} / ${n(S.badgesTotal)}</b><span>شارات</span></div>
                         <div class="stat"><b>${n(S.rounds)}</b><span>جولة</span></div>
                     </div>
+                    ${streakImg ? `<div class="mpx-bridge">
+                        <img src="${streakImg}" alt="" loading="lazy">
+                        <div><b>🔥 سلسلة ${n(S.streak)} ${S.streak >= 30 ? 'يومًا' : 'أيام'}</b><small>${esc(S.level.name)}${S.level.nextAt ? ' · تبقّى ' + n(S.level.toNext) + ' XP للمستوى التالي' : ''}</small></div>
+                    </div>` : ''}
                     ${S.recommend ? `
                     <div class="home-next">
                         <div>
@@ -648,8 +728,13 @@
             }
 
             document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.game-card').forEach((card, i) => {
+                    card.setAttribute('data-mpx-reveal', '');
+                    card.style.setProperty('--i', String(i > 5 ? 5 : i));
+                });
                 renderPaths();
                 renderProgress();
+                if (window.MPX) window.MPX.refresh(document);
             });
         })();
     </script>

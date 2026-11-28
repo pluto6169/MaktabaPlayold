@@ -29,6 +29,10 @@ function validate() {
   const conceptIds = new Set((conceptsData.concepts || []).map(c => c.id));
   const sourceIds = new Set(Object.keys(sourcesData.sources || {}));
 
+  if (!fs.existsSync(BANK_DIR)) {
+    console.log('لا يوجد مجلد data/question-bank بعد — بنوك الأسئلة الحالية مضمّنة داخل صفحات الألعاب. لا أخطاء للتحقق منها.');
+    return;
+  }
   const files = fs.readdirSync(BANK_DIR).filter(f => f.endsWith('.json')).sort();
   const seenIds = new Set();
   const errors = [];

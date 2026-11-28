@@ -35,17 +35,18 @@
   flex: 0 0 auto;
 }
 .mp-brand__mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  background: var(--mp-grad);
-  color: #04121a;
-  box-shadow: 0 8px 20px rgba(6, 182, 212, .28);
   flex: 0 0 auto;
 }
-.mp-brand__mark svg { width: 25px; height: 25px; display: block; }
+.mp-brand__mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
 .mp-brand__text { display: flex; flex-direction: column; line-height: 1.15; }
 .mp-brand__text b { font-size: 17px; font-weight: 800; letter-spacing: .2px; }
 .mp-brand__text small {
@@ -141,6 +142,7 @@
 }
 .mp-back:hover { border-color: rgba(34, 197, 94, .45); color: #bbf7d0; }
 .mp-back span { font-size: 16px; }
+.mp-back .mpx-iconimg { margin-inline-end: 2px; }
 
 /* ── شريط اللعبة ── */
 .mp-game-strip {
@@ -153,15 +155,22 @@
   flex-wrap: wrap;
 }
 .mp-game-strip__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
   font-size: 21px;
-  background: rgba(6, 182, 212, .1);
-  border: 1px solid rgba(6, 182, 212, .28);
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid var(--mp-line);
   flex: 0 0 auto;
+  overflow: hidden;
+}
+.mp-game-strip__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
 }
 .mp-game-strip__text { min-width: 0; }
 .mp-game-strip__title {
@@ -233,9 +242,9 @@
 @media (max-width: 640px) {
   .mp-header__bar { padding: 8px 12px; gap: 10px; }
   .mp-brand__text small { display: none; }
-  .mp-brand__mark { width: 38px; height: 38px; border-radius: 11px; }
+  .mp-brand__mark { width: 38px; height: 38px; }
   .mp-game-strip { padding: 0 12px 10px; gap: 10px; }
-  .mp-game-strip__icon { width: 34px; height: 34px; font-size: 18px; }
+  .mp-game-strip__icon { width: 36px; height: 36px; font-size: 18px; }
   .mp-game-strip__title { font-size: 15px; }
   .mp-game-strip__tagline { display: none; }
   .mp-game-strip__meta .mp-chip { display: none; }

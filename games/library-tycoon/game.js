@@ -694,10 +694,11 @@
     `;
         card.querySelector('button').addEventListener('click', () => {
           if (!hired) {
-            if (G.budget < effSal * 2) { showToast('الميزانية غير كافية للتوظيف!', 'error'); return; }
+            if (G.budget < effSal * 2) { if (window.MPSfx) window.MPSfx.feedback('wrong'); showToast('الميزانية غير كافية للتوظيف!', 'error'); return; }
             G.staff[s.id] = true; G.staffMorale[s.id] = 80;
             addFinance('توظيف: ' + s.name, 'expense', effSal);
             addLog('success', `👤 تم توظيف ${s.icon} ${s.name} (${fmt(effSal)} ج/شهر)`);
+            if (window.MPSfx) window.MPSfx.feedback('correct');
             showToast('✅ تم توظيف ' + s.name, 'success');
             if (!G.achievements.firstStaff) { G.achievements.firstStaff = true; unlockAchievement('👤', 'أول موظف'); }
           } else {
@@ -749,7 +750,7 @@
       <button class="acq-btn" ${!canBuy ? 'disabled' : ''} data-id="${item.id}">${canBuy ? 'اقتناء الآن ✅' : (!canAfford ? 'لا تكفي الميزانية' : 'غير متاح حالياً')}</button>
     `;
         card.querySelector('button').addEventListener('click', () => {
-          if (!canBuy) return;
+          if (!canBuy) { if (window.MPSfx) window.MPSfx.feedback('wrong'); return; }
           // Confirmation for expensive items
           if (item.cost >= 3000) {
             const ok = confirm(`⚠️ تأكيد الاقتناء\n\n"${item.name}"\nالتكلفة: ${fmt(item.cost)} جنيه\n\nميزانيتك بعد الشراء: ${fmt(G.budget - item.cost)} ج\n\nهل أنت متأكد؟`);
@@ -769,6 +770,7 @@
           G.score += Math.round(item.cost / 15);
           addFinance('اقتناء: ' + item.name, 'expense', item.cost);
           addLog('success', `📦 تم اقتناء "${item.name}" (+${item.qualAdd}% جودة، -${fmt(item.cost)} ج)`);
+          if (window.MPSfx) window.MPSfx.feedback('correct');
           showToast('✅ اقتناء ناجح: ' + item.name, 'success');
           floatNum('-' + fmt(item.cost) + ' ج', 'neg');
           if (item.id === 'database' && !G.achievements.firstDB) { G.achievements.firstDB = true; unlockAchievement('🖥️', 'أول قاعدة بيانات'); }
@@ -921,7 +923,32 @@
     // ═══════════════════════════════════════════════════
     //  WIN SCREEN
     // ═══════════════════════════════════════════════════
+    /* ── تسجيل المحاكاة مرة واحدة: نتيجة أداء لا نسبة إتقان أسئلة ── */
+    let simRecorded = false;
+    function recordSimulation(outcome) {
+      if (simRecorded) return;
+      simRecorded = true;
+      if (!window.MPProgress) return;
+      try {
+        window.MPProgress.recordResult({
+          gameId: 'tycoon', game: 'tycoon', sessionId: 'tycoon-' + Date.now() + '-' + outcome,
+          resultType: 'performance', score: G.score, level: G.level,
+          performance: {
+            outcome: outcome,
+            sustainability: G.budget > 0 ? 100 : 0,
+            satisfaction: Math.round(G.satisfaction),
+            quality: Math.round(G.quality),
+            collections: G.collections,
+            months: G.month - 1,
+            serviced: G.totalServiced,
+            crisisManaged: G.crisisManaged
+          }
+        });
+      } catch (e) { console.warn('Tycoon: تعذر تسجيل المحاكاة', e); }
+    }
+
     function showWinScreen() {
+      recordSimulation('win');
       const ov = document.getElementById('win-overlay');
       ov.style.opacity = '1'; ov.style.pointerEvents = 'all';
 
@@ -1125,12 +1152,8 @@
       clearInterval(gameLoop);
       if (crisisTimer) clearInterval(crisisTimer);
 
-      // الطبقة المشتركة: تُحتسب المحاكاة بالنقاط لا بعدد الإجابات
-      try {
-        if (window.MPProgress) {
-          window.MPProgress.recordResult({ game: 'tycoon', score: G.score, level: G.level });
-        }
-      } catch (e) { }
+      // الطبقة المشتركة: تُحتسب المحاكاة بفئة أداء لا بنسبة إتقان
+      recordSimulation(reason || 'closed');
 
       // Build post-mortem: what led to this loss
       const postMortem = [];
@@ -1283,24 +1306,26 @@
     // ═══════════════════════════════════════════════════
     //  LEADERBOARD
     // ═══════════════════════════════════════════════════
-    const MOCK_LB = [
-      { name: 'د. أحمد السيد', score: 18450, level: 'مكتبة وطنية' },
-      { name: 'م. سارة العمري', score: 12300, level: 'مكتبة إقليمية' },
-      { name: 'أ. خالد النصر', score: 9800, level: 'مكتبة كلية' },
-      { name: 'أنتَ', score: 0, level: 'جارٍ...', isUser: true }
-    ];
+    /* لا لوحة متصدرين عالمية: تُعرض مؤشرات أداء محلية بدل بيانات وهمية */
     function renderLeaderboard() {
       const el = document.getElementById('leaderboard-widget');
       if (!el) return;
-      MOCK_LB[3].score = G.score;
-      MOCK_LB[3].level = G.levelNames[G.level - 1];
-      const sorted = [...MOCK_LB].sort((a, b) => b.score - a.score);
-      el.innerHTML = `<div style="font-size:.68rem;font-weight:700;color:var(--warn);margin-bottom:6px">🏆 المتصدرون</div>` +
-        sorted.map((p, i) => `
-    <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px;margin-bottom:3px;background:${p.isUser ? 'rgba(34,197,94,.07)' : 'rgba(255,255,255,.015)'};border:1px solid ${p.isUser ? 'rgba(34,197,94,.2)' : 'var(--border2)'}">
-      <span style="font-size:.75rem;font-weight:800;color:${i === 0 ? 'var(--warn)' : i === 1 ? '#9ca3af' : i === 2 ? '#cd7c2a' : 'var(--muted)'}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
-      <div style="flex:1"><div style="font-size:.68rem;font-weight:700;color:${p.isUser ? 'var(--brand)' : 'var(--text)'}">${p.name}</div><div style="font-size:.58rem;color:var(--muted)">${p.level}</div></div>
-      <span style="font-size:.68rem;font-weight:800;color:var(--warn)">${fmt(p.score)}</span>
+      const best = (window.MPStorage && window.MPStorage.getBest) ? window.MPStorage.getBest('tycoon') : { best: 0, plays: 0 };
+      const rows = [
+        { icon: '⭐', label: 'نقاط هذه الجلسة', value: fmt(G.score), color: 'var(--warn)' },
+        { icon: '🏅', label: 'أفضل نتيجة لك', value: fmt(best.best || 0), color: 'var(--brand)' },
+        { icon: '💰', label: 'الاستدامة المالية', value: fmt(G.budget) + ' ج', color: G.budget > 0 ? 'var(--brand)' : 'var(--danger)' },
+        { icon: '😊', label: 'رضا المستفيدين', value: Math.round(G.satisfaction) + '%', color: 'var(--accent)' },
+        { icon: '📋', label: 'جودة الخدمة', value: Math.round(G.quality) + '%', color: 'var(--accent)' },
+        { icon: '📚', label: 'إدارة المجموعة', value: fmt(G.collections), color: 'var(--purple)' },
+        { icon: '👣', label: 'مستفيدون خُدموا', value: fmt(G.totalServiced), color: 'var(--text)' }
+      ];
+      el.innerHTML = `<div style="font-size:.68rem;font-weight:700;color:var(--warn);margin-bottom:6px">📈 مؤشرات أداء المكتبة</div>` +
+        rows.map(r => `
+    <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px;margin-bottom:3px;background:rgba(255,255,255,.015);border:1px solid var(--border2)">
+      <span style="font-size:.75rem">${r.icon}</span>
+      <div style="flex:1;font-size:.66rem;font-weight:700;color:var(--text)">${r.label}</div>
+      <span style="font-size:.68rem;font-weight:800;color:${r.color}">${r.value}</span>
     </div>`).join('');
     }
 
@@ -1402,6 +1427,7 @@
       allLogs = [];
       tickCount = 0;
       paused = false;
+      simRecorded = false;
       // Clear visitors
       if (visitorLayer) visitorLayer.innerHTML = '';
       visitorDots = [];
@@ -1732,38 +1758,12 @@
       });
     });
 ;
-/* Original inline script block 2 */
-    // تحديث لوحة الشرف
-    document.addEventListener('DOMContentLoaded', async () => {
-      const leaderboard = await window.maktabaAuth.getLeaderboard();
-      const tbody = document.getElementById('leaderboardBody');
-
-      if (leaderboard.length > 0) {
-        tbody.innerHTML = '';
-        leaderboard.slice(0, 5).forEach((entry, index) => {
-          let rankClass = 'rank-other';
-          if (index === 0) rankClass = 'rank-1';
-          else if (index === 1) rankClass = 'rank-2';
-          else if (index === 2) rankClass = 'rank-3';
-
-          const rankBadge = `<span class="rank-badge ${rankClass}">${index + 1}</span>`;
-
-          tbody.innerHTML += `
-                        <tr>
-                            <td>${rankBadge}</td>
-                            <td style="font-weight: bold; color: white;">${entry.username}</td>
-                            <td style="color: var(--accent2); font-weight: 800;">${entry.score} ⭐</td>
-                        </tr>
-                    `;
-        });
-      }
-    });
-;
 /* Original inline script block 3 */
   MPGame.init({
     id: 'tycoon',
     title: 'مهندس المكتبة',
     icon: '🏛️',
+    art: '../../pics/Game Identity/Library Tycoon.png',
     field: 'الإدارة والتخطيط',
     tagline: 'من مكتبة مدرسية صغيرة إلى مكتبة وطنية — قراراتك تبني أو تُنهي.',
     intro: 'أدر الميزانية التشغيلية والرأسمالية، وسّع المجموعات، وظّف الموظفين، وواجه الأزمات. كل قرار له أثر تراكمي على الجودة ورضا المستفيدين.',

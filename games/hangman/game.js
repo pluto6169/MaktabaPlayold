@@ -11,9 +11,9 @@ if (!window.MPUtils || !window.MPStorage || !window.MPEndScreen || !window.MPSfx
 let data = {
   questions: [
     { word:'الفهرسة', category:'الفهرسة', difficulty:'easy', hint:'عملية وصف الوثيقة ببياناتها الببليوغرافية', hint2:'تشمل التأليف والعنوان والناشر والسنة', hint3:'تنقسم إلى وصفية وموضوعية' },
-    { word:'مارك', category:'الفهرسة', difficulty:'medium', hint:'نظام قرأة الحاسوب للتسجيلات الببليوغرافية', hint2:'اختصار Machine-Readable Cataloging', hint3:'طورته مكتبة الكونجرس في الستينيات' },
+    { word:'مارك', category:'الفهرسة', difficulty:'medium', hint:'نظام قراءة الحاسوب للتسجيلات الببليوغرافية', hint2:'اختصار Machine-Readable Cataloging', hint3:'طورته مكتبة الكونجرس في الستينيات' },
     { word:'الرقم الدولي', category:'الفهرسة', difficulty:'medium', hint:'معرّف فريد للكتاب مكوّن من 13 رقماً', hint2:'ISBN اختصاره الأجنبي', hint3:'يُطبع عادةً على الغلاف الخلفي للكتاب' },
-    { word:'فيبيد', category:'الفهرسة', difficulty:'hard', hint:'قائمة موحدة لرؤوس الموضوعات مكتبة الكونجرس', hint2:'LCSH بالإنجليزية', hint3:'تستخدم لتحديد موضوعات الوثائق توحيداً' },
+    { word:'رؤوس الموضوعات', category:'الفهرسة', difficulty:'hard', hint:'صيغ موضوعية موحدة تعتمدها مكتبة الكونجرس', hint2:'LCSH بالإنجليزية', hint3:'تستخدم لتحديد موضوعات الوثائق توحيداً' },
     { word:'الببليوغرافيا', category:'الببليوغرافيا', difficulty:'medium', hint:'قائمة بمصادر حول موضوع ما', hint2:'تكون وطنية أو موضوعية أو شاملة', hint3:'تشمل بيانات الاستشهاد المرجعي الكامل' },
     { word:'التصنيف', category:'التصنيف', difficulty:'easy', hint:'ترتيب الكتب في مجموعات وفق موضوعاتها', hint2:'يتيح التجاور الموضوعي على الرفوف', hint3:'أشهر نظامين: ديوي والكونجرس' },
     { word:'ديوي', category:'التصنيف', difficulty:'easy', hint:'نظام التصنيف العشري الأشهر في العالم', hint2:'ابتكره ميلفيل ديوي عام 1876', hint3:'يقسم المعرفة إلى 10 فئات رئيسية' },
@@ -28,7 +28,7 @@ let data = {
     { word:'الخلاصة التحليلية', category:'الاستخلاص', difficulty:'hard', hint:'ملخص يتضمن تقييم الوثيقة ونقدها', hint2:'أقل شيوعاً من الإعلامي والإرشادي', hint3:'يتطلب خبرة موضوعية من المُخلِّص' },
     { word:'المخطوط', category:'المخطوطات', difficulty:'easy', hint:'كتاب مكتوب بخط اليد قبل الطباعة', hint2:'يدرسه علم الكوديكولوجيا', hint3:'تمتلك مصر مئات الآلاف منه' },
     { word:'التحقيق', category:'المخطوطات', difficulty:'medium', hint:'دراسة النص المخطوط ونقده وإصداره', hint2:'يشمل المقارنة بين النسخ المختلفة', hint3:'ينتهي بطبعة انتقادية محققة' },
-    { word:'الكولوفون', category:'المخطوطات', difficulty:'hard', hint:'معلومات في نهاية المخطوط عن الناسخ والتاريخ', hint2:'يساعد في تأريخ المخطوط ومعرفة ناسخه', hint3:'كلمة يونانية تعني "الفطرة النهائية"' },
+    { word:'الكولوفون', category:'المخطوطات', difficulty:'hard', hint:'معلومات في نهاية المخطوط عن الناسخ والتاريخ', hint2:'يساعد في تأريخ المخطوط ومعرفة ناسخه', hint3:'كلمة يونانية تعني "الخاتمة أو التذييل"' },
     { word:'الوراقة', category:'المخطوطات', difficulty:'hard', hint:'حرفة النسخ والتصحيح والتجليد عند العرب', hint2:'مزجت بين الصناعة والعلم والتجارة', hint3:'ارتبطت بازدهار الحضارة العربية الإسلامية' },
     { word:'الترميم', category:'الحفظ والصون', difficulty:'medium', hint:'إعادة الوثيقة التالفة إلى حالتها الأصلية', hint2:'يختلف عن التجديد والتحويل الرقمي', hint3:'يتطلب مواد وكيماويات خاصة' },
     { word:'الرقمنة', category:'الرقمنة', difficulty:'easy', hint:'تحويل المواد الورقية إلى صيغة رقمية', hint2:'تتيح الوصول البعيد للمجموعات', hint3:'تساعد في الحفظ والصون على المدى الطويل' },
@@ -54,7 +54,7 @@ function wordLetterKeys(word){
 function isGameModalOpen(){
   return Boolean(document.querySelector('.mp-overlay[aria-modal="true"], .hangman-modal.show, .auth-modal-overlay.show, [role="dialog"][aria-modal="true"]'));
 }
-const contentData = `<div class="content-section"><h3>📘 الفهرسة الوصفية</h3><p><strong>تعريفها:</strong> وصف الوثيقة وصفاً ببليوغرافياً دقيقاً يشمل العنوان والمؤلف والناشر وبيانات الطبعة والحجم.</p><p><strong>نظام MARC:</strong> نظام "قرأة الحاسوب للتسجيلات الببليوغرافية" الذي طورته مكتبة الكونجرس ليتيح تبادل البيانات بين المكتبات إلكترونياً.</p><p><strong>ISBD:</strong> الوصف الببليوغرافي المتدول المعياري، وهو قواعد دولية موحدة لوصف أوعية المعلومات المختلفة.</p></div><div class="content-section"><h3>🔢 نظم التصنيف</h3><p><strong>تصنيف ديوي العشري (DDC):</strong> ابتكره ميلفيل ديوي عام 1876، يقسّم المعرفة إلى 10 فئات رئيسية (000–900) وينقسم كل منها إلى 10 أقسام فرعية.</p><p><strong>التصنيف العالمي للمعلومات (UDC):</strong> مشتق من نظام ديوي مع إضافة رموز لاحقة لتفصيل الموضوع، ويشيع في المكتبات العلمية والتقنية.</p><p><strong>تصنيف الكونجرس (LC):</strong> يعتمد الحروف والأرقام، ويُستخدم في المكتبات الجامعية الكبرى.</p></div><div class="content-section"><h3>🔍 التكشيف والاستخلاص</h3><p><strong>التكشيف:</strong> تحليل محتوى الوثيقة واستخراج مصطلحاتها الدالة لتمثيلها في نظام الاسترجاع. يُعتمد الثيسوروس أداةً لضبط المصطلحات.</p><p><strong>الاستخلاص:</strong> إعداد ملخص موجز للوثيقة؛ الإعلامي يعرض النتائج، والإرشادي يصف محتوى الوثيقة دون تفصيل البيانات.</p></div><div class="content-section"><h3>📜 المخطوطات</h3><p><strong>الكوديكولوجيا:</strong> علم دراسة المخطوط كوعاء مادي (الورق، الحبر، التجليد، الزخرفة).</p><p><strong>تحقيق المخطوطات:</strong> منهج علمي لجمع نسخ المخطوط ومقارنتها وإخراج نص محقق موثوق.</p><p><strong>الكولوفون:</strong> ما يدونه الناسخ في نهاية المخطوط من اسمه وتاريخ الفراغ ومكانه.</p></div><div class="content-section"><h3>💾 الرقمنة والحفظ</h3><p><strong>الرقمنة:</strong> تحويل المجموعات المادية إلى صيغة رقمية لتوسيع نطاق الوصول وضمان الحفظ على المدى البعيد.</p><p><strong>الترميم:</strong> إعادة المواد التالفة إلى حالتها الأصلية باستخدام مواد وتقنيات متخصصة.</p></div>`;
+const contentData = `<div class="content-section"><h3>📘 الفهرسة الوصفية</h3><p><strong>تعريفها:</strong> وصف الوثيقة وصفاً ببليوغرافياً دقيقاً يشمل العنوان والمؤلف والناشر وبيانات الطبعة والحجم.</p><p><strong>نظام MARC:</strong> نظام "قراءة الحاسوب للتسجيلات الببليوغرافية" الذي طورته مكتبة الكونجرس ليتيح تبادل البيانات بين المكتبات إلكترونياً.</p><p><strong>ISBD:</strong> الوصف الببليوغرافي المتداول المعياري، وهو قواعد دولية موحدة لوصف أوعية المعلومات المختلفة.</p></div><div class="content-section"><h3>🔢 نظم التصنيف</h3><p><strong>تصنيف ديوي العشري (DDC):</strong> ابتكره ميلفيل ديوي عام 1876، يقسّم المعرفة إلى 10 فئات رئيسية (000–900) وينقسم كل منها إلى 10 أقسام فرعية.</p><p><strong>التصنيف العالمي للمعلومات (UDC):</strong> مشتق من نظام ديوي مع إضافة رموز لاحقة لتفصيل الموضوع، ويشيع في المكتبات العلمية والتقنية.</p><p><strong>تصنيف الكونجرس (LC):</strong> يعتمد الحروف والأرقام، ويُستخدم في المكتبات الجامعية الكبرى.</p></div><div class="content-section"><h3>🔍 التكشيف والاستخلاص</h3><p><strong>التكشيف:</strong> تحليل محتوى الوثيقة واستخراج مصطلحاتها الدالة لتمثيلها في نظام الاسترجاع. يُعتمد الثيسوروس أداةً لضبط المصطلحات.</p><p><strong>الاستخلاص:</strong> إعداد ملخص موجز للوثيقة؛ الإعلامي يعرض النتائج، والإرشادي يصف محتوى الوثيقة دون تفصيل البيانات.</p></div><div class="content-section"><h3>📜 المخطوطات</h3><p><strong>الكوديكولوجيا:</strong> علم دراسة المخطوط كوعاء مادي (الورق، الحبر، التجليد، الزخرفة).</p><p><strong>تحقيق المخطوطات:</strong> منهج علمي لجمع نسخ المخطوط ومقارنتها وإخراج نص محقق موثوق.</p><p><strong>الكولوفون:</strong> ما يدونه الناسخ في نهاية المخطوط من اسمه وتاريخ الفراغ ومكانه.</p></div><div class="content-section"><h3>💾 الرقمنة والحفظ</h3><p><strong>الرقمنة:</strong> تحويل المجموعات المادية إلى صيغة رقمية لتوسيع نطاق الوصول وضمان الحفظ على المدى البعيد.</p><p><strong>الترميم:</strong> إعادة المواد التالفة إلى حالتها الأصلية باستخدام مواد وتقنيات متخصصة.</p></div>`;
 
 const sections = document.querySelectorAll('.hangman-section');
 const navItems = document.querySelectorAll('.hangman-nav-item');
@@ -183,9 +183,18 @@ class HangmanGame {
     this.guessedLetters=new Set();
     this.wrongGuesses=new Set();
     this.resultRecorded=false;
+    /* جلسة من ٣ مصطلحات: الجولة الواحدة لا تكفي للحكم على إتقان مجال */
+    this.session=null;
+    this.nextTimer=null;
+  }
+
+  startSession(){
+    this.session={ size:3, done:0, correct:0, wrong:0, hintsUsed:0, letterErrors:0, scoreSum:0 };
   }
 
   reset(){
+    clearTimeout(this.nextTimer);
+    if(!this.session || this.session.done >= this.session.size) this.startSession();
     if(!data.questions.length){ 
       alert('⚠️ لا توجد أسئلة! أضف سؤالاً أولاً.');
       this.gameOver=true;
@@ -240,9 +249,9 @@ class HangmanGame {
     if(!matches){
       this.wrongGuesses.add(key);
       this.updateSVG();
-      window.MPSfx.play('wrong');
+      window.MPSfx.feedback('wrong');
     } else {
-      window.MPSfx.play('correct');
+      window.MPSfx.feedback('correct');
       this.animateRevealedLetters(key);
     }
     this.renderLetters();
@@ -302,40 +311,58 @@ class HangmanGame {
     }
     document.getElementById('streakCount').textContent = data.streak;
     this.render();
+    const s = this.session || (this.startSession(), this.session);
+    s.done++;
+    if(won) s.correct++; else s.wrong++;
+    s.hintsUsed += this.hintPenalty;
+    s.letterErrors += this.wrongGuesses.size;
+    s.scoreSum += won ? Math.max(0, 100 - this.wrongGuesses.size * 10 - this.hintPenalty * 5) : 0;
+    data.gameHistory.push({ word:this.word, won:this.won, errors:this.attemptsUsed(), time:new Date().toLocaleTimeString('ar-EG') });
+    data.stats.gamesPlayed++;
+    if(this.won) data.stats.gamesWon++;
+    updateDashboard();
+    if(s.done < s.size){
+      this.showHintMessage('✓ انتهت الجولة ' + s.done + ' من ' + s.size + ' — المصطلح التالي…');
+      this.nextTimer = setTimeout(()=>this.reset(), 1800);
+      return;
+    }
     this.recordGame();
   }
 
   recordGame(){
     if(this.resultRecorded) return;
     this.resultRecorded=true;
-    data.gameHistory.push({ word:this.word, won:this.won, errors:this.attemptsUsed(), time:new Date().toLocaleTimeString('ar-EG') });
-    data.stats.gamesPlayed++;
-    if(this.won) data.stats.gamesWon++;
-    updateDashboard();
-    const roundScore = this.won ? Math.max(0, 100 - this.wrongGuesses.size * 10 - this.hintPenalty * 5) : 0;
+    const s = this.session;
+    const attempts = s.done;
+    const roundScore = Math.round(s.scoreSum / Math.max(1, s.size));
     const stored = window.MPStorage.saveResult('hangman', {
       score: roundScore,
-      correct: this.won ? 1 : 0,
-      total: 1,
+      correct: s.correct,
+      total: Math.max(1, attempts),
+      attempts: attempts,
+      wrong: s.wrong,
+      hintsUsed: s.hintsUsed,
+      resultType: 'accuracy',
       durationSec: Math.max(0, this.timerDuration - this.timeLeft)
     });
     const term = this.getTermDetails(this.currentQuestion);
     if(window.ML){
       const lvl = this.currentQuestion.difficulty === 'hard' ? 3 : this.currentQuestion.difficulty === 'medium' ? 2 : 1;
-      ML.progress.record('hangman', { score: roundScore, correct: this.won ? 1 : 0, total: 1, level: lvl });
+      ML.progress.record('hangman', { score: roundScore, correct: s.correct, total: Math.max(1, attempts), level: lvl });
       if(!this.won) ML.review.add('hangman', { key: this.word, concept: this.currentQuestion.category + ' — ' + this.word, why: this.currentQuestion.hint });
     }
     window.MPEndScreen.show({
       gameId: 'hangman',
       score: roundScore,
-      correct: this.won ? 1 : 0,
-      total: 1,
+      correct: s.correct,
+      total: Math.max(1, attempts),
       newBest: stored.newBest,
       newBadges: stored.newBadges,
-      reviewList: this.won ? [] : [{ word: this.word, why: this.currentQuestion.hint }],
+      reviewList: s.wrong ? [{ word: this.word, why: 'المصطلح الأخير: ' + this.currentQuestion.hint }] : [],
       details: { word: this.word, definition: term.definition, source: term.source },
       onReplay: () => this.reset()
     });
+    this.startSession();
   }
 
   showHint(){
@@ -402,14 +429,14 @@ class HangmanGame {
 
   getTermDetails(question){
     const map = {
-      'الفهرسة':'cataloging','مارك':'marc21','الرقم الدولي':'std-isbn','فيبيد':'lcsh-heading',
+      'الفهرسة':'cataloging','مارك':'marc21','الرقم الدولي':'std-isbn','رؤوس الموضوعات':'lcsh-heading',
       'الببليوغرافيا':'bibliography','التصنيف':'classification','ديوي':'ddc',
       'التصنيف العالمي':'udc','الرقم التصنيفي':'class-number','التكشيف':'indexing',
       'الكشاف':'kwic','المصطلح الدال':'descriptor','الثيسوروس':'thesaurus',
       'الاستخلاص':'abstract','الملخص الإعلامي':'abstract','الخلاصة التحليلية':'abstract',
       'المخطوط':'manuscript','التحقيق':'manuscript-editing','الكولوفون':'colophon',
       'الوراقة':'wiraqa','الترميم':'conservation','الرقمنة':'digitization',
-      'الإعارة':'ill','الببليوجرافي':'bibliography','الاسترجاع':'retrieval',
+      'الإعارة':'circulation','الببليوجرافي':'bibliography','الاسترجاع':'retrieval',
       'الحاجة المعلوماتية':'information-need'
     };
     const term = window.LIBRARY_TERM_BY_ID && window.LIBRARY_TERM_BY_ID[map[question.word]]
@@ -509,7 +536,7 @@ function showPage(pageId){
 
 const game = new HangmanGame();
 document.getElementById('hintBtn')?.addEventListener('click',()=>game.showHint());
-document.getElementById('resetGameBtn')?.addEventListener('click',()=>game.reset());
+document.getElementById('resetGameBtn')?.addEventListener('click',()=>{ game.session=null; game.reset(); });
 document.addEventListener('keydown',event=>{
   if(isGameModalOpen() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
   if(event.target instanceof HTMLElement && (
@@ -524,31 +551,13 @@ updateDashboard();
 document.getElementById('contentContainer').innerHTML = contentData;
 if(!adminMode) showPage('game');
 
-function mountSoundToggle(){
-  const actions=document.querySelector('.mp-header__actions');
-  if(!actions || document.getElementById('mpSoundToggle')) return;
-  const button=document.createElement('button');
-  button.type='button';
-  button.id='mpSoundToggle';
-  button.className='mp-icon-btn';
-  function update(){
-    const muted=window.MPSfx.isMuted();
-    button.textContent=muted?'🔇':'🔊';
-    button.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت');
-    button.title=muted?'تشغيل الصوت':'كتم الصوت';
-  }
-  button.addEventListener('click',()=>{
-    window.MPSfx.toggleMute();
-    update();
-  });
-  update();
-  actions.insertBefore(button,actions.querySelector('.mp-back'));
-}
+/* زر الصوت أصبح تنفيذًا واحدًا في mp-experience.js (#mpSoundBtn) فوق نفس المحرك — لا نسخة محلية هنا */
 
 MPGame.init({
   id: 'hangman',
   title: 'هانج مان المكتبات',
   icon: '📜',
+  art: '../../pics/Game Identity/Manuscript Hangman.png',
   field: 'مصطلحات وتاريخ',
   tagline: 'اكشف المصطلح المكتبي قبل أن ينفد الوقت وتفقد المخطوط.',
   intro: 'اقرأ التلميح والفئة، ثم اختر الحروف. كل خطأ يرسم جزءًا من المخطوط، وكل جولة تنتهي بتعريف المصطلح ومرجعه.',
@@ -573,7 +582,6 @@ MPGame.init({
     game.reset();
   }
 });
-mountSoundToggle();
 
 if(window.ML){
   ML.tutorial({

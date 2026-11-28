@@ -96,12 +96,16 @@
   }
 
   function fmt(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
 
   /* ── الهيدر ── */
   function renderHeader() {
     window.MPHeader.render({
       title: cfg.title,
       icon: cfg.icon,
+      art: cfg.art || '',
       tagline: cfg.tagline,
       field: cfg.field,
       levelLabel: (cfg.levels || []).find(l => l.id === (lastLevel() || 1))?.label || 'مستوى مبتدئ',
@@ -112,30 +116,7 @@
 
     const actions = document.querySelector('.mp-header__actions');
     if (!actions) return;
-    if (!document.getElementById('mpSoundBtn')) {
-      const sBtn = document.createElement('button');
-      sBtn.id = 'mpSoundBtn';
-      sBtn.className = 'mp-icon-btn';
-      sBtn.type = 'button';
-      const syncSoundBtn = () => {
-        const on = window.MPSettings ? window.MPSettings.get().sound !== false : true;
-        sBtn.textContent = on ? '🔊' : '🔇';
-        sBtn.title = on ? 'كتم الصوت' : 'تشغيل الصوت';
-        sBtn.setAttribute('aria-label', sBtn.title);
-        sBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
-      };
-      syncSoundBtn();
-      sBtn.addEventListener('click', () => {
-        if (window.MPSettings) {
-          const val = window.MPSettings.toggle('sound');
-          if (window.MPSfx && typeof window.MPSfx.isMuted === 'function') {
-            if (window.MPSfx.isMuted() === val) window.MPSfx.toggleMute();
-          }
-        }
-        syncSoundBtn();
-      });
-      actions.insertBefore(sBtn, actions.querySelector('.mp-back'));
-    }
+    /* زر الصوت يأتي من mp-experience.js وحده (تنفيذ واحد لكل الصفحات) */
     if (document.getElementById('mpPauseBtn')) return;
     const btn = document.createElement('button');
     btn.id = 'mpPauseBtn';
@@ -174,17 +155,17 @@
       : null;
 
     const rootPrefix = location.pathname.includes('/games/') ? '../../' : '';
-    const artSrc = cfg.art || `${rootPrefix}assets/images/games/${cfg.id}/cover.svg`;
+    /* الرسم اختياري: لا يُطلب ملف غلاف غير موجود (لا 404 في اللعب) */
+    const artSrc = cfg.art || '';
     startEl = document.createElement('div');
     startEl.className = 'mp-overlay mp-overlay--start';
     startEl.id = 'mpStart';
     startEl.innerHTML = `
       <div class="mp-start" role="dialog" aria-modal="true" aria-label="شاشة بدء ${cfg.title}">
         <div class="mp-start__art">
-          <div class="mp-start__icon">
-            <img src="${artSrc}" alt="رسم توضيحي للعبة ${cfg.title}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.remove()">
-            <span aria-hidden="true">${cfg.icon || '🎮'}</span>
-          </div>
+          ${artSrc
+            ? `<div class="mp-start__figure"><img src="${esc(artSrc)}" alt="رسم توضيحي للعبة ${esc(cfg.title)}" loading="lazy" decoding="async" onerror="this.closest('.mp-start__figure').remove()"></div>`
+            : `<div class="mp-start__icon"><span aria-hidden="true">${cfg.icon || '🎮'}</span></div>`}
           <div class="mp-start__art-title">${cfg.title}</div>
           <div class="mp-start__art-sub">${cfg.tagline || ''}</div>
           <div class="mp-start__art-chips">
@@ -233,8 +214,8 @@
 
           <div class="mp-start__actions">
             <button class="mp-btn mp-btn--lg" id="mpPlayBtn">▶ ابدأ اللعب</button>
-            <button class="mp-btn mp-btn--ghost" id="mpHowBtn">📖 كيف تلعب؟</button>
-            <button class="mp-start__settings" id="mpSetBtn" aria-label="الإعدادات" title="الإعدادات">⚙️</button>
+            <button class="mp-btn mp-btn--ghost" id="mpHowBtn"><img class="mpx-iconimg" src="${rootPrefix}pics/UI Illustrations/help.png" alt="" width="20" height="20" loading="lazy"> كيف تلعب؟</button>
+            <button class="mp-start__settings" id="mpSetBtn" aria-label="الإعدادات" title="الإعدادات"><img class="mpx-iconimg" src="${rootPrefix}pics/UI Illustrations/settings.png" alt="" width="22" height="22" loading="lazy"></button>
           </div>
 
           <div class="mp-start__note">
@@ -299,6 +280,7 @@
     started = true;
     paused = false;
     newSession();
+    window.MPSettings.sfx('start');
     closeStart();
     pairOpen();
     const pauseBtn = document.getElementById('mpPauseBtn');
@@ -354,6 +336,12 @@
         <button class="mp-icon-btn" data-mp-close aria-label="إغلاق">✕</button>
       </div>
       ${row('sound', 'المؤثرات الصوتية', 'أصوات قصيرة عند الإجابة والنتائج', s.sound)}
+      <div class="mp-set-row">
+        <div class="mp-set-row__text"><b>مستوى الصوت</b><small>يُطبَّق على كل المؤثرات في المنصة</small></div>
+        <input type="range" class="mp-range" min="0" max="100" step="5" data-volume
+               value="${Math.round((s.volume == null ? 0.7 : s.volume) * 100)}"
+               aria-label="مستوى الصوت">
+      </div>
       ${row('motion', 'تقليل الحركة', 'إيقاف الانتقالات والحركات الزائدة', s.motion === 'reduced')}
       ${row('noTimer', 'وضع بلا مؤقت', 'تفضيل افتراضي في الألعاب التي تدعمه', s.noTimer)}
       <div class="mp-set-row">
@@ -378,6 +366,11 @@
       }
     });
     const root = m.el;
+    const volEl = root.querySelector('[data-volume]');
+    if (volEl) {
+      volEl.addEventListener('input', () => window.MPSettings.setVolume(Number(volEl.value) / 100, true));
+      volEl.addEventListener('change', () => window.MPSettings.sfx('ok'));
+    }
     root.querySelectorAll('[data-set]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.set;
@@ -539,8 +532,10 @@
 
     /* ── الطبقة المشتركة: XP والمهارات ومراجعة الأخطاء ── */
     let xpInfo = null;
+    let beforeLevel = 0;
     try {
       if (window.MPProgress) {
+        beforeLevel = window.MPProgress.levelFor(window.MPProgress.read().xp).level;
         if (window.ML && window.ML.review) {
           window.MPProgress.addMistakes(cfg.id, window.ML.review.list(cfg.id));
         }
@@ -570,15 +565,20 @@
     } catch (e) { console.warn('MPProgress: تعذّر تسجيل الجولة', e); }
 
     const earnedBadges = xpInfo && xpInfo.newBadges ? xpInfo.newBadges : [];
+    const leveledUp = !!(xpInfo && xpInfo.level && beforeLevel && xpInfo.level.level > beforeLevel);
+    const badgeArtOf = (id) => (window.MPX && window.MPX.badgeArt ? window.MPX.badgeArt(id) : '');
+    /* الشعار يحمل رقمًا مطبوعًا، فلا يظهر إلا إذا طابق XP الفعلي */
+    const xpArtOf = (v) => (window.MPX && window.MPX.xpArt ? window.MPX.xpArt(v, true) : '');
     const progressHTML = (xpInfo && (xpInfo.xp || earnedBadges.length)) ? `
       <div class="mp-results__progress">
         <div class="mp-results__xp" title="تُحتسب XP من الدقة وإتمام الجولة، لا من عدد الضغطات">
-          <span class="mp-results__xp-ic">⚡</span>
-          <b>+${fmt(xpInfo.xp)} XP</b>
+          ${xpArtOf(xpInfo.xp) ? `<img class="mpx-xp-art" src="${xpArtOf(xpInfo.xp)}" alt="" loading="lazy">` : '<span class="mp-results__xp-ic">⚡</span>'}
+          <b data-mpx-count="${xpInfo.xp || 0}" data-mpx-prefix="+" data-mpx-suffix=" XP">+${fmt(xpInfo.xp)} XP</b>
           <span>${xpInfo.level ? xpInfo.level.name + ' · المستوى ' + fmt(xpInfo.level.level) : ''}</span>
           ${xpInfo.capped ? '<em title="سقف المكافأة اليومية يحمي التقدم من التكرار">مخفّضة (سقف يومي)</em>' : ''}
         </div>
-        ${earnedBadges.length ? `<div class="mp-results__badges">${earnedBadges.map(b => `<span class="mp-results__badge">${b.icon} ${b.name}</span>`).join('')}</div>` : ''}
+        ${xpInfo.level && xpInfo.level.nextAt ? `<div class="mp-results__levelbar" data-mpx-bar="${xpInfo.level.pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xpInfo.level.pct}" aria-label="التقدم إلى المستوى التالي"><i></i></div>` : ''}
+        ${earnedBadges.length ? `<div class="mp-results__badges">${earnedBadges.map(b => `<span class="mp-results__badge">${badgeArtOf(b.id) ? `<img src="${badgeArtOf(b.id)}" alt="" loading="lazy">` : b.icon} ${b.name}</span>`).join('')}</div>` : ''}
       </div>` : '';
 
     const ringPct = Math.max(0, Math.min(100, accuracy));
@@ -600,6 +600,12 @@
     resultsEl.innerHTML = `
       <div class="mp-results" role="dialog" aria-modal="true" aria-label="نتيجة الجولة">
         <div class="mp-results__top">
+          ${(function () {
+            const art = window.MPX && window.MPX.ART ? window.MPX.ART.ui : null;
+            if (!art) return '';
+            const ok = resultType === 'performance' ? score > 0 : accuracy >= 65;
+            return `<img class="mp-results__illu" src="${ok ? art.success : art.failure}" alt="" loading="lazy">`;
+          })()}
           ${isRecord ? `<div class="mp-new-record">🏅 رقم شخصي جديد!</div><br>` : ''}
           <div class="mp-results__rank">${stars === 3 ? '🥇 أداء خبير' : stars === 2 ? '🥈 أداء جيد' : '🥉 بداية طيبة'}</div>
           <h2 class="mp-results__title">${opts.title || 'انتهت الجولة'}</h2>
@@ -636,15 +642,20 @@
 
         <div class="mp-results__actions">
           <button class="mp-btn" data-again>🔄 العب مرة أخرى</button>
-          ${(opts.next !== false && typeof cfg.onNext === 'function') ? `<button class="mp-btn mp-btn--gold" data-next>⬆️ ${opts.nextLabel || 'المستوى التالي'}</button>` : ''}
+          ${(opts.next !== false && typeof cfg.onNext === 'function') ? `<button class="mp-btn mp-btn--gold" data-next><img class="mpx-iconimg" src="${location.pathname.includes('/games/') ? '../../' : ''}pics/UI Illustrations/next.png" alt="" width="18" height="18" loading="lazy"> ${opts.nextLabel || 'المستوى التالي'}</button>` : ''}
           <button class="mp-btn mp-btn--ghost" data-review>📌 راجع الأخطاء</button>
           <a class="mp-btn mp-btn--ghost" href="${location.pathname.includes('/games/') ? '../../' : ''}my-learning.html">📊 تعلّمي</a>
-          <button class="mp-btn mp-btn--ghost" data-home>🏠 كل الألعاب</button>
+          <button class="mp-btn mp-btn--ghost" data-home><img class="mpx-iconimg" src="${location.pathname.includes('/games/') ? '../../' : ''}pics/UI Illustrations/home.png" alt="" width="18" height="18" loading="lazy"> كل الألعاب</button>
         </div>
       </div>`;
     document.body.appendChild(resultsEl);
     lock();
-    window.MPSettings.sfx(stars === 1 ? 'bad' : 'win');
+    const snd = (name) => { try { window.MPSettings.sfx(name); } catch (e) { } };
+    snd('complete');
+    if (xpInfo && xpInfo.xp) setTimeout(() => snd('xp'), 280);
+    if (earnedBadges.length) setTimeout(() => snd('badge'), 560);
+    if (leveledUp && window.MPX && window.MPX.levelUp) setTimeout(() => window.MPX.levelUp(xpInfo.level), 760);
+    if (window.MPX && window.MPX.refresh) window.MPX.refresh(resultsEl);
 
     const body = resultsEl.querySelector('#mpResultsBody');
     if (window.ML && window.ML.review) {

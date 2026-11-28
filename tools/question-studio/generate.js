@@ -10,6 +10,7 @@ const BANK_DIR = path.join(ROOT, 'data', 'question-bank');
 const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'sources.json'), 'utf8')).sources;
 
 function collectExisting() {
+  if (!fs.existsSync(BANK_DIR)) return { hashes: new Set(), gramsList: [] };
   const files = fs.readdirSync(BANK_DIR).filter(f => f.endsWith('.json'));
   const hashes = new Set();
   const gramsList = [];

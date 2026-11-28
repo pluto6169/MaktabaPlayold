@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>تعلّمي — MaktabaPlay</title>
   <meta name="description" content="لوحة تقدمك في MaktabaPlay: نقاط الخبرة، المهارات، الشارات، مراجعة الأخطاء، والمهام اليومية — محليًا وبلا حساب.">
+  <meta name="theme-color" content="#070c15">
+  <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+  <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="تعلّمي — MaktabaPlay">
+  <meta property="og:description" content="XP والمهارات والشارات وسلسلة الأيام ومراجعة الأخطاء في مكان واحد.">
+  <meta property="og:image" content="pics/Brand Identity/maktabaplay_logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -12,6 +19,7 @@
   <link rel="stylesheet" href="assets/css/game-header.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
   <link rel="stylesheet" href="assets/css/learning-dashboard.css">
+  <link rel="stylesheet" href="assets/css/mp-experience.css">
 </head>
 <body class="mpl-body">
   <header id="mpHeader"></header>
@@ -27,6 +35,7 @@
   <script src="assets/js/game-settings.js"></script>
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script>
     (function () {
@@ -38,8 +47,13 @@
       const n = v => Number(v || 0).toLocaleString('ar-EG');
 
       function bar(pct) {
-        return '<div class="mpl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>';
+        const p = Math.max(0, Math.min(100, pct));
+        return '<div class="mpl-bar" data-mpx-bar="' + p + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div>';
       }
+
+      const pic = n => 'pics/' + n;
+      const badgeArtOf = id => (window.MPX ? window.MPX.badgeArt(id) : '');
+      const streakLabel = d => d >= 30 ? 'شهر متواصل' : d >= 14 ? 'أسبوعان متواصلان' : d >= 7 ? 'أسبوع متواصل' : d + ' أيام متتالية';
 
       function toast(msg) {
         if (window.ML && window.ML.toast) window.ML.toast(msg, 3200);
@@ -55,6 +69,8 @@
 
         const lv = S.level;
         const noData = !S.plays && !S.xp;
+        const streakImg = window.MPX && S.streak ? window.MPX.streakArt(S.streak) : '';
+        /* شعارات XP تعبير عن قيمة مكافأة مكتسبة، لا عن المجموع التراكمي */
 
         main.innerHTML = `
           <section class="mpl-hero" aria-label="مستواك الحالي">
@@ -69,26 +85,53 @@
               ${bar(lv.pct)}
               <div class="mpl-bar__meta"><span>${n(lv.xp)} XP</span><span>${lv.nextAt ? n(lv.nextAt) + ' XP' : 'الحد الأقصى'}</span></div>
               <div class="mpl-hero__xp">
-                <span class="mp-chip mp-chip--gold">⚡ ${n(S.xp)} XP</span>
+                <span class="mp-chip mp-chip--gold"><b data-mpx-count="${Number(S.xp) || 0}">${n(S.xp)}</b> XP</span>
                 <span class="mp-chip mp-chip--brand">🎖️ ${n(S.badges)} / ${n(S.badgesTotal)} شارة</span>
                 ${S.streak ? `<span class="mp-chip mp-chip--violet">🔥 سلسلة ${n(S.streak)} أيام</span>` : ''}
               </div>
             </div>
+            <img class="mpl-hero__art" src="${pic('UI Illustrations/book & knowlege.png')}" alt="" width="229" height="164" loading="lazy" decoding="async">
           </section>
 
           <section class="mpl-stats" aria-label="ملخص التقدم">
             <div class="mpl-stat mpl-stat--cyan"><b>${n(S.rounds)}</b><span>جولة مكتملة</span></div>
             <div class="mpl-stat"><b>${n(S.total)}</b><span>سؤالًا أجبت عنه</span></div>
             <div class="mpl-stat mpl-stat--green"><b>${S.total ? n(S.accuracy) + '%' : '—'}</b><span>دقة تراكمية</span></div>
-            <div class="mpl-stat mpl-stat--gold"><b>${n(S.badges)}</b><span>شارة مكتسبة</span></div>
+            <div class="mpl-stat mpl-stat--gold"><b data-mpx-count="${Number(S.badges) || 0}">${n(S.badges)}</b><span>شارة مكتسبة</span></div>
             <div class="mpl-stat"><b>${n(S.paths.filter(p => p.complete).length)} / ${n(S.paths.length)}</b><span>مسارات مكتملة</span></div>
           </section>
+
+          <section class="mpl-card" aria-label="محطات الخبرة">
+            <div class="mpl-card__head">
+              <h2>⚡ محطات الخبرة</h2>
+              <small>${n((window.MPX ? window.MPX.xpTiers() : []).filter(t => S.xp >= t.min).length)} من ٧ محطات — تُقاس بمجموع XP الحقيقي</small>
+            </div>
+            <div class="mpl-xptiers">
+              ${(window.MPX ? window.MPX.xpTiers() : []).map(t => `
+                <div class="mpl-xptier ${S.xp >= t.min ? 'is-reached' : ''}">
+                  <img src="${t.src}" alt="" loading="lazy" decoding="async">
+                  <b>${n(t.min)} XP</b>
+                  <small>${S.xp >= t.min ? 'بلغتها' : 'لم تُبلَغ بعد'}</small>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          ${S.streak ? `
+          <section class="mpx-streak" aria-label="سلسلة أيام اللعب">
+            ${streakImg ? `<img class="mpx-streak__art" src="${streakImg}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}
+            <div class="mp-grow">
+              <b style="display:block;color:#fff;font-size:14px">🔥 سلسلة ${n(S.streak)} أيام — ${streakLabel(S.streak)}</b>
+              <small style="color:#93a7bd;font-size:11.5px">تظهر السلسلة من الأيام التي سجّلت فيها جولات فعلًا على هذا الجهاز.</small>
+            </div>
+          </section>` : ''}
 
           ${S.recommend ? `
           <section class="mpl-card" aria-label="ما الذي أتعلمه بعد ذلك">
             <div class="mpl-card__head"><h2>🧭 ما الذي أتعلمه بعد ذلك؟</h2><small>توصية حسب تقدمك</small></div>
             <div class="mpl-next">
-              <div class="mpl-next__ic">${S.recommend.type === 'done' ? '🏅' : esc(S.recommend.icon || '🎮')}</div>
+              <div class="mpl-next__ic">
+                ${S.recommend.type === 'done' ? '🏅' : `<img src="${pic('UI Illustrations/next.png')}" alt="" width="32" height="32" loading="lazy" style="width:30px;height:30px;object-fit:contain">`}
+              </div>
               <div>
                 <b>${esc(S.recommend.title)}</b>
                 <small>${esc(S.recommend.desc || '')}</small>
@@ -155,13 +198,23 @@
           </section>
 
           <section class="mpl-card" aria-label="الشارات">
-            <div class="mpl-card__head"><h2>🎖️ الشارات</h2><small>${n(S.badges)} من ${n(S.badgesTotal)} — تُمنح على الأداء لا على عدد الضغطات</small></div>
+            <div class="mpl-card__head">
+              <h2>🎖️ الشارات</h2>
+              <small style="display:flex;align-items:center;gap:6px">
+                ${(S.badgesTotal - S.badges) > 0 ? `<img src="${pic('UI Illustrations/locked game.png')}" alt="" width="20" height="20" loading="lazy">` : ''}
+                ${n(S.badges)} من ${n(S.badgesTotal)} — تُمنح على الأداء لا على عدد الضغطات
+              </small>
+            </div>
             <div class="mpl-badges">
-              ${window.MPProgress.badges().map(b => `
+              ${window.MPProgress.badges().map(b => {
+                const a = badgeArtOf(b.id);
+                return `
                 <div class="mpl-badge ${b.earned ? 'is-earned' : 'is-locked'}">
+                  ${a ? `<img class="mpx-badge-art ${b.earned ? '' : 'mpx-badge-art--locked'}" src="${a}" alt="" loading="lazy" decoding="async">` : ''}
                   <div class="mpl-badge__top">${b.icon} ${esc(b.name)}${b.earned ? '' : '<span class="mpl-badge__lock">🔒</span>'}</div>
                   <small>${esc(b.desc)}</small>
-                </div>`).join('')}
+                </div>`;
+              }).join('')}
             </div>
           </section>
 
@@ -177,7 +230,10 @@
             </section>
 
             <section class="mpl-card" aria-label="بيانات التقدم">
-              <div class="mpl-card__head"><h2>💾 بياناتك</h2><small>محلية على هذا الجهاز</small></div>
+              <div class="mpl-card__head">
+                <h2><img src="${pic('UI Illustrations/information.png')}" alt="" width="20" height="20" loading="lazy" style="width:20px;height:20px;object-fit:contain"> بياناتك</h2>
+                <small>محلية على هذا الجهاز</small>
+              </div>
               <p class="mpl-muted" style="margin-top:0">تقدمك محفوظ في متصفح هذا الجهاز فقط، ولا يُرسل إلى أي خادم. صدّر نسخة احتياطية قبل تغيير المتصفح أو مسح بياناته.</p>
               <div class="mpl-data">
                 <button class="mpl-btn" id="mplExport">⬇️ تصدير التقدم</button>
@@ -191,6 +247,7 @@
           ${noData ? `
           <section class="mpl-card">
             <div class="mpl-empty">
+              <img class="mpx-illu" src="${pic('UI Illustrations/empty state.png')}" alt="" width="201" height="200" loading="lazy">
               <b>لم تُسجّل أي جولة بعد</b>
               ابدأ بأي لعبة — ستظهر هنا مهاراتك وشاراتك وأخطاؤك تلقائيًا.
               <div class="mpl-data" style="justify-content:center;margin-top:12px">
@@ -201,12 +258,32 @@
         `;
 
         bind();
+        if (window.MPX) window.MPX.refresh(main);
+        celebrateStreak(S.streak);
+      }
+
+      /* محطة سلسلة حقيقية: تُعلن مرة واحدة فقط عن كل محطة بلغها المستخدم */
+      function celebrateStreak(streak) {
+        const days = Number(streak) || 0;
+        if (days < 7 || !window.MPX) return;
+        const tier = days >= 30 ? 30 : days >= 14 ? 14 : 7;
+        let seen = 0;
+        try { seen = Number(localStorage.getItem('maktabaplay.streakMilestone.v1')) || 0; } catch (e) { }
+        if (tier <= seen) return;
+        try { localStorage.setItem('maktabaplay.streakMilestone.v1', String(tier)); } catch (e) { }
+        window.MPX.notify({
+          art: window.MPX.streakArt(days),
+          title: tier >= 30 ? 'محطة شهر متواصل 🔥' : tier >= 14 ? 'محطة أسبوعين متواصلين 🔥' : 'محطة أسبوع متواصل 🔥',
+          text: 'سلسلتك الآن ' + n(days) + ' أيام — واصل اللعب يوميًا.',
+          sound: 'milestone',
+          ms: 4200
+        });
       }
 
       function renderMistakes() {
         const list = window.MPProgress.mistakes();
         if (!list.length) {
-          return '<div class="mpl-empty"><b>لا أخطاء مسجلة</b>كل إجابة خاطئة تُضاف هنا تلقائيًا مع تفسيرها، أو ابدأ جولة جديدة.</div>';
+          return '<div class="mpl-empty"><img class="mpx-illu" src="' + pic('UI Illustrations/no results.png') + '" alt="" width="212" height="215" loading="lazy"><b>لا أخطاء مسجلة</b>كل إجابة خاطئة تُضاف هنا تلقائيًا مع تفسيرها، أو ابدأ جولة جديدة.</div>';
         }
         return list.slice(0, 30).map(m => `
           <div class="mpl-mistake">
@@ -226,9 +303,16 @@
       function bind() {
         main.querySelectorAll('[data-claim]').forEach(btn => {
           btn.addEventListener('click', () => {
+            const before = (() => { try { return window.MPProgress.summary().level.level; } catch (e) { return 0; } })();
             const r = window.MPProgress.claimMission(btn.dataset.claim);
             if (r.ok) {
-              toast('✅ +' + r.xp + ' XP — مكافأة المهمة');
+              const leveled = r.level && before && r.level.level > before ? r.level : null;
+              if (window.MPX) {
+                /* الشارات تظهر من ML.toast داخل claimMission، فلا نكرّرها هنا */
+                window.MPX.reward({ xp: r.xp, badges: [], levelUp: leveled, session: 'mission-' + btn.dataset.claim + '-' + Date.now() });
+              } else {
+                toast('✅ +' + r.xp + ' XP — مكافأة المهمة');
+              }
               render();
             }
           });

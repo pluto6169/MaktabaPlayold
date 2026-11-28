@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070c15">
+    <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+    <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
     <title>من نحن – MaktabaPlay</title>
     <!-- الخطوط -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
     <!-- ملف التنسيق الموحد -->
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
         /* تحسينات مخصصة للصفحة إن لزم */
         .values-grid {
@@ -69,10 +73,10 @@
     <!-- شريط التنقل (مطابق لبقية الصفحات) -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="brand">
-                <div class="brand-badge">مـ</div>
+            <a class="brand" href="index.html" aria-label="MaktabaPlay — الرئيسية">
+                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async" style="width:44px;height:44px;object-fit:contain">
                 <span>MaktabaPlay</span>
-            </div>
+            </a>
             <div class="nav-links">
                 <a href="index.html">الرئيسية</a>
                 <a href="about.html" class="active">من نحن</a>
@@ -87,6 +91,7 @@
     <section class="container">
         <!-- بطاقة تعريفية عن المنصة -->
         <div class="card" style="text-align: center;">
+            <img src="pics/UI Illustrations/library building.png" alt="رسم مبنى مكتبة" width="259" height="170" style="width:min(230px,60%);height:auto;object-fit:contain;margin:0 auto 14px;display:block" decoding="async">
             <div class="kicker">من نحن</div>
             <h1 class="h1" style="font-size: 40px;">مرحباً بكم في MaktabaPlay</h1>
             <p class="lead" style="max-width: 800px; margin: 20px auto;">
@@ -176,6 +181,8 @@
         </div>
     </footer>
     <script src="assets/auth.js"></script>
+    <script src="assets/js/game-settings.js"></script>
+    <script src="assets/js/mp-experience.js"></script>
 </body>
 
 </html>

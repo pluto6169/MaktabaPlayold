@@ -7,11 +7,11 @@
 (function () {
   'use strict';
 
-  const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
-    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v18H6.5A2.5 2.5 0 0 0 4 23V5.5Z" fill="currentColor" opacity=".85"/>
-    <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v18h4.5A2.5 2.5 0 0 1 20 23V5.5Z" fill="currentColor" opacity=".55"/>
-    <path d="M9.6 8.8v6.4l5.1-3.2-5.1-3.2Z" fill="#04121a"/>
-  </svg>`;
+  /* شعار الماركة الأصلي (pics/Brand Identity) — صورة كاملة بلا إعادة رسم */
+  function logoSrc() {
+    const root = location.pathname.includes('/games/') ? '../../' : '';
+    return root + 'pics/Brand Identity/maktabaplay_logo.png';
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -42,7 +42,7 @@
     host.innerHTML = `
       <div class="mp-header__bar">
         <a class="mp-brand" href="${home}" aria-label="MaktabaPlay — الصفحة الرئيسية">
-          <span class="mp-brand__mark">${LOGO}</span>
+          <span class="mp-brand__mark"><img src="${logoSrc()}" alt="" width="44" height="44" decoding="async"></span>
           <span class="mp-brand__text"><b>MaktabaPlay</b><small>العب • اتعلم • اتطور</small></span>
         </a>
 
@@ -63,13 +63,13 @@
           <div id="authLinks"></div>
           <button class="mp-icon-btn mp-menu-btn" id="mpMenuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
           <a class="mp-back" href="${home}" title="العودة إلى مكتبة الألعاب">
-            <span>→</span><b>رجوع</b>
+            <img class="mpx-iconimg" src="${root}pics/UI Illustrations/back.png" alt="" width="20" height="20" loading="lazy"><b>رجوع</b>
           </a>
         </div>
       </div>
 
       <div class="mp-game-strip">
-        <div class="mp-game-strip__icon" aria-hidden="true">${icon}</div>
+        <div class="mp-game-strip__icon" aria-hidden="true">${cfg.art ? `<img src="${esc(cfg.art)}" alt="" loading="lazy" decoding="async">` : icon}</div>
         <div class="mp-game-strip__text">
           <div class="mp-game-strip__title">${title}
             <span class="mp-badge-level" data-level="${level}" id="mpLevelBadge">${levelText}</span>

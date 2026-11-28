@@ -3,7 +3,10 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070c15">
+    <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+    <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
   <title>محقق MARC21 – Book Detective | MaktabaPlay</title>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
@@ -13,6 +16,7 @@
   <link rel="stylesheet" href="assets/css/game-components.css">
   <link rel="stylesheet" href="assets/css/game-polish.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/mp-experience.css">
   <style>
     :root {
       --brand: #22c55e;
@@ -250,6 +254,7 @@
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/question-engine.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="data/howto.js"></script>
@@ -981,6 +986,8 @@
         ? c.why
         : (reason ? reason + ' ' : '') + 'الإجابة الصحيحة: ' + expectedText + '. ' + c.why;
 
+      if (window.MPSfx) window.MPSfx.feedback(ok ? 'correct' : 'wrong');
+
       ML.showFeedback(feedbackEl, {
         correct: ok, why: why, termId: c.termId, source: c.source,
         extra: '💡 القاعدة: قارن التسجيلة قبل التصحيح وبعده وأثر التعديل على الفهرس والاسترجاع.'
@@ -1158,6 +1165,7 @@
       id: 'detective',
       title: 'محقق MARC21',
       icon: '🔍',
+      art: 'pics/Game Identity/Book Detective.png',
       field: 'الفهرسة الآلية',
       tagline: 'حقّق في تسجيلات مارك، اكتشف الخطأ، وصحّحه وفق القواعد.',
       intro: 'تسجيلة MARC21 على مكتبك وفيها خطأ واحد. اقرأ الحقول والمؤشرات، أجب، ثم اقرأ القاعدة والمرجع وشاهد التسجيلة بعد التصحيح.',

@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070c15">
+    <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+    <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
     <title>قسم التدريب السريع – MaktabaPlay</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +17,7 @@
     <link rel="stylesheet" href="assets/css/game-components.css">
     <link rel="stylesheet" href="assets/css/game-polish.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
 
         /* ── Tab Switcher ── */
@@ -356,6 +360,7 @@
     <script src="assets/js/game-modal.js"></script>
     <script src="assets/js/game-header.js"></script>
     <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/game-shell.js"></script>
     <script src="data/howto.js"></script>
     <script src="shared/js/howto.js"></script>
@@ -404,6 +409,16 @@
         let memLock = false;
         let memFirst, memSecond;
         let memMoves = 0, memMatches = 0, memScore = 0;
+        /* عدادات المحاولات الفعلية: memMoves = عدد المقارنات، memMatches = المطابقات الصحيحة */
+        let memConceptMap = {};
+        function memConcept(cardEl, ok) {
+            const pair = PAIRS.find(p => String(p.id) === String(cardEl.dataset.id));
+            if (!pair) return;
+            const cid = pair.termId;
+            if (!memConceptMap[cid]) memConceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
+            memConceptMap[cid].attempts++;
+            if (ok) memConceptMap[cid].correct++;
+        }
 
         function shuffleArr(arr) { return arr.sort(() => Math.random() - 0.5); }
 
@@ -412,6 +427,7 @@
             document.getElementById('memResultScreen').style.display = 'none';
 
             memMoves = 0; memMatches = 0; memScore = 0;
+            memConceptMap = {};
             memHasFlipped = false; memLock = false;
             memFirst = null; memSecond = null;
 
@@ -450,7 +466,12 @@
         }
 
         function memCheckMatch() {
-            if (memFirst.dataset.id === memSecond.dataset.id) {
+            const same = memFirst.dataset.id === memSecond.dataset.id;
+            if (window.MPSfx) window.MPSfx.feedback(same ? 'correct' : 'wrong');
+            memConcept(memFirst, same);
+            if (memSecond.dataset.id !== memFirst.dataset.id) memConcept(memSecond, false);
+            else memConcept(memSecond, true);
+            if (same) {
                 memDisableCards();
             } else {
                 memUnflip();
@@ -494,6 +515,10 @@
         function memUnflip() {
             memLock = true;
             memScore = Math.max(0, memScore - 10);
+            const missed = PAIRS.find(p => String(p.id) === String(memFirst.dataset.id));
+            if (missed && window.ML) {
+                ML.review.add('minigames', { key: missed.term, concept: missed.term, why: missed.def });
+            }
             updateMemStats();
             setTimeout(() => {
                 memFirst.classList.remove('flipped');
@@ -519,13 +544,20 @@
             document.getElementById('memFinalMoves').innerText = memMoves;
             document.getElementById('memFinalScore').innerText = memScore;
             if (window.maktabaAuth) window.maktabaAuth.updateScore('memory', memScore);
+            if (window.ML) ML.progress.record('minigames', { score: memScore, correct: memMatches, total: Math.max(1, memMoves), level: 1 });
             MPGame.results({
                 score: memScore,
-                correct: PAIRS.length,
-                total: PAIRS.length,
+                correct: memMatches,
+                attempts: memMoves,
+                total: Math.max(1, memMoves),
+                wrong: Math.max(0, memMoves - memMatches),
+                firstTryCorrect: 0,
+                resultType: 'accuracy',
+                accuracy: memMoves ? Math.round(memMatches / memMoves * 100) : 0,
+                conceptResults: Object.keys(memConceptMap).map(k => memConceptMap[k]),
                 level: 1,
                 title: 'أتممت ذاكرة الفهرسة 🃏',
-                note: 'طابقت ' + PAIRS.length + ' أزواج في ' + memMoves + ' محاولة.',
+                note: 'طابقت ' + memMatches + ' زوجًا صحيحًا من ' + memMoves + ' محاولة مقارنة.',
                 next: false
             });
         }
@@ -564,6 +596,17 @@
         let matchLevel = 0, matchScore = 0, matchTimeLeft = 60, matchTimer;
         let matchSelectedTerm = null, matchSelectedDef = null;
         let matchMatchedPairs = 0, matchLines = [];
+        /* عدادات فعلية عبر المستويات الثلاثة */
+        let matchAttempts = 0, matchCorrect = 0, matchWrong = 0, matchTimeouts = 0, matchEnded = false;
+        let matchConceptMap = {};
+        const MATCH_TOTAL_ITEMS = allConcepts.reduce((sum, lvl) => sum + lvl.length, 0);
+        function matchConcept(id, ok) {
+            const cid = TERM_OF[(allConcepts[matchLevel] || []).find(c => String(c.id) === String(id))?.term] || null;
+            if (!cid) return;
+            if (!matchConceptMap[cid]) matchConceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
+            matchConceptMap[cid].attempts++;
+            if (ok) matchConceptMap[cid].correct++;
+        }
 
         const termsCol  = document.getElementById('termsCol');
         const defsCol   = document.getElementById('defsCol');
@@ -581,6 +624,8 @@
 
         function initMatchGame() {
             matchLevel = 0; matchScore = 0;
+            matchAttempts = 0; matchCorrect = 0; matchWrong = 0; matchTimeouts = 0; matchEnded = false;
+            matchConceptMap = {};
             document.getElementById('matchScoreSpan').innerText    = 0;
             document.getElementById('matchGameScreen').style.display   = 'block';
             document.getElementById('matchResultScreen').style.display = 'none';
@@ -646,6 +691,7 @@
         }
 
         function checkMatchPair() {
+            if (window.MPSfx) window.MPSfx.feedback(matchSelectedTerm.dataset.id === matchSelectedDef.dataset.id ? 'correct' : 'wrong');
             if (matchSelectedTerm.dataset.id === matchSelectedDef.dataset.id) {
                 matchSelectedTerm.classList.remove('selected');
                 matchSelectedDef.classList.remove('selected');
@@ -658,6 +704,8 @@
                 matchScore += 100;
                 document.getElementById('matchScoreSpan').innerText = matchScore;
                 matchMatchedPairs++;
+                matchAttempts++; matchCorrect++;
+                matchConcept(matchSelectedTerm.dataset.id, true);
                 explainMatchPair(matchSelectedTerm.dataset.id);
 
                 matchSelectedTerm = null;
@@ -681,6 +729,9 @@
 
                 matchScore = Math.max(0, matchScore - 20);
                 document.getElementById('matchScoreSpan').innerText = matchScore;
+                matchAttempts++; matchWrong++;
+                matchConcept(matchSelectedTerm.dataset.id, false);
+                matchConcept(matchSelectedDef.dataset.id, false);
                 matchSelectedTerm = null;
                 matchSelectedDef  = null;
             }
@@ -748,25 +799,35 @@
                 document.getElementById('matchTimeSpan').innerText = matchTimeLeft;
                 if (matchTimeLeft <= 0) {
                     clearInterval(matchTimer);
+                    matchTimeouts++;
                     endMatchGame(false);
                 }
             }, 1000);
         }
 
         function endMatchGame(completed) {
+            if (matchEnded) return;
+            matchEnded = true;
             document.getElementById('matchGameScreen').style.display   = 'none';
             document.getElementById('matchResultScreen').style.display = 'none';
             document.getElementById('matchFinalScore').innerText = matchScore;
 
             if (window.maktabaAuth) window.maktabaAuth.updateScore('match', matchScore);
-            if (window.ML) ML.progress.record('minigames', { score: matchScore, correct: matchMatchedPairs, total: 15, level: Math.min(3, matchLevel + 1) });
+            if (window.ML) ML.progress.record('minigames', { score: matchScore, correct: matchCorrect, total: Math.max(1, matchAttempts), level: Math.min(3, matchLevel + 1) });
             MPGame.results({
                 score: matchScore,
-                correct: matchMatchedPairs,
-                total: 15,
+                correct: matchCorrect,
+                attempts: matchAttempts,
+                total: Math.max(1, matchAttempts),
+                wrong: matchWrong,
+                timeouts: matchTimeouts,
+                firstTryCorrect: matchCorrect,
+                resultType: 'accuracy',
+                accuracy: matchAttempts ? Math.round(matchCorrect / matchAttempts * 100) : 0,
+                conceptResults: Object.keys(matchConceptMap).map(k => matchConceptMap[k]),
                 level: Math.min(3, matchLevel + 1),
                 title: completed ? 'أتممت كل مستويات المطابقة 🎉' : 'انتهى وقت المطابقة ⏰',
-                note: completed ? 'صلت كل المصطلحات بتعريفاتها في المستويات الثلاثة.' : 'راجع المصطلحات التي لم تُطابقها ثم حاول مرة أخرى.',
+                note: 'مطابقات صحيحة: ' + matchCorrect + ' من ' + matchAttempts + ' محاولة · أخطاء: ' + matchWrong + ' · مستويات انتهت بالوقت: ' + matchTimeouts + ' · إجمالي المصطلحات ' + MATCH_TOTAL_ITEMS + '.',
                 next: false
             });
         }
@@ -777,6 +838,7 @@
             id: 'minigames',
             title: 'التدريب السريع',
             icon: '⚡',
+            art: 'pics/Game Identity/Quick Training.png',
             field: 'مصطلحات أساسية',
             tagline: 'ذاكرة الفهرسة ووصل المفاهيم — تسخين سريع قبل الألعاب الكبيرة.',
             intro: 'لعبتان خفيفتان لتثبيت المصطلحات: اكشف أزواج الذاكرة، وصل كل مصطلح بتعريفه، واقرأ التفسير بعد كل مطابقة.',

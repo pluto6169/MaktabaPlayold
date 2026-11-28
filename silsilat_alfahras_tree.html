@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070c15">
+  <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+  <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/css/design-system.css">
@@ -12,6 +15,7 @@
   <link rel="stylesheet" href="assets/css/game-components.css">
   <link rel="stylesheet" href="assets/css/game-polish.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/mp-experience.css">
   <style>
     :root {
       --brand: #818cf8;
@@ -691,6 +695,7 @@
     <script src="assets/js/game-modal.js"></script>
     <script src="assets/js/game-header.js"></script>
     <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/game-shell.js"></script>
     <script src="data/howto.js"></script>
     <script src="shared/js/howto.js"></script>
@@ -897,11 +902,15 @@
       let cur = null, placed = [], pool_list = [];
       let timerInt = null, maxT = 25, timeR = 25;
       let answered = false, usedIdx = [];
+      /* عدادات فعلية لكل تحدٍّ — لا تُشتق من رقم الجولة */
+      let attempts = 0, correctCount = 0, wrongCount = 0, timeoutsCount = 0, ended = false;
+      const TREE_CONCEPT = 'bt-nt-rt';
 
       function shuffle(a) { return [...a].sort(() => Math.random() - .5) }
 
       function initGame() {
         wave = 1; score = 0; combo = 0; usedIdx = [];
+        attempts = 0; correctCount = 0; wrongCount = 0; timeoutsCount = 0; ended = false;
         lives = diffLevel === 1 ? 4 : diffLevel === 3 ? 2 : 3;
         treeLevel = 0;
         stopShimmer();
@@ -1032,6 +1041,7 @@
       }
       function handleTimeout() {
         if (answered) return; answered = true;
+        attempts++; timeoutsCount++;
         showFB('time', '⏰ انتهى الوقت!', relationNote()); showReveal();
         combo = 0; lives--; updateHUD();
         doFlash('rgba(251,191,36,0.1)');
@@ -1047,8 +1057,10 @@
 
         const noDecoy = !placed.some(t => !cur.chain.includes(t));
         const correct = noDecoy && placed.length === cur.chain.length && cur.chain.every((t, i) => placed[i] === t);
-
+        attempts++;
+        if (window.MPSfx) window.MPSfx.feedback(correct ? 'correct' : 'wrong');
         if (correct) {
+          correctCount++;
           combo++;
           const tb = Math.floor(timeR * 8), cb = combo > 1 ? combo * 30 : 0;
           score += 150 + tb + cb; updateHUD();
@@ -1062,6 +1074,7 @@
 
         } else {
           combo = 0; lives--; updateHUD();
+          wrongCount++;
           showFB('bad', '❌ ترتيب خاطئ!', relationNote()); showReveal();
           if (window.ML) ML.review.add('tree', { key: cur.topic, concept: 'التسلسل من الأعم إلى الأخص — ' + cur.topic, why: cur.chain.join(' ← ') });
           doFlash('rgba(248,113,113,0.1)');
@@ -1099,17 +1112,25 @@
         wave++; loadRound();
       }
       function endGame() {
+        if (ended) return; // منع تسجيل النتيجة أكثر من مرة
+        ended = true;
         clearInterval(timerInt);
         const m = score >= 800 ? 'خبير فهرسة 🏆' : score >= 400 ? 'متعلم متميز 🌟' : 'ابدأ من جديد 💪';
         document.getElementById('rs').classList.remove('show');
-        if (window.ML) ML.progress.record('tree', { score: score, correct: wave, total: wave, level: 2 });
+        if (window.ML) ML.progress.record('tree', { score: score, correct: correctCount, total: Math.max(1, attempts), level: 2 });
         MPGame.results({
           score: score,
-          correct: Math.max(0, wave - (lives <= 0 ? 1 : 0)),
-          total: Math.max(1, wave),
-          level: 2,
+          correct: correctCount,
+          total: Math.max(1, attempts),
+          attempts: attempts,
+          wrong: wrongCount,
+          timeouts: timeoutsCount,
+          firstTryCorrect: correctCount,
+          resultType: 'accuracy',
+          conceptResults: [{ conceptId: TREE_CONCEPT, attempts: attempts, correct: correctCount }],
+          level: diffLevel,
           title: lives <= 0 ? 'انكسرت الشجرة 🌳' : 'اكتملت الشجرة 🌳',
-          note: m + ' — أكملت ' + wave + ' جولة في بناء التسلسل الهرمي.',
+          note: m + ' — رتبت ' + attempts + ' تسلسلًا: ' + correctCount + ' صحيح، ' + wrongCount + ' خاطئ، ' + timeoutsCount + ' انتهى بالوقت.',
           next: false
         });
       }
@@ -1130,6 +1151,7 @@
         id: 'tree',
         title: 'سلسلة الفهرس الشجري',
         icon: '🌳',
+        art: 'pics/Game Identity/Index Tree.png',
         field: 'التكشيف الموضوعي',
         tagline: 'رتّب الموضوعات من الأعم إلى الأخص وشاهد الشجرة تنمو.',
         intro: 'كل جولة تعطيك موضوعًا محوريًا وبطاقات مبعثرة؛ رتّبها من الأعم إلى الأخص واستبعد الدخيل، ثم تحقّق من العلاقة الهرمية.',

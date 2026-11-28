@@ -3,7 +3,10 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070c15">
+    <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+    <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
   <title>السلم والثعبان – MaktabaPlay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/game-components.css">
   <link rel="stylesheet" href="assets/css/game-polish.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/mp-experience.css">
   <style>
     :root {
       --bg: #0b0f17;
@@ -755,6 +759,7 @@
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="data/howto.js"></script>
   <script src="shared/js/howto.js"></script>
@@ -1026,6 +1031,17 @@
     //  GAME STATE
     // =====================================================
     let position = 1, turns = 0, laddersCount = 0, snakesCount = 0;
+    /* عدادات الأسئلة الفعلية — لا تُشتق من عدد الرميات أو السلالم */
+    let qAsked = 0, qCorrect = 0, qWrong = 0, qTimeout = 0;
+    let conceptMap = {};
+    const CAT_CONCEPT = { ddc: 'ddc', marc: 'marc21', std: 'std-isbn', idx: 'indexing', ms: 'manuscript', srv: 'circulation' };
+    function recordCategory(cat, ok) {
+      const cid = CAT_CONCEPT[cat];
+      if (!cid) return;
+      if (!conceptMap[cid]) conceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
+      conceptMap[cid].attempts++;
+      if (ok) conceptMap[cid].correct++;
+    }
     let gameOver = false, skipTurn = false;
     let questionTimer = null, qTimeLeft = 0;
     let currentDice = 0;
@@ -1138,11 +1154,13 @@
       const recent = recentQ[bucket] || [];
       const avail = arr.map((_, i) => i).filter(i => !recent.includes(i));
       let idx;
-      if (!avail.length) { idx = Math.floor(Math.random() * arr.length); recentQ[bucket] = [idx]; }
-      else {
+      if (!avail.length) {
+        // استنفدنا المجموعة المتاحة: نبدأ دورة جديدة كاملة
+        idx = Math.floor(Math.random() * arr.length);
+        recentQ[bucket] = [idx];
+      } else {
         idx = avail[Math.floor(Math.random() * avail.length)];
         recentQ[bucket].push(idx);
-        if (recentQ[bucket].length > 4) recentQ[bucket].shift();
       }
       return { q: arr[idx], bucket };
     }
@@ -1224,6 +1242,12 @@
       if (questionTimer) { clearInterval(questionTimer); questionTimer = null; }
       const q = currentQ;
       const isCorrect = (idx >= 0 && idx === correct);
+      if (window.MPSfx) window.MPSfx.feedback(isCorrect ? 'correct' : 'wrong');
+      qAsked++;
+      if (isCorrect) qCorrect++;
+      else if (idx < 0) qTimeout++;
+      else qWrong++;
+      recordCategory(q.cat, isCorrect);
       document.querySelectorAll('.ans-btn').forEach((b, i) => {
         b.disabled = true;
         if (i === correct) b.classList.add('correct');
@@ -1272,17 +1296,24 @@
       confetti();
       document.getElementById('rollBtn').disabled = true;
       let score = Math.max(0, 1000 - (turns * 10));
-      if (window.ML) ML.progress.record('ladder', { score: score, correct: turns - snakesCount, total: turns, level: trainMode ? 1 : 2 });
+      if (window.ML) ML.progress.record('ladder', { score: score, correct: qCorrect, total: Math.max(1, qAsked), level: trainMode ? 1 : 2 });
       if (window.maktabaAuth) {
           window.maktabaAuth.updateScore('ladder', score);
       }
       MPGame.results({
         score: score,
-        correct: Math.max(0, turns - snakesCount),
-        total: turns,
+        correct: qCorrect,
+        attempts: qAsked,
+        total: Math.max(1, qAsked),
+        wrong: qWrong,
+        timeouts: qTimeout,
+        firstTryCorrect: qCorrect,
+        resultType: 'accuracy',
+        accuracy: qAsked ? Math.round(qCorrect / qAsked * 100) : 0,
+        conceptResults: Object.keys(conceptMap).map(k => conceptMap[k]),
         level: trainMode ? 1 : 2,
         title: 'وصلت إلى المربع ١٠٠! 🏆',
-        note: 'أتممت الرحلة في ' + turns + ' رمية — السلالم رفعتك والثعابين علّمتك.',
+        note: 'أتممت الرحلة في ' + turns + ' رمية عبر ' + qAsked + ' سؤالًا: ' + qCorrect + ' صحيح، ' + qWrong + ' خطأ، ' + qTimeout + ' انتهى بالوقت.',
         next: false
       });
     }
@@ -1340,6 +1371,7 @@
     function resetGame() {
       if (questionTimer) { clearInterval(questionTimer); questionTimer = null; }
       position = 1; turns = 0; laddersCount = 0; snakesCount = 0;
+      qAsked = 0; qCorrect = 0; qWrong = 0; qTimeout = 0; conceptMap = {};
       currentDice = 0; gameOver = false; skipTurn = false;
       recentQ = { easy: [], medium: [], hard: [] };
       document.getElementById('rollBtn').disabled = false;
@@ -1370,6 +1402,7 @@
       id: 'ladder',
       title: 'السلم والتصنيف',
       icon: '🪜',
+      art: 'pics/Game Identity/Classification Ladder.png',
       field: 'التصنيف والخدمات',
       tagline: 'ارمِ النرد، أجب، واصعد السلم قبل أن يبتلعك ثعبان.',
       intro: 'لعبة السلم والثعبان بأسئلة مكتبية مصنّفة: تصنيف، فهرسة، تكشيف، مخطوطات وخدمات. كل إجابة صحيحة تحرّكك، وكل خطأ يعلّمك.',

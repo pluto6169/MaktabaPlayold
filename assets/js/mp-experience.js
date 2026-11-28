@@ -1,0 +1,389 @@
+/* ============================================================
+   MaktabaPlay — Experience Layer (Motion, Rewards, Assets)
+   طبقة مشتركة واحدة تُستخدم في الصفحات الرئيسية و«تعلّمي» وكل ألعاب
+   game-shell. لا تحتوي أي منطق لعب، ولا تعيد حساب XP أو الشارات:
+   كل الأرقام تأتي من MPProgress، وكل الأصوات من MPSettings/MPSfx.
+
+   الاستخدام:
+     MPX.reward({ xp, badges, levelUp, session });
+     MPX.refresh(scope);
+     MPX.badgeArt('perfect')  → مسار صورة أو ''
+     MPX.xpArt(45)            → مسار صورة أو ''
+     MPX.streakArt(7)         → مسار صورة أو ''
+     MPX.art('ui', 'success state')
+   التخزين: يقرأ إعدادات الصوت من maktabaplay.settings.v1 (لا يخزّن شيئًا جديدًا).
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const ROOT = location.pathname.indexOf('/games/') > -1 ? '../../' : '';
+  const PIC = ROOT + 'pics/';
+
+  /* ── خريطة الأصول (Phase A) ── */
+  const ART = {
+    logo: PIC + 'Brand Identity/maktabaplay_logo.png',
+    games: {
+      detective: PIC + 'Game Identity/Book Detective.png',
+      ladder: PIC + 'Game Identity/Classification Ladder.png',
+      hangman: PIC + 'Game Identity/Manuscript Hangman.png',
+      tree: PIC + 'Game Identity/Index Tree.png',
+      sorter: PIC + 'Game Identity/Shelf Sorter.png',
+      minigames: PIC + 'Game Identity/Quick Training.png',
+      tycoon: PIC + 'Game Identity/Library Tycoon.png',
+      race: PIC + 'Game Identity/Classification Race.png',
+      traffic: PIC + 'Game Identity/Traffic Controller.png'
+    },
+    ui: {
+      success: PIC + 'UI Illustrations/success state.png',
+      failure: PIC + 'UI Illustrations/failure state.png',
+      locked: PIC + 'UI Illustrations/locked game.png',
+      soon: PIC + 'UI Illustrations/coming soon.png',
+      noResults: PIC + 'UI Illustrations/no results.png',
+      reward: PIC + 'UI Illustrations/achievment unlocked.png',
+      empty: PIC + 'UI Illustrations/empty state.png',
+      load: PIC + 'UI Illustrations/book & knowlege.png',
+      building: PIC + 'UI Illustrations/library building.png',
+      controller: PIC + 'UI Illustrations/game controler.png',
+      back: PIC + 'UI Illustrations/back.png',
+      home: PIC + 'UI Illustrations/home.png',
+      next: PIC + 'UI Illustrations/next.png',
+      help: PIC + 'UI Illustrations/help.png',
+      settings: PIC + 'UI Illustrations/settings.png',
+      info: PIC + 'UI Illustrations/information.png'
+    },
+    /* شعارات الإنجاز: كل صورة صادرة من مكتبة الأصول مرة واحدة */
+    badges: {
+      'first-round': 'Achievement System/First steps.png',
+      'perfect': 'Achievement System/perfect round.png',
+      'sharp': 'Achievement System/speed reader.png',
+      'ddc-explorer': 'Achievement System/classification master.png',
+      'marc-investigator': 'Achievement System/book detective.png',
+      'manuscript-explorer': 'Achievement System/cataloging expert.png',
+      'shelf-organizer': 'Achievement System/knowledge explorer.png',
+      'thesaurus-builder': 'Achievement System/index path complete.png',
+      'reference-expert': 'Achievement System/maktaba expert.png',
+      'library-manager': 'Achievement System/library architect.png',
+      'all-games': 'Achievement System/all games champion.png',
+      'streak-3': 'Achievement System/lifelong learner.png',
+      'path-classification': 'Achievement System/classification path complete.png',
+      /* هذه الشارة تقيس ٥٠٠ XP، فتستخدم شعار XP المطابق بدل شعار إنجاز مضلّل */
+      'xp-500': 'Achievement System/500 xp.png'
+    },
+    xp: [
+      { min: 1000, file: 'Achievement System/1000 xp.png' },
+      { min: 500, file: 'Achievement System/500 xp.png' },
+      { min: 250, file: 'Achievement System/250 xp.png' },
+      { min: 100, file: 'Achievement System/100 xp.png' },
+      { min: 50, file: 'Achievement System/50 xp.png' },
+      { min: 25, file: 'Achievement System/25 xp.png' },
+      { min: 10, file: 'Achievement System/10 xp.png' }
+    ],
+    streak: [
+      { min: 30, file: 'Achievement System/1 month streak.png' },
+      { min: 14, file: 'Achievement System/2 weeks streak.png' },
+      { min: 7, file: 'Achievement System/1 week streak.png' },
+      { min: 6, file: 'Achievement System/6 days streak.png' },
+      { min: 5, file: 'Achievement System/5 days streak.png' },
+      { min: 4, file: 'Achievement System/4 days streak.png' },
+      { min: 3, file: 'Achievement System/3 days streak.png' },
+      { min: 2, file: 'Achievement System/2 days streak.png' },
+      { min: 1, file: 'Achievement System/1 dy streak.png' }
+    ]
+  };
+
+  function art(folder, name) { return PIC + folder + '/' + name + '.png'; }
+  function badgeArt(id) { return ART.badges[id] ? PIC + ART.badges[id] : ''; }
+  /**
+   * شعارات XP مكتوب عليها قيمتها (+25، +50…) — فلا تُستخدم إلا حين
+   * تطابق القيمة الفعلية، أو كمحطة يقينًا بلغها مجموع XP (exact=false).
+   */
+  function xpArt(value, exact) {
+    const n = Number(value) || 0;
+    for (let i = 0; i < ART.xp.length; i++) {
+      if (n === ART.xp[i].min) return PIC + ART.xp[i].file;
+      if (!exact && n > ART.xp[i].min) return PIC + ART.xp[i].file;
+    }
+    return '';
+  }
+  function xpTiers() {
+    return ART.xp.slice().reverse().map(t => ({ min: t.min, src: PIC + t.file }));
+  }
+  function streakArt(days) {
+    const n = Number(days) || 0;
+    for (let i = 0; i < ART.streak.length; i++) if (n >= ART.streak[i].min) return PIC + ART.streak[i].file;
+    return '';
+  }
+  function gameArt(id) { return ART.games[id] || ''; }
+
+  /* ── أدوات ── */
+  const nf = n => Number(n || 0).toLocaleString('ar-EG');
+  const reduced = () => {
+    try {
+      if (window.MPSettings && window.MPSettings.get().motion === 'reduced') return true;
+    } catch (e) { }
+    return document.documentElement.getAttribute('data-mp-motion') === 'reduced'
+      || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  };
+  function play(name) {
+    try {
+      if (window.MPSfx && window.MPSfx.play) { window.MPSfx.play(name); return; }
+      if (window.MPSettings && window.MPSettings.sfx) window.MPSettings.sfx(name);
+    } catch (e) { }
+  }
+
+  /* ── إشعارات المكافآت (طابور واحد، بلا تكرار) ── */
+  const toastQueue = [];
+  const seen = Object.create(null);
+  let toastEl = null, toastTimer = null, busy = false;
+
+  function buildToast() {
+    toastEl = document.createElement('div');
+    toastEl.className = 'mpx-toast';
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toastEl);
+    return toastEl;
+  }
+
+  function pushToast(item) {
+    toastQueue.push(item);
+    if (!busy) nextToast();
+  }
+
+  function nextToast() {
+    if (!toastQueue.length) { busy = false; return; }
+    busy = true;
+    const item = toastQueue.shift();
+    const el = toastEl || buildToast();
+    el.innerHTML = (item.art ? `<img src="${item.art}" alt="" aria-hidden="true">` : '') +
+      '<div class="mpx-toast__body">' +
+      `<b>${item.title}</b>` +
+      (item.text ? `<small>${item.text}</small>` : '') +
+      (item.tag ? `<em>${item.tag}</em>` : '') +
+      '</div>';
+    el.classList.add('is-in');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('is-in');
+      setTimeout(nextToast, 260);
+    }, item.ms || 2600);
+  }
+
+  /* ── احتفال الترقية ── */
+  let levelEl = null;
+  function levelUp(info) {
+    if (!info) return;
+    play('levelup');
+    if (reduced()) {
+      pushToast({ art: xpArt(info.xp || 0), title: 'ترقية إلى المستوى ' + nf(info.level), text: info.name || '', ms: 3000 });
+      return;
+    }
+    if (!levelEl) {
+      levelEl = document.createElement('div');
+      levelEl.className = 'mpx-levelup';
+      levelEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(levelEl);
+    }
+    levelEl.innerHTML = `<div class="mpx-levelup__card">
+      <img class="mpx-levelup__art" src="${ART.ui.reward}" alt="" width="96" height="96" decoding="async">
+      <b>⭐ المستوى ${nf(info.level)}</b><span>${info.name || ''}</span>
+    </div>`;
+    levelEl.classList.add('is-in');
+    setTimeout(() => levelEl.classList.remove('is-in'), 1000);
+  }
+
+  /**
+   * مكافأة واحدة = إشعار واحد لكل نوع.
+   * session يمنع تكرار نفس الجولة عند إعادة الرسم أو تعدد أنظمة التقدم.
+   */
+  function reward(opts) {
+    const o = opts || {};
+    const key = o.session ? String(o.session) : '';
+    if (key) {
+      const last = seen[key];
+      const now = Date.now();
+      if (last && now - last < 8000) return false;
+      seen[key] = now;
+    }
+    const xp = Math.max(0, Number(o.xp) || 0);
+    if (xp > 0) {
+      play('xp');
+      pushToast({
+        art: xpArt(xp),
+        title: '+' + nf(xp) + ' XP',
+        text: o.xpNote || (o.gameTitle ? 'مكافأة جولة ' + o.gameTitle : 'أُضيفت إلى تقدمك على هذا الجهاز'),
+        tag: o.capped ? 'مخفّضة بسبب السقف اليومي' : '',
+        ms: 2800
+      });
+    }
+    (o.badges || []).slice(0, 2).forEach(b => {
+      play('badge');
+      pushToast({
+        art: badgeArt(b.id) || ART.ui.reward,
+        title: 'شارة جديدة: ' + (b.name || ''),
+        text: b.desc || 'فتحتها بأدائك في اللعب',
+        ms: 3200
+      });
+    });
+    if (o.levelUp) levelUp(o.levelUp);
+    return true;
+  }
+
+  /** إشعار واحد حر (محطة سلسلة، رسالة مكافأة…) بصوت اختياري */
+  function notify(o) {
+    const opt = o || {};
+    if (opt.sound) play(opt.sound);
+    pushToast({ art: opt.art || '', title: opt.title || '', text: opt.text || '', tag: opt.tag || '', ms: opt.ms || 3200 });
+  }
+
+  /* ── الظهور التدريجي والعدّادات وأشرطة التقدم ── */
+  function initReveal(scope) {
+    const els = (scope || document).querySelectorAll('[data-mpx-reveal]:not(.is-in)');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window) || reduced()) {
+      els.forEach(el => el.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      });
+    }, { threshold: .12, rootMargin: '0px 0px -36px 0px' });
+    els.forEach((el, i) => {
+      if (!el.style.getPropertyValue('--i')) el.style.setProperty('--i', i > 8 ? 8 : i);
+      io.observe(el);
+    });
+  }
+
+  function animateCount(el) {
+    const target = Number(el.getAttribute('data-mpx-count'));
+    if (!isFinite(target)) return;
+    const suffix = el.getAttribute('data-mpx-suffix') || '';
+    const prefix = el.getAttribute('data-mpx-prefix') || '';
+    if (el.getAttribute('data-mpx-done') === String(target)) return;
+    el.setAttribute('data-mpx-done', String(target));
+    if (reduced() || !target) { el.textContent = prefix + nf(target) + suffix; return; }
+    const from = 0, dur = 680, t0 = performance.now();
+    function step(t) {
+      const p = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = prefix + nf(Math.round(from + (target - from) * eased)) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function initCounters(scope) {
+    (scope || document).querySelectorAll('[data-mpx-count]').forEach(animateCount);
+  }
+
+  function initBars(scope) {
+    (scope || document).querySelectorAll('[data-mpx-bar]').forEach(el => {
+      const pct = Math.max(0, Math.min(100, Number(el.getAttribute('data-mpx-bar')) || 0));
+      const fill = el.querySelector('i');
+      if (!fill) return;
+      if (reduced()) { fill.style.width = pct + '%'; return; }
+      fill.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + '%'; }));
+    });
+  }
+
+  function refresh(scope) {
+    initReveal(scope);
+    initCounters(scope);
+    initBars(scope);
+    mountSoundButton();
+  }
+
+  /* ── زر الصوت الموحّد ── */
+  function mountSoundButton() {
+    if (!window.MPSettings) return;
+    const host = document.querySelector('.mp-header__actions')
+      || document.querySelector('.nav-links')
+      || document.getElementById('authLinks')
+      || document.querySelector('.nav-container');
+    if (!host || document.getElementById('mpSoundBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'mpSoundBtn';
+    btn.type = 'button';
+    btn.className = 'mpx-sound';
+    const sync = () => {
+      const on = window.MPSettings.get().sound !== false;
+      btn.innerHTML = `<span aria-hidden="true">${on ? '🔊' : '🔇'}</span><b class="mpx-sound__txt">${on ? 'الصوت' : 'مكتوم'}</b>`;
+      btn.title = on ? 'كتم المؤثرات الصوتية' : 'تشغيل المؤثرات الصوتية';
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+    };
+    sync();
+    btn.addEventListener('click', () => {
+      const on = window.MPSettings.toggle('sound');
+      if (window.MPSfx && window.MPSfx.isMuted && window.MPSfx.isMuted() === on) window.MPSfx.toggleMute();
+      sync();
+    });
+    host.insertBefore(btn, host.firstChild);
+  }
+
+  /* ── أصوات النقر (مرة واحدة، لكل الصفحات) ── */
+  let lastClick = 0;
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest && e.target.closest('a, button, [role="button"], .game-card');
+    if (!t) return;
+    if (t.closest('.mp-overlay, .mp-modal, .ml-modal, .mpx-toast')) return; // للألعاب أصواتها الخاصة
+    if (t.id === 'mpSoundBtn') return;
+    const now = Date.now();
+    if (now - lastClick < 70) return;
+    lastClick = now;
+    play('click');
+  }, true);
+
+  /* ── صوت فتح النوافذ (مودالات الشرح/الإعدادات/التأكيد) ── */
+  let lastFeedback = 0;
+  if (window.MutationObserver && document.body) {
+    const mo = new MutationObserver(list => {
+      for (let i = 0; i < list.length; i++) {
+        const nodes = list[i].addedNodes;
+        for (let k = 0; k < nodes.length; k++) {
+          const n = nodes[k];
+          if (!n.classList) continue;
+          if (n.classList.contains('mp-overlay--start') || n.classList.contains('mp-overlay--results')) continue;
+          if (n.classList.contains('mp-overlay') || n.classList.contains('mp-modal') || n.classList.contains('ml-modal')) {
+            const now = Date.now();
+            if (now - lastFeedback > 300) { lastFeedback = now; play('modal'); }
+            return;
+          }
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: false });
+  }
+
+  /* ── التهيئة ── */
+  function boot() {
+    mountSoundButton();
+    initReveal(document);
+    initCounters(document);
+    initBars(document);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.MPX = {
+    ART: ART,
+    art: art,
+    badgeArt: badgeArt,
+    xpArt: xpArt,
+    xpTiers: xpTiers,
+    streakArt: streakArt,
+    gameArt: gameArt,
+    reward: reward,
+    notify: notify,
+    levelUp: levelUp,
+    refresh: refresh,
+    initBars: initBars,
+    play: play,
+    reduced: reduced,
+    n: nf
+  };
+})();

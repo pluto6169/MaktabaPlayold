@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070c15">
+    <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
+    <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
     <title>شركاؤنا – MaktabaPlay</title>
     <!-- الخطوط -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
     <!-- ملف التنسيق الموحد -->
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
         /* تحسينات إضافية لصفحة الشركاء */
         .roadmap {
@@ -127,10 +131,10 @@
     <!-- شريط التنقل الموحد -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="brand">
-                <div class="brand-badge">مـ</div>
+            <a class="brand" href="index.html" aria-label="MaktabaPlay — الرئيسية">
+                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async" style="width:44px;height:44px;object-fit:contain">
                 <span>MaktabaPlay</span>
-            </div>
+            </a>
             <div class="nav-links">
                 <a href="index.html">الرئيسية</a>
                 <a href="about.html">من نحن</a>
@@ -174,7 +178,10 @@
         </div>
 
         <!-- خارطة الطريق (مراحل التطوير) -->
-        <h2 class="kicker" style="font-size: 22px; margin: 40px 0 20px;">خارطة الطريق</h2>
+        <h2 class="kicker" style="font-size: 22px; margin: 40px 0 20px; display:flex;align-items:center;gap:10px">
+            <img src="pics/UI Illustrations/coming soon.png" alt="" width="46" height="38" style="width:46px;height:auto;object-fit:contain" loading="lazy">
+            خارطة الطريق
+        </h2>
         <div class="roadmap">
             <div class="milestone-card">
                 <div class="milestone-date">المرحلة 1 (2025)</div>
@@ -263,6 +270,8 @@
         </div>
     </footer>
     <script src="assets/auth.js"></script>
+    <script src="assets/js/game-settings.js"></script>
+    <script src="assets/js/mp-experience.js"></script>
 </body>
 
 </html>
