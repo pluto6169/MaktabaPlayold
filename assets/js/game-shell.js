@@ -281,6 +281,7 @@
     paused = false;
     newSession();
     window.MPSettings.sfx('start');
+    if (window.MPMusic) window.MPMusic.start();
     closeStart();
     pairOpen();
     const pauseBtn = document.getElementById('mpPauseBtn');
@@ -342,6 +343,13 @@
                value="${Math.round((s.volume == null ? 0.7 : s.volume) * 100)}"
                aria-label="مستوى الصوت">
       </div>
+      ${row('music', 'موسيقى الخلفية', 'موسيقى هادئة أثناء اللعب — منفصلة عن المؤثرات', s.music !== false)}
+      <div class="mp-set-row">
+        <div class="mp-set-row__text"><b>مستوى الموسيقى</b><small>مستقل تمامًا عن مستوى المؤثرات</small></div>
+        <input type="range" class="mp-range" min="0" max="100" step="5" data-music-volume
+               value="${Math.round((s.musicVolume == null ? 0.18 : s.musicVolume) * 100)}"
+               aria-label="مستوى موسيقى الخلفية">
+      </div>
       ${row('motion', 'تقليل الحركة', 'إيقاف الانتقالات والحركات الزائدة', s.motion === 'reduced')}
       ${row('noTimer', 'وضع بلا مؤقت', 'تفضيل افتراضي في الألعاب التي تدعمه', s.noTimer)}
       <div class="mp-set-row">
@@ -371,6 +379,14 @@
       volEl.addEventListener('input', () => window.MPSettings.setVolume(Number(volEl.value) / 100, true));
       volEl.addEventListener('change', () => window.MPSettings.sfx('ok'));
     }
+    const musicVolEl = root.querySelector('[data-music-volume]');
+    if (musicVolEl) {
+      musicVolEl.addEventListener('input', () => {
+        if (window.MPMusic) window.MPMusic.setVolume(Number(musicVolEl.value) / 100);
+        else window.MPSettings.setMusicVolume(Number(musicVolEl.value) / 100);
+      });
+      musicVolEl.addEventListener('change', () => window.MPSettings.sfx('click'));
+    }
     root.querySelectorAll('[data-set]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.set;
@@ -378,6 +394,14 @@
           const next = window.MPSettings.get().motion === 'reduced' ? 'full' : 'reduced';
           window.MPSettings.set({ motion: next });
           btn.setAttribute('aria-checked', next === 'reduced' ? 'true' : 'false');
+          window.MPSettings.sfx('click');
+          return;
+        }
+        if (key === 'music') {
+          const on = !window.MPSettings.musicOn();
+          if (window.MPMusic) window.MPMusic.setEnabled(on);
+          else window.MPSettings.setMusic(on);
+          btn.setAttribute('aria-checked', on ? 'true' : 'false');
           window.MPSettings.sfx('click');
           return;
         }
@@ -466,12 +490,14 @@
     if (!started || paused || resultsEl) return;
     paused = true;
     document.documentElement.classList.add('mp-paused');
+    if (window.MPMusic) window.MPMusic.pause();
     showPause();
   }
 
   function resume(silent) {
     paused = false;
     document.documentElement.classList.remove('mp-paused');
+    if (window.MPMusic) window.MPMusic.resume();
     if (pauseEl) {
       const el = pauseEl;
       pauseEl = null;
@@ -652,6 +678,7 @@
     lock();
     const snd = (name) => { try { window.MPSettings.sfx(name); } catch (e) { } };
     snd('complete');
+    if (window.MPMusic) window.MPMusic.pause();
     if (xpInfo && xpInfo.xp) setTimeout(() => snd('xp'), 280);
     if (earnedBadges.length) setTimeout(() => snd('badge'), 560);
     if (leveledUp && window.MPX && window.MPX.levelUp) setTimeout(() => window.MPX.levelUp(xpInfo.level), 760);
@@ -695,6 +722,7 @@
     if (!resultsEl) return;
     const el = resultsEl;
     resultsEl = null;
+    if (window.MPMusic) window.MPMusic.resume();
     el.remove();
     unlock();
     paused = false;

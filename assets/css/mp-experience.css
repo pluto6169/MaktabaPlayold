@@ -428,3 +428,52 @@ html[data-mp-motion="reduced"] [data-mpx-bar] > i { transition: none !important;
   .mpx-toast__body b { font-size: 13px; }
   .mpx-badge-art { height: 54px; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   شاشة نتائج هانج مان — مكافأة المنصة (XP/مستوى/شارات)
+   ════════════════════════════════════════════════════════════ */
+.mp-end-screen__rate { margin: 2px 0 0; color: #cbd5e1; font-size: 13px; }
+.mp-end-screen__progress { margin: 14px 0 6px; padding: 12px 14px; border: 1px solid rgba(34,211,238,.28); border-radius: 14px; background: linear-gradient(160deg, rgba(34,211,238,.08), rgba(34,197,94,.05)); text-align: start; }
+.mp-end-screen__xp { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: #93a7bd; }
+.mp-end-screen__xp b { color: #67e8f9; font-size: 20px; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
+.mp-end-screen__level { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 6px; font-size: 12.5px; color: #cbd5e1; }
+.mp-end-screen__total b { color: #f0d69a; }
+.mp-end-screen__bar { width: 100%; margin-top: 8px; height: 7px; border-radius: 999px; background: rgba(148,163,184,.22); overflow: hidden; }
+.mp-end-screen__bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #06b6d4); transition: width .5s ease; }
+.mp-end-screen__pbadges { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 10px 0 0; padding: 0; }
+.mp-end-screen__pbadges li { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,.05); border: 1px solid rgba(148,163,184,.2); border-radius: 999px; padding: 3px 10px; }
+.mp-end-screen__pbadges img { width: 22px; height: 22px; object-fit: contain; }
+
+/* ════════════════════════════════════════════════════════════
+   مهندس المكتبة — مكافأة المنصة داخل تقرير المحاكاة
+   ════════════════════════════════════════════════════════════ */
+.tycoon-reward { margin: 14px auto 16px; max-width: 460px; text-align: right; direction: rtl; background: rgba(34,211,238,.07); border: 1px solid rgba(34,211,238,.28); border-radius: 12px; padding: 12px 14px; color: #e2e8f0; font-family: 'Tajawal', sans-serif; }
+.tycoon-reward__head { font-size: .78rem; font-weight: 800; color: #67e8f9; margin-bottom: 6px; }
+.tycoon-reward__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: .74rem; color: #cbd5e1; }
+.tycoon-reward__row b { font-size: 1rem; color: #fff; }
+.tycoon-reward__total b { color: #f0d69a; }
+.tycoon-reward__bar { margin-top: 7px; height: 6px; border-radius: 999px; background: rgba(148,163,184,.2); overflow: hidden; }
+.tycoon-reward__bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #06b6d4); }
+.tycoon-reward__badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tycoon-reward__badges span { display: flex; align-items: center; gap: 5px; font-size: .68rem; background: rgba(255,255,255,.05); border: 1px solid rgba(148,163,184,.22); border-radius: 999px; padding: 2px 9px; }
+.tycoon-reward__badges img { width: 20px; height: 20px; object-fit: contain; }
+.tycoon-reward small { display: block; margin-top: 8px; font-size: .66rem; color: #93a7bd; line-height: 1.7; }
+
+/* ════════════════════════════════════════════════════════════
+   قائمة التنقّل المدمجة للشاشات الصغيرة (الصفحة الرئيسية)
+   ════════════════════════════════════════════════════════════ */
+.nav-toggle { display: none; background: rgba(255,255,255,.06); border: 1px solid rgba(148,163,184,.28); color: #e2e8f0; border-radius: 12px; width: 42px; height: 42px; font-size: 18px; line-height: 1; cursor: pointer; }
+.nav-toggle:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+@media (max-width: 780px) {
+  .navbar .nav-container { position: relative; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .navbar .brand { margin-inline-end: auto; }
+  .navbar .nav-toggle { display: inline-flex; align-items: center; justify-content: center; margin-inline-start: 0; flex: 0 0 auto; }
+  .navbar .nav-links { display: none; position: absolute; inset-inline: 10px; top: calc(100% + 8px); z-index: 60; flex-direction: column; align-items: stretch; gap: 4px; background: #0c1526; border: 1px solid rgba(148,163,184,.25); border-radius: 16px; padding: 10px; box-shadow: 0 22px 44px rgba(0,0,0,.55); }
+  .navbar .nav-links.is-open { display: flex; }
+  .navbar .nav-links a { padding: 11px 12px; border-radius: 10px; text-align: start; white-space: nowrap; }
+  .navbar .nav-links a:hover, .navbar .nav-links a:focus-visible { background: rgba(34,211,238,.12); }
+}
+@media (max-width: 430px) {
+  .navbar .brand span { font-size: 15px; }
+  .navbar .brand-logo { width: 36px; height: 36px; }
+}

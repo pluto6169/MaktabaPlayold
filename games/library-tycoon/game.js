@@ -925,12 +925,13 @@
     // ═══════════════════════════════════════════════════
     /* ── تسجيل المحاكاة مرة واحدة: نتيجة أداء لا نسبة إتقان أسئلة ── */
     let simRecorded = false;
+    let simProgress = null;
     function recordSimulation(outcome) {
-      if (simRecorded) return;
+      if (simRecorded) return simProgress;
       simRecorded = true;
-      if (!window.MPProgress) return;
+      if (!window.MPProgress) return null;
       try {
-        window.MPProgress.recordResult({
+        simProgress = window.MPProgress.recordResult({
           gameId: 'tycoon', game: 'tycoon', sessionId: 'tycoon-' + Date.now() + '-' + outcome,
           resultType: 'performance', score: G.score, level: G.level,
           performance: {
@@ -945,10 +946,39 @@
           }
         });
       } catch (e) { console.warn('Tycoon: تعذر تسجيل المحاكاة', e); }
+      if (simProgress && simProgress.level && window.MPHeader) window.MPHeader.setXP(simProgress.level);
+      return simProgress;
+    }
+
+    /* مكافأة المنصة داخل تقرير المحاكاة: XP/مستوى/شارات فعلية — بلا تحويل الأداء إلى دقة أسئلة */
+    function renderPlatformReward(prog, host) {
+      if (!prog || !host) return;
+      const prev = host.querySelector('.tycoon-reward');
+      if (prev) prev.remove();
+      const badges = Array.isArray(prog.newBadges) ? prog.newBadges : [];
+      if (!Number(prog.xp) && !badges.length && !prog.level) return;
+      const art = id => (window.MPX && window.MPX.badgeArt ? window.MPX.badgeArt(id) : '');
+      const n = v => Number(v || 0).toLocaleString('ar-EG');
+      const box = document.createElement('div');
+      box.className = 'tycoon-reward';
+      box.innerHTML = `
+        <div class="tycoon-reward__head">⚡ مكافأة المنصة</div>
+        <div class="tycoon-reward__row">
+          <b>+${n(prog.xp)} XP</b>
+          <span>${prog.level ? prog.level.name + ' · المستوى ' + n(prog.level.level) : ''}</span>
+          <span class="tycoon-reward__total">إجمالي <b dir="ltr">${prog.level ? n(prog.level.xp) : '—'}</b> XP</span>
+        </div>
+        ${prog.level && prog.level.nextAt ? `<div class="tycoon-reward__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(prog.level.pct) || 0}" aria-label="التقدم إلى المستوى التالي"><i style="width:${Number(prog.level.pct) || 0}%"></i></div>` : ''}
+        ${badges.length ? `<div class="tycoon-reward__badges">${badges.map(b => `<span>${art(b.id) ? `<img src="${art(b.id)}" alt="" loading="lazy">` : '🎖️'} ${b.name || ''}</span>`).join('')}</div>` : ''}
+        <small>مكافأة أداء المحاكاة الإدارية — لا تُحسب كنسبة إجابات صحيحة.</small>`;
+      const restart = host.querySelector('#restart-btn');
+      if (restart) host.insertBefore(box, restart); else host.appendChild(box);
     }
 
     function showWinScreen() {
-      recordSimulation('win');
+      const reward = recordSimulation('win');
+      const winHost = document.getElementById('win-overlay');
+      renderPlatformReward(reward, winHost ? winHost.firstElementChild : null);
       const ov = document.getElementById('win-overlay');
       ov.style.opacity = '1'; ov.style.pointerEvents = 'all';
 
@@ -1153,7 +1183,7 @@
       if (crisisTimer) clearInterval(crisisTimer);
 
       // الطبقة المشتركة: تُحتسب المحاكاة بفئة أداء لا بنسبة إتقان
-      recordSimulation(reason || 'closed');
+      const reward = recordSimulation(reason || 'closed');
 
       // Build post-mortem: what led to this loss
       const postMortem = [];
@@ -1193,6 +1223,7 @@
       ${postMortem.map(p => `<div style="font-size:.7rem;color:var(--muted);padding:5px 9px;background:var(--card2);border-radius:6px;margin-bottom:5px;line-height:1.55;border-right:2px solid rgba(245,158,11,.3)">${p}</div>`).join('')}
     `;
       }
+      renderPlatformReward(reward, document.getElementById('gameover-box'));
       document.getElementById('gameover-overlay').classList.add('active');
     }
     document.getElementById('restart-btn').addEventListener('click', () => {
@@ -1428,6 +1459,7 @@
       tickCount = 0;
       paused = false;
       simRecorded = false;
+      simProgress = null;
       // Clear visitors
       if (visitorLayer) visitorLayer.innerHTML = '';
       visitorDots = [];

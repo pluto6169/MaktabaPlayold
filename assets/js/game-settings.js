@@ -10,6 +10,8 @@
   const DEFAULTS = {
     sound: true,
     volume: 0.7,         // 0..1 — يُستخدم في كل المؤثرات (MPSfx)
+    music: true,         // موسيقى الخلفية — مستقلة تمامًا عن المؤثرات (MPMusic)
+    musicVolume: 0.18,   // 0..1 — مستوى هادئ افتراضيًا
     motion: 'full',      // full | reduced
     noTimer: false,
     difficulty: {},      // { gameId: levelId }
@@ -140,6 +142,23 @@
       return v;
     },
     isMuted() { return state.sound === false; },
+    /* الموسيقى: مفتاح ومستوى منفصلان عن المؤثرات، ولا يغيّر أحدهما الآخر */
+    musicOn() { return state.music !== false; },
+    setMusic(on) {
+      state = Object.assign({}, state, { music: !!on });
+      write(state);
+      return state.music;
+    },
+    musicVolume() {
+      const v = Number(state.musicVolume);
+      return Math.max(0, Math.min(1, isFinite(v) ? v : DEFAULTS.musicVolume));
+    },
+    setMusicVolume(value) {
+      const v = Math.max(0, Math.min(1, Number(value)));
+      state = Object.assign({}, state, { musicVolume: v });
+      write(state);
+      return v;
+    },
     difficulty(game, fallback) { return state.difficulty[game] || fallback; },
     setDifficulty(game, value) {
       const map = Object.assign({}, state.difficulty);

@@ -47,7 +47,7 @@
   ];
 
   const DAILY_MISSIONS = [
-    { id: 'rounds-1', title: 'أكمل جولة واحدة اليوم', hint: 'أي لعبة تُقيّم إجاباتك', target: 1, xp: 15, kind: 'rounds' },
+    { id: 'rounds-1', title: 'أكمل جولة واحدة اليوم', hint: 'أي جولة مكتملة (تشمل محاكاة إدارة المكتبة)', target: 1, xp: 15, kind: 'rounds' },
     { id: 'questions-10', title: 'أجب عن ١٠ أسئلة اليوم', hint: 'الدقة تهم أكثر من السرعة', target: 10, xp: 25, kind: 'questions' },
     { id: 'games-2', title: 'العب لعبتين مختلفتين اليوم', hint: 'تنقّل بين مجالات التعلم', target: 2, xp: 20, kind: 'games' }
   ];
@@ -79,12 +79,12 @@
     { id: 'first-round', name: 'أول خطوة', icon: '🌱', desc: 'أكملت أول جولة مُقيّمة.', check: a => a.rounds >= 1 },
     { id: 'perfect', name: 'إجابة كاملة', icon: '🎯', desc: 'جولة كاملة بلا خطأ (٥ أسئلة على الأقل).', check: (a, s) => !!s.flags.perfectRound },
     { id: 'sharp', name: 'دقة عالية', icon: '📐', desc: 'دقة ٨٠٪ أو أكثر عبر ٣٠ سؤالًا.', check: a => a.total >= 30 && a.accuracy >= 80 },
-    { id: 'ddc-explorer', name: 'DDC Explorer', icon: '📚', desc: '٢٠ سؤال تصنيف بدقة ٧٠٪ على الأقل.', check: a => a.skill('classification').total >= 20 && a.skill('classification').accuracy >= 70 },
-    { id: 'marc-investigator', name: 'MARC21 Investigator', icon: '🔍', desc: '٣ جولات في محقق MARC21 بدقة ٧٥٪.', check: a => a.game('detective').plays >= 3 && a.game('detective').accuracy >= 75 },
-    { id: 'manuscript-explorer', name: 'Manuscript Explorer', icon: '📜', desc: '٣ جولات في هانج مان بدقة ٧٠٪.', check: a => a.game('hangman').plays >= 3 && a.game('hangman').accuracy >= 70 },
+    { id: 'ddc-explorer', name: 'خبير التصنيف', icon: '📚', desc: '٢٠ سؤال تصنيف بدقة ٧٠٪ على الأقل.', check: a => a.skill('classification').total >= 20 && a.skill('classification').accuracy >= 70 },
+    { id: 'marc-investigator', name: 'محقق الكتاب (MARC21)', icon: '🔍', desc: '٣ جولات في محقق MARC21 بدقة ٧٥٪.', check: a => a.game('detective').plays >= 3 && a.game('detective').accuracy >= 75 },
+    { id: 'manuscript-explorer', name: 'خبير الفهرسة', icon: '📜', desc: '٣ جولات في هانج مان بدقة ٧٠٪.', check: a => a.game('hangman').plays >= 3 && a.game('hangman').accuracy >= 70 },
     { id: 'shelf-organizer', name: 'Shelf Organizer', icon: '🗄️', desc: '٣ جولات في رتّب الرف بدقة ٧٠٪.', check: a => a.game('sorter').plays >= 3 && a.game('sorter').accuracy >= 70 },
-    { id: 'thesaurus-builder', name: 'Thesaurus Builder', icon: '🌳', desc: '٣ جولات في الفهرس الشجري بدقة ٧٠٪.', check: a => a.game('tree').plays >= 3 && a.game('tree').accuracy >= 70 },
-    { id: 'reference-expert', name: 'Reference Service Expert', icon: '🧭', desc: '٣ جولات في موجّه المستفيدين بدقة ٧٠٪.', check: a => a.game('traffic').plays >= 3 && a.game('traffic').accuracy >= 70 },
+    { id: 'thesaurus-builder', name: 'مسار التكشيف مكتمل', icon: '🌳', desc: '٣ جولات في الفهرس الشجري بدقة ٧٠٪.', check: a => a.game('tree').plays >= 3 && a.game('tree').accuracy >= 70 },
+    { id: 'reference-expert', name: 'خبير خدمات المكتبة', icon: '🧭', desc: '٣ جولات في موجّه المستفيدين بدقة ٧٠٪.', check: a => a.game('traffic').plays >= 3 && a.game('traffic').accuracy >= 70 },
     { id: 'library-manager', name: 'Library Manager', icon: '🏛️', desc: 'جولتان في مهندس المكتبة.', check: a => a.game('tycoon').plays >= 2 },
     { id: 'all-games', name: 'مكتبي شامل', icon: '🌟', desc: 'لعبت الألعاب التسع.', check: a => Object.keys(GAMES).every(id => a.game(id).plays >= 1) },
     { id: 'streak-3', name: 'سلسلة ثلاثة أيام', icon: '🔥', desc: 'لعبت في ثلاثة أيام متتالية.', check: a => a.streak >= 3 },
@@ -366,7 +366,7 @@
     return { xp: 0, accuracy: null, resultType: resultType };
   }
 
-  function recordResult(info) {
+  function recordResultRaw(info) {
     info = info || {};
     const rawGame = info.gameId || info.game;
     const gameId = GAMES[rawGame] ? rawGame : null;
@@ -472,7 +472,7 @@
 
     const newBadges = awardBadges(s);
     write(s);
-    if (newBadges.length) toastBadges(newBadges);
+    if (newBadges.length && !info.silentBadges) toastBadges(newBadges);
 
     return {
       game: gameId,
@@ -484,6 +484,25 @@
       todayXp: todayXp + xp,
       capped: xp < calc.xp
     };
+  }
+
+  /* آخر نتيجة مسجَّلة: يستخدمها جسر MPStorage وشاشات النتائج الخاصة */
+  let lastResult = null;
+  function recordResult(info) {
+    const res = recordResultRaw(info);
+    lastResult = res;
+    try { window.MPProgress.lastRecorded = res; } catch (e) { }
+    return res;
+  }
+  function lastRecordResult() { return lastResult; }
+
+  /* صياغة عربية صحيحة لعدد الأيام: يوم واحد / يومان / ٣ أيام / ١١ يومًا */
+  function daysAr(value) {
+    const d = Math.max(0, Math.round(Number(value) || 0));
+    if (d === 1) return 'يوم واحد';
+    if (d === 2) return 'يومان';
+    if (d >= 3 && d <= 10) return d + ' أيام';
+    return d + ' يومًا';
   }
 
   /* ── أخطاء المراجعة ── */
@@ -713,9 +732,10 @@
       try {
         const r = result || {};
         if (GAMES[gameId] && !r.skipProgressBridge) {
-          recordResult({
+          const res = recordResult({
             gameId: gameId,
             sessionId: r.sessionId,
+            silentBadges: r.silentBadges,
             resultType: r.resultType || 'accuracy',
             attempts: r.attempts != null ? r.attempts : r.total,
             score: r.score,
@@ -730,6 +750,7 @@
             conceptResults: r.conceptResults,
             accuracy: r.accuracy != null ? r.accuracy : (r.total ? Math.round((r.correct / r.total) * 100) : null)
           });
+          if (out && typeof out === 'object') out.progress = res;
         }
       } catch (e) { /* لا نكسر نهاية اللعبة */ }
       return out;
@@ -765,6 +786,8 @@
     importData: importData,
     reset: reset,
     todayKey: todayKey,
+    daysAr: daysAr,
+    lastRecorded: lastRecordResult,
     read: read
   };
 })();

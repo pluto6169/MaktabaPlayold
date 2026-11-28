@@ -50,7 +50,22 @@
         <p><strong>التعريف:</strong> ${escapeHtml(details.definition || 'لا يتوفر تعريف لهذا المصطلح بعد.')}</p>
         <p><strong>المصدر:</strong> ${escapeHtml(details.source || 'لا يتوفر مصدر لهذا المصطلح بعد.')}</p>
       </section>` : '';
-    const badgesHtml = badges.length ? `
+    /* ── مكافأة المنصة الفعلية (XP/المستوى/الشارات) — تمرَّر من MPProgress ── */
+    const prog = cfg.progress || null;
+    const badgeArtOf = id => (window.MPX && window.MPX.badgeArt ? window.MPX.badgeArt(id) : '');
+    const numAr = v => Number(v || 0).toLocaleString('ar-EG');
+    const platformBadges = prog && Array.isArray(prog.newBadges) ? prog.newBadges : [];
+    const progressHtml = (prog && (Number(prog.xp) > 0 || platformBadges.length)) ? `
+      <section class="mp-end-screen__progress" aria-label="تقدمك على المنصة">
+        ${Number(prog.xp) > 0 ? `<div class="mp-end-screen__xp"><b dir="ltr">+${numAr(prog.xp)} XP</b><span>هذه الجولة</span></div>` : ''}
+        ${prog.level ? `<div class="mp-end-screen__level">
+          <span>${escapeHtml(prog.level.name || '')} · المستوى ${numAr(prog.level.level)}</span>
+          <span class="mp-end-screen__total">إجمالي <b dir="ltr">${numAr(prog.level.xp)}</b> XP</span>
+        </div>` : ''}
+        ${prog.level && prog.level.nextAt ? `<div class="mp-end-screen__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(prog.level.pct) || 0}" aria-label="التقدم إلى المستوى التالي"><i style="width:${Number(prog.level.pct) || 0}%"></i></div>` : ''}
+        ${platformBadges.length ? `<ul class="mp-end-screen__pbadges">${platformBadges.map(b => `<li>${badgeArtOf(b.id) ? `<img src="${badgeArtOf(b.id)}" alt="" loading="lazy">` : ''} ${escapeHtml(b.name || '')}</li>`).join('')}</ul>` : ''}
+      </section>` : '';
+    const badgesHtml = (!platformBadges.length && badges.length) ? `
       <section class="mp-end-screen__badges"><h3>إنجازات جديدة</h3><ul>${badges.map(badge => `<li>${escapeHtml(badge)}</li>`).join('')}</ul></section>` : '';
     const reviewHtml = reviews.length ? `
       <section class="mp-end-screen__review"><h3>راجع لاحقًا</h3><ul>${reviews.map(item => {
@@ -70,6 +85,8 @@
           <h2>${cfg.correct ? 'أحسنت!' : 'انتهت الجولة'}</h2>
           <p class="mp-end-screen__score">النتيجة: <strong>${currentScore}</strong></p>
           <p class="mp-end-screen__best${isNewBest ? ' is-new' : ''}">${isNewBest ? 'أفضل نتيجة جديدة!' : 'أفضل نتيجة لك'}: <strong>${best}</strong></p>
+          ${cfg.correct != null && cfg.total ? `<p class="mp-end-screen__rate">صحيح: <strong>${numAr(cfg.correct)} / ${numAr(cfg.total)}</strong></p>` : ''}
+          ${progressHtml}
           ${detailHtml}${badgesHtml}${reviewHtml}
           <div class="mp-end-screen__suggestions"><h3>جرّب لعبة أخرى</h3>${suggestionsHtml}</div>
           <div class="mp-end-screen__actions">

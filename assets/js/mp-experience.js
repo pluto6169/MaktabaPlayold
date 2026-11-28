@@ -55,16 +55,14 @@
     badges: {
       'first-round': 'Achievement System/First steps.png',
       'perfect': 'Achievement System/perfect round.png',
-      'sharp': 'Achievement System/speed reader.png',
       'ddc-explorer': 'Achievement System/classification master.png',
       'marc-investigator': 'Achievement System/book detective.png',
       'manuscript-explorer': 'Achievement System/cataloging expert.png',
-      'shelf-organizer': 'Achievement System/knowledge explorer.png',
       'thesaurus-builder': 'Achievement System/index path complete.png',
       'reference-expert': 'Achievement System/maktaba expert.png',
       'library-manager': 'Achievement System/library architect.png',
       'all-games': 'Achievement System/all games champion.png',
-      'streak-3': 'Achievement System/lifelong learner.png',
+      'streak-3': 'Achievement System/3 days streak.png',
       'path-classification': 'Achievement System/classification path complete.png',
       /* هذه الشارة تقيس ٥٠٠ XP، فتستخدم شعار XP المطابق بدل شعار إنجاز مضلّل */
       'xp-500': 'Achievement System/500 xp.png'
@@ -325,12 +323,19 @@
     host.insertBefore(btn, host.firstChild);
   }
 
+  /* ── عقد صوت التفاعل ──
+     عناصر الإجابة تُصدر صوتها الخاص من منطق اللعبة عبر MPSfx.feedback،
+     فلا يُضاف إليها صوت نقر عام (نقرة + صح/خطأ معًا). أي عنصر جديد
+     يستطيع إعلان نفسه بـ data-mp-no-click-sfx بدل تعديل هذه القائمة. */
+  const ANSWER_CONTROL = '[data-mp-no-click-sfx],.choice,.ans-btn,.hangman-letter-btn,.memory-card,.match-item,.cb,.sc-btn,.pool-chip,.book-spine'; 
+
   /* ── أصوات النقر (مرة واحدة، لكل الصفحات) ── */
   let lastClick = 0;
   document.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('a, button, [role="button"], .game-card');
     if (!t) return;
     if (t.closest('.mp-overlay, .mp-modal, .ml-modal, .mpx-toast')) return; // للألعاب أصواتها الخاصة
+    if (t.closest(ANSWER_CONTROL)) return;                                  // عناصر الإجابة: صوتها من اللعبة
     if (t.id === 'mpSoundBtn') return;
     const now = Date.now();
     if (now - lastClick < 70) return;

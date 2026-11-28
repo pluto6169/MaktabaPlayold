@@ -476,7 +476,8 @@
                 <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async">
                 <span>MaktabaPlay</span>
             </a>
-            <div class="nav-links">
+            <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="فتح قائمة التنقّل">☰</button>
+            <div class="nav-links" id="siteNav">
                 <a href="index.html" class="active">الرئيسية</a>
                 <a href="my-learning.html">تعلّمي</a>
                 <a href="about.html">من نحن</a>
@@ -668,6 +669,24 @@
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/game-progress.js"></script>
     <script src="assets/js/mp-experience.js"></script>
+    <script>
+        /* قائمة التنقّل المدمجة في الشاشات الصغيرة: زر واحد + إغلاق واضح */
+        (function () {
+            const btn = document.getElementById('navToggle');
+            const nav = document.getElementById('siteNav');
+            if (!btn || !nav) return;
+            function set(open) {
+                nav.classList.toggle('is-open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.setAttribute('aria-label', open ? 'إغلاق قائمة التنقّل' : 'فتح قائمة التنقّل');
+                btn.textContent = open ? '✕' : '☰';
+            }
+            btn.addEventListener('click', () => set(!nav.classList.contains('is-open')));
+            nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+            window.addEventListener('resize', () => { if (window.innerWidth > 780) set(false); });
+        })();
+    </script>
     <script>
         (function () {
             const esc = s => String(s == null ? '' : s).replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

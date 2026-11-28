@@ -53,7 +53,8 @@
 
       const pic = n => 'pics/' + n;
       const badgeArtOf = id => (window.MPX ? window.MPX.badgeArt(id) : '');
-      const streakLabel = d => d >= 30 ? 'شهر متواصل' : d >= 14 ? 'أسبوعان متواصلان' : d >= 7 ? 'أسبوع متواصل' : d + ' أيام متتالية';
+      const daysAr = d => (window.MPProgress && window.MPProgress.daysAr) ? window.MPProgress.daysAr(d) : (Number(d) === 1 ? 'يوم واحد' : Number(d) === 2 ? 'يومان' : d + ' أيام');
+      const streakLabel = d => d >= 30 ? 'شهر متواصل' : d >= 14 ? 'أسبوعان متواصلان' : d >= 7 ? 'أسبوع متواصل' : daysAr(d) + ' متتالية';
 
       function toast(msg) {
         if (window.ML && window.ML.toast) window.ML.toast(msg, 3200);
@@ -87,7 +88,7 @@
               <div class="mpl-hero__xp">
                 <span class="mp-chip mp-chip--gold"><b data-mpx-count="${Number(S.xp) || 0}">${n(S.xp)}</b> XP</span>
                 <span class="mp-chip mp-chip--brand">🎖️ ${n(S.badges)} / ${n(S.badgesTotal)} شارة</span>
-                ${S.streak ? `<span class="mp-chip mp-chip--violet">🔥 سلسلة ${n(S.streak)} أيام</span>` : ''}
+                ${S.streak ? `<span class="mp-chip mp-chip--violet">🔥 سلسلة ${daysAr(S.streak)}</span>` : ''}
               </div>
             </div>
             <img class="mpl-hero__art" src="${pic('UI Illustrations/book & knowlege.png')}" alt="" width="229" height="164" loading="lazy" decoding="async">
@@ -98,7 +99,7 @@
             <div class="mpl-stat"><b>${n(S.total)}</b><span>سؤالًا أجبت عنه</span></div>
             <div class="mpl-stat mpl-stat--green"><b>${S.total ? n(S.accuracy) + '%' : '—'}</b><span>دقة تراكمية</span></div>
             <div class="mpl-stat mpl-stat--gold"><b data-mpx-count="${Number(S.badges) || 0}">${n(S.badges)}</b><span>شارة مكتسبة</span></div>
-            <div class="mpl-stat"><b>${n(S.paths.filter(p => p.complete).length)} / ${n(S.paths.length)}</b><span>مسارات مكتملة</span></div>
+            <div class="mpl-stat"><b>${n(S.paths.filter(p => p.complete).length)} / ${n(S.paths.length)}</b><span>مسارات مستكشفة</span></div>
           </section>
 
           <section class="mpl-card" aria-label="محطات الخبرة">
@@ -120,7 +121,7 @@
           <section class="mpx-streak" aria-label="سلسلة أيام اللعب">
             ${streakImg ? `<img class="mpx-streak__art" src="${streakImg}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}
             <div class="mp-grow">
-              <b style="display:block;color:#fff;font-size:14px">🔥 سلسلة ${n(S.streak)} أيام — ${streakLabel(S.streak)}</b>
+              <b style="display:block;color:#fff;font-size:14px">🔥 سلسلة ${daysAr(S.streak)} — ${streakLabel(S.streak)}</b>
               <small style="color:#93a7bd;font-size:11.5px">تظهر السلسلة من الأيام التي سجّلت فيها جولات فعلًا على هذا الجهاز.</small>
             </div>
           </section>` : ''}
@@ -182,7 +183,7 @@
               ${S.paths.map(p => `
                 <div class="mpl-path">
                   <div class="mpl-path__top">
-                    <b>${p.icon} ${esc(p.title)} ${p.complete ? '<span class="mp-chip mp-chip--brand">مكتمل</span>' : ''}</b>
+                    <b>${p.icon} ${esc(p.title)} ${p.complete ? '<span class="mp-chip mp-chip--brand">تم استكشافه</span>' : ''}</b>
                     <span>${n(p.done)}/${n(p.total)} · ${n(p.pct)}%</span>
                   </div>
                   <p>${esc(p.desc)}</p>

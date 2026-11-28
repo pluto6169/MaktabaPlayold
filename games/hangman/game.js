@@ -335,6 +335,8 @@ class HangmanGame {
     const s = this.session;
     const attempts = s.done;
     const roundScore = Math.round(s.scoreSum / Math.max(1, s.size));
+    /* جلسة هانج مان واحدة = معرّف واحد وكتابة تقدّم واحدة عبر جسر MPStorage */
+    if (!this.sessionId) this.sessionId = 'hangman-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     const stored = window.MPStorage.saveResult('hangman', {
       score: roundScore,
       correct: s.correct,
@@ -343,6 +345,8 @@ class HangmanGame {
       wrong: s.wrong,
       hintsUsed: s.hintsUsed,
       resultType: 'accuracy',
+      sessionId: this.sessionId,
+      silentBadges: true,
       durationSec: Math.max(0, this.timerDuration - this.timeLeft)
     });
     const term = this.getTermDetails(this.currentQuestion);
@@ -351,17 +355,20 @@ class HangmanGame {
       ML.progress.record('hangman', { score: roundScore, correct: s.correct, total: Math.max(1, attempts), level: lvl });
       if(!this.won) ML.review.add('hangman', { key: this.word, concept: this.currentQuestion.category + ' — ' + this.word, why: this.currentQuestion.hint });
     }
+    const progress = stored && stored.progress ? stored.progress : null;
     window.MPEndScreen.show({
       gameId: 'hangman',
       score: roundScore,
       correct: s.correct,
       total: Math.max(1, attempts),
       newBest: stored.newBest,
-      newBadges: stored.newBadges,
+      newBadges: progress ? [] : stored.newBadges,
+      progress: progress,
       reviewList: s.wrong ? [{ word: this.word, why: 'المصطلح الأخير: ' + this.currentQuestion.hint }] : [],
       details: { word: this.word, definition: term.definition, source: term.source },
       onReplay: () => this.reset()
     });
+    this.sessionId = '';
     this.startSession();
   }
 
