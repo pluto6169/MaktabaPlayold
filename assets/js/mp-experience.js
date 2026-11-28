@@ -293,6 +293,7 @@
     initCounters(scope);
     initBars(scope);
     mountSoundButton();
+    mountMusicButton();
   }
 
   /* ── زر الصوت الموحّد ── */
@@ -323,6 +324,138 @@
     host.insertBefore(btn, host.firstChild);
   }
 
+  /* ── موسيقى الخلفية: تحكّم عام مستقل تمامًا عن المؤثرات ── */
+  let musicBtn = null, musicPanel = null, musicMounted = false;
+
+  /* مكان الموسيقى: رأس اللعبة، أو منطقة الروابط الظاهرة دائمًا في شريط التنقّل
+     (لا داخل القائمة المنسدلة، حتى يبقى التحكّم متاحًا على الجوال). */
+  function navHost() {
+    return document.querySelector('.mp-header__actions')
+      || document.getElementById('authLinks')
+      || document.querySelector('.nav-container');
+  }
+
+  function musicPanelHTML() {
+    return `<div class="mpx-music-panel" id="mpMusicPanel" role="dialog" aria-label="موسيقى الخلفية" hidden>
+      <div class="mpx-music-panel__head">
+        <b>موسيقى الخلفية</b>
+        <span class="mpx-music-panel__state" data-music-state>—</span>
+      </div>
+      <button type="button" class="mpx-music-act" data-music-toggle>تشغيل موسيقى الخلفية</button>
+      <label class="mpx-music-vol">
+        <span>مستوى الموسيقى</span>
+        <input type="range" min="0" max="100" step="1" value="18" data-music-vol aria-label="مستوى موسيقى الخلفية">
+      </label>
+      <small class="mpx-music-note" data-music-note>مستقلة تمامًا عن المؤثرات الصوتية.</small>
+    </div>`;
+  }
+
+  function syncMusicUI() {
+    if (!musicBtn || !window.MPMusic) return;
+    let st;
+    try { st = window.MPMusic.state(); } catch (e) { return; }
+    const txt = musicBtn.querySelector('.mpx-sound__txt');
+    const pending = !!st.enabled && !st.running;
+    musicBtn.classList.toggle('is-off', !st.enabled);
+    musicBtn.classList.toggle('is-playing', !!st.running && !st.ducked);
+    musicBtn.classList.toggle('is-ducked', !!st.running && st.ducked);
+    musicBtn.classList.toggle('is-blocked', pending && !!st.blocked);
+    musicBtn.setAttribute('aria-pressed', st.enabled ? 'true' : 'false');
+    const label = !st.enabled ? 'تشغيل موسيقى الخلفية'
+      : st.running ? 'موسيقى الخلفية تعمل — افتح التحكم'
+        : st.blocked ? 'الموسيقى متوقفة — اضغط للتشغيل'
+          : 'موسيقى الخلفية متوقفة — اضغط للتشغيل';
+    musicBtn.title = label;
+    musicBtn.setAttribute('aria-label', label);
+    if (txt) txt.textContent = st.enabled && !st.running && st.playing ? 'متابعة' : 'موسيقى';
+    if (!musicPanel || musicPanel.hidden) return;
+    const stEl = musicPanel.querySelector('[data-music-state]');
+    const act = musicPanel.querySelector('[data-music-toggle]');
+    const vol = musicPanel.querySelector('[data-music-vol]');
+    const note = musicPanel.querySelector('[data-music-note]');
+    if (stEl) stEl.textContent = !st.enabled ? 'متوقفة'
+      : st.running ? (st.ducked ? 'تعمل (مخفّضة)' : 'تعمل الآن')
+        : st.blocked ? 'أوقفها المتصفح' : 'متوقفة';
+    if (act) act.textContent = !st.enabled ? 'تشغيل موسيقى الخلفية'
+      : st.running ? 'إيقاف الموسيقى' : 'متابعة الموسيقى';
+    if (vol && document.activeElement !== vol) vol.value = String(Math.round(st.volume * 100));
+    if (note) note.textContent = (!st.enabled || st.running)
+      ? 'مستقلة تمامًا عن المؤثرات الصوتية.'
+      : st.blocked
+        ? 'المتصفح منع التشغيل التلقائي — اضغط «متابعة الموسيقى» لبدء الصوت.'
+        : 'اضغط «متابعة الموسيقى» لتشغيل الأجواء من جديد.';
+  }
+
+  function placeMusicPanel() {
+    if (!musicBtn || !musicPanel) return;
+    const r = musicBtn.getBoundingClientRect();
+    const w = Math.max(220, Math.min(270, window.innerWidth - 16));
+    musicPanel.style.width = w + 'px';
+    const left = Math.max(8, Math.min(r.left + r.width - w, window.innerWidth - w - 8));
+    musicPanel.style.left = Math.round(left) + 'px';
+    musicPanel.style.top = Math.round(Math.min(r.bottom + 8, window.innerHeight - 210)) + 'px';
+  }
+
+  function openMusicPanel() {
+    if (!musicPanel || !musicBtn) return;
+    musicPanel.hidden = false;
+    musicBtn.setAttribute('aria-expanded', 'true');
+    placeMusicPanel();
+    syncMusicUI();
+  }
+  function closeMusicPanel() {
+    if (!musicPanel) return;
+    musicPanel.hidden = true;
+    if (musicBtn) musicBtn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleMusicPanel() {
+    if (!musicPanel) return;
+    if (musicPanel.hidden) openMusicPanel(); else closeMusicPanel();
+  }
+
+  function mountMusicButton() {
+    if (musicMounted || !window.MPMusic) return;
+    const host = navHost();
+    if (!host) return;
+    const existing = document.getElementById('mpMusicBtn');
+    if (existing) { musicBtn = existing; musicMounted = true; return; }
+
+    const btn = document.createElement('button');
+    btn.id = 'mpMusicBtn';
+    btn.type = 'button';
+    btn.className = 'mpx-sound mpx-music';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="mpx-music-eq" aria-hidden="true"><i></i><i></i><i></i></span><b class="mpx-sound__txt">موسيقى</b>';
+    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMusicPanel(); });
+
+    const sfx = document.getElementById('mpSoundBtn');
+    if (host.classList.contains('nav-container')) host.appendChild(btn);
+    else if (sfx && sfx.parentNode === host) host.insertBefore(btn, sfx);
+    else host.insertBefore(btn, host.firstChild);
+    musicBtn = btn;
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = musicPanelHTML();
+    musicPanel = wrap.firstElementChild;
+    document.body.appendChild(musicPanel);
+
+    musicPanel.querySelector('[data-music-toggle]').addEventListener('click', () => {
+      if (!window.MPMusic) return;
+      const st = window.MPMusic.state();
+      if (st.enabled && (st.running || st.playing)) window.MPMusic.setEnabled(false);
+      else window.MPMusic.setEnabled(true);
+      syncMusicUI();
+    });
+    musicPanel.querySelector('[data-music-vol]').addEventListener('input', (ev) => {
+      if (window.MPMusic) window.MPMusic.setVolume(Number(ev.target.value) / 100);
+      syncMusicUI();
+    });
+
+    musicMounted = true;
+    syncMusicUI();
+  }
+
   /* ── عقد صوت التفاعل ──
      عناصر الإجابة تُصدر صوتها الخاص من منطق اللعبة عبر MPSfx.feedback،
      فلا يُضاف إليها صوت نقر عام (نقرة + صح/خطأ معًا). أي عنصر جديد
@@ -336,7 +469,7 @@
     if (!t) return;
     if (t.closest('.mp-overlay, .mp-modal, .ml-modal, .mpx-toast')) return; // للألعاب أصواتها الخاصة
     if (t.closest(ANSWER_CONTROL)) return;                                  // عناصر الإجابة: صوتها من اللعبة
-    if (t.id === 'mpSoundBtn') return;
+    if (t.id === 'mpSoundBtn' || t.id === 'mpMusicBtn' || t.closest('#mpMusicPanel')) return;
     const now = Date.now();
     if (now - lastClick < 70) return;
     lastClick = now;
@@ -364,9 +497,55 @@
     mo.observe(document.body, { childList: true, subtree: false });
   }
 
+  /* ── تنقّل الجوال: كل صفحة تشترك في نفس شريط التنقّل تستحق نفس القائمة المدمجة ──
+     الرئيسية تبني زرها في HTML وتديرها بنفسها، فلا نضيف نسخة ثانية. */
+  function initNavToggle() {
+    const nav = document.querySelector('.nav-container > .nav-links');
+    if (!nav) return;
+    if (document.getElementById('navToggle')) return;
+    const container = nav.parentElement;
+    const btn = document.createElement('button');
+    btn.id = 'navToggle';
+    btn.className = 'nav-toggle';
+    btn.type = 'button';
+    btn.textContent = '☰';
+    btn.setAttribute('aria-label', 'فتح قائمة التنقّل');
+    btn.setAttribute('aria-expanded', 'false');
+    if (!nav.id) nav.id = 'siteNav';
+    btn.setAttribute('aria-controls', nav.id);
+    container.insertBefore(btn, nav);
+    const set = (open) => {
+      nav.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'إغلاق قائمة التنقّل' : 'فتح قائمة التنقّل');
+      btn.textContent = open ? '✕' : '☰';
+    };
+    btn.addEventListener('click', () => set(!nav.classList.contains('is-open')));
+    nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth > 780) set(false); });
+  }
+
   /* ── التهيئة ── */
   function boot() {
+    initNavToggle();
     mountSoundButton();
+    mountMusicButton();
+    /* الواجهة تتبع حالة المحرّك الفعلية، لا نيّة التشغيل */
+    window.addEventListener('mp:music', syncMusicUI);
+    document.addEventListener('click', (e) => {
+      if (!musicPanel || musicPanel.hidden) return;
+      if (musicPanel.contains(e.target) || (musicBtn && musicBtn.contains(e.target))) return;
+      closeMusicPanel();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMusicPanel(); });
+    window.addEventListener('resize', () => { if (musicPanel && !musicPanel.hidden) placeMusicPanel(); });
+    /* بعض الصفحات تبني الرأس بعد التهيئة: محاولات محدودة حتى يوجد مكان الزر */
+    let tries = 0;
+    const retry = setInterval(() => {
+      mountMusicButton();
+      if (musicMounted || ++tries > 15) clearInterval(retry);
+    }, 200);
     initReveal(document);
     initCounters(document);
     initBars(document);

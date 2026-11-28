@@ -12,6 +12,9 @@
     --text: #e5e7eb;
     --brand: #22c55e;
     --brand-2: #06b6d4;
+    /* نداء أساسي من هوية العلامة (سماوي ↔ بنفسجي) — والأخضر يبقى لحالات النجاح */
+    --cta-1: #67e8f9;
+    --cta-2: #c4b5fd;
     --border: #1f2937;
     --danger: #ef4444;
     --success: #22c55e;
@@ -160,8 +163,8 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, var(--brand), var(--brand-2));
-    color: #041014;
+    background: linear-gradient(135deg, var(--cta-1), var(--cta-2));
+    color: #0b1220;
     border: none;
     padding: 12px 24px;
     border-radius: 40px;

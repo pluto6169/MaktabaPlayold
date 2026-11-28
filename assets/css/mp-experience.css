@@ -276,6 +276,59 @@
 .mpx-sound b { font-weight: 800; }
 .mpx-sound__txt { display: inline; }
 
+/* ── موسيقى الخلفية: زر مستقل عن زر المؤثرات + لوحة تحكّم ── */
+.mpx-music { position: relative; }
+.mpx-music-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 15px; }
+.mpx-music-eq i { display: block; width: 2.5px; height: 4px; border-radius: 2px; background: currentColor; opacity: .5; transition: height .2s ease; }
+.mpx-music.is-playing .mpx-music-eq i { opacity: 1; animation: mpx-eq .95s ease-in-out infinite; }
+.mpx-music.is-playing .mpx-music-eq i:nth-child(2) { animation-delay: .18s; }
+.mpx-music.is-playing .mpx-music-eq i:nth-child(3) { animation-delay: .36s; }
+.mpx-music.is-ducked .mpx-music-eq i { animation-duration: 1.9s; opacity: .75; }
+.mpx-music.is-off { opacity: .68; }
+.mpx-music.is-blocked { border-color: rgba(232, 192, 106, .5); color: #f0d69a; }
+@keyframes mpx-eq {
+  0%, 100% { height: 4px; }
+  50% { height: 13px; }
+}
+
+.mpx-music-panel {
+  position: fixed;
+  z-index: 900;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(6, 182, 212, .3);
+  background: #0b1220;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+}
+.mpx-music-panel[hidden] { display: none; }
+.mpx-music-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mpx-music-panel__head b { font-size: 13px; color: #fff; }
+.mpx-music-panel__state { font-size: 11px; color: #93a7bd; }
+.mpx-music-act {
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--cta-1, #67e8f9), var(--cta-2, #c4b5fd));
+  color: #0b1220;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mpx-music-act:hover { filter: brightness(1.06); }
+.mpx-music-act:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+.mpx-music-vol { display: grid; gap: 6px; font-size: 11.5px; color: #cbd5e1; }
+.mpx-music-vol input { width: 100%; accent-color: #06b6d4; }
+.mpx-music-vol input:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+.mpx-music-note { color: #7f93ab; font-size: 11px; line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mpx-music.is-playing .mpx-music-eq i { animation: none; height: 9px; }
+}
+[data-mp-motion="reduced"] .mpx-music.is-playing .mpx-music-eq i { animation: none; height: 9px; }
+
 /* ── زر بأيقونة أصلية ── */.mpx-iconimg {
   width: 20px;
   height: 20px;
@@ -418,7 +471,7 @@ html[data-mp-motion="reduced"] [data-mpx-bar] > i { transition: none !important;
     width: auto;
   }
   .mpx-illu { width: min(170px, 70%); }
-  .mpx-sound { height: 34px; padding: 0 10px; }
+  .mpx-sound { height: 38px; min-width: 44px; padding: 0 10px; justify-content: center; }
   .mpx-sound__txt { display: none; }
   .mpx-logo { width: 36px; height: 36px; }
 }

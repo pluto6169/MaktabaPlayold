@@ -281,7 +281,7 @@
     paused = false;
     newSession();
     window.MPSettings.sfx('start');
-    if (window.MPMusic) window.MPMusic.start();
+    if (window.MPMusic) window.MPMusic.start(true);
     closeStart();
     pairOpen();
     const pauseBtn = document.getElementById('mpPauseBtn');
@@ -490,14 +490,15 @@
     if (!started || paused || resultsEl) return;
     paused = true;
     document.documentElement.classList.add('mp-paused');
-    if (window.MPMusic) window.MPMusic.pause();
+    /* الموسيقى لا تتوقف على شاشة الإيقاف المؤقت — تخفض فقط */
+    if (window.MPMusic) window.MPMusic.duck(0.5);
     showPause();
   }
 
   function resume(silent) {
     paused = false;
     document.documentElement.classList.remove('mp-paused');
-    if (window.MPMusic) window.MPMusic.resume();
+    if (window.MPMusic) window.MPMusic.unduck();
     if (pauseEl) {
       const el = pauseEl;
       pauseEl = null;
@@ -678,7 +679,8 @@
     lock();
     const snd = (name) => { try { window.MPSettings.sfx(name); } catch (e) { } };
     snd('complete');
-    if (window.MPMusic) window.MPMusic.pause();
+    /* شاشة النتائج جزء من التجربة: خفض خفيف ثم عودة، لا قطع */
+    if (window.MPMusic) window.MPMusic.duck(0.4);
     if (xpInfo && xpInfo.xp) setTimeout(() => snd('xp'), 280);
     if (earnedBadges.length) setTimeout(() => snd('badge'), 560);
     if (leveledUp && window.MPX && window.MPX.levelUp) setTimeout(() => window.MPX.levelUp(xpInfo.level), 760);
@@ -722,7 +724,7 @@
     if (!resultsEl) return;
     const el = resultsEl;
     resultsEl = null;
-    if (window.MPMusic) window.MPMusic.resume();
+    if (window.MPMusic) window.MPMusic.unduck();
     el.remove();
     unlock();
     paused = false;

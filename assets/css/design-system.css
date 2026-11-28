@@ -28,8 +28,9 @@
   --mp-danger: #ef4444;
   --mp-warn: #f59e0b;
 
-  --mp-grad: linear-gradient(135deg, #22c55e 0%, #06b6d4 100%);
-  --mp-grad-soft: linear-gradient(135deg, rgba(34, 197, 94, .16), rgba(6, 182, 212, .16));
+  /* النداء الأساسي من هوية العلامة؛ الأخضر محفوظ لحالات النجاح فقط */
+  --mp-grad: linear-gradient(135deg, #67e8f9 0%, #c4b5fd 100%);
+  --mp-grad-soft: linear-gradient(135deg, rgba(103, 232, 249, .16), rgba(196, 181, 253, .16));
   --mp-grad-gold: linear-gradient(135deg, #f6d98a, #c99a34);
 
   /* ── الشكل ── */
