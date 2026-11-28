@@ -27,6 +27,14 @@
   let nativeTutorial = null;
   let startEl = null, pauseEl = null, resultsEl = null;
   let overlayDepth = 0;
+  let currentSessionId = '';
+  let sessionStartMs = 0;
+
+  function newSession() {
+    currentSessionId = (cfg ? cfg.id : 'game') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    sessionStartMs = Date.now();
+    return currentSessionId;
+  }
 
   /* ── أفضل النتائج ── */
   function readBests() {
@@ -103,7 +111,32 @@
     if (best) window.MPHeader.setBest(best);
 
     const actions = document.querySelector('.mp-header__actions');
-    if (!actions || document.getElementById('mpPauseBtn')) return;
+    if (!actions) return;
+    if (!document.getElementById('mpSoundBtn')) {
+      const sBtn = document.createElement('button');
+      sBtn.id = 'mpSoundBtn';
+      sBtn.className = 'mp-icon-btn';
+      sBtn.type = 'button';
+      const syncSoundBtn = () => {
+        const on = window.MPSettings ? window.MPSettings.get().sound !== false : true;
+        sBtn.textContent = on ? '🔊' : '🔇';
+        sBtn.title = on ? 'كتم الصوت' : 'تشغيل الصوت';
+        sBtn.setAttribute('aria-label', sBtn.title);
+        sBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+      };
+      syncSoundBtn();
+      sBtn.addEventListener('click', () => {
+        if (window.MPSettings) {
+          const val = window.MPSettings.toggle('sound');
+          if (window.MPSfx && typeof window.MPSfx.isMuted === 'function') {
+            if (window.MPSfx.isMuted() === val) window.MPSfx.toggleMute();
+          }
+        }
+        syncSoundBtn();
+      });
+      actions.insertBefore(sBtn, actions.querySelector('.mp-back'));
+    }
+    if (document.getElementById('mpPauseBtn')) return;
     const btn = document.createElement('button');
     btn.id = 'mpPauseBtn';
     btn.className = 'mp-icon-btn';
@@ -140,13 +173,18 @@
       ? Number(window.MPSettings.rounds(cfg.id, roundsCfg.default || roundsCfg.options[0]))
       : null;
 
+    const rootPrefix = location.pathname.includes('/games/') ? '../../' : '';
+    const artSrc = cfg.art || `${rootPrefix}assets/images/games/${cfg.id}/cover.svg`;
     startEl = document.createElement('div');
     startEl.className = 'mp-overlay mp-overlay--start';
     startEl.id = 'mpStart';
     startEl.innerHTML = `
       <div class="mp-start" role="dialog" aria-modal="true" aria-label="شاشة بدء ${cfg.title}">
         <div class="mp-start__art">
-          <div class="mp-start__icon">${cfg.icon || '🎮'}</div>
+          <div class="mp-start__icon">
+            <img src="${artSrc}" alt="رسم توضيحي للعبة ${cfg.title}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.remove()">
+            <span aria-hidden="true">${cfg.icon || '🎮'}</span>
+          </div>
           <div class="mp-start__art-title">${cfg.title}</div>
           <div class="mp-start__art-sub">${cfg.tagline || ''}</div>
           <div class="mp-start__art-chips">
@@ -260,6 +298,7 @@
     lastOpts = Object.assign({}, opts || {});
     started = true;
     paused = false;
+    newSession();
     closeStart();
     pairOpen();
     const pauseBtn = document.getElementById('mpPauseBtn');
@@ -413,6 +452,7 @@
     pauseEl.querySelector('[data-resume]').addEventListener('click', resume);
     pauseEl.querySelector('[data-restart]').addEventListener('click', () => {
       resume(true);
+      newSession();
       if (typeof cfg.onRestart === 'function') cfg.onRestart();
       else if (typeof cfg.onPlay === 'function') cfg.onPlay(lastOpts || {});
     });
@@ -467,8 +507,17 @@
     started = true;
     paused = true;
     const score = Number(opts.score || 0);
+    const resultType = opts.resultType || 'accuracy';
+    const attempts = Number(opts.attempts != null ? opts.attempts : (opts.total || 0));
     const correct = Number(opts.correct || 0);
-    const total = Number(opts.total || 0);
+    const total = Number(opts.total != null ? opts.total : attempts);
+    const wrong = Number(opts.wrong != null ? opts.wrong : Math.max(0, total - correct));
+    const timeouts = Number(opts.timeouts || 0);
+    const firstTryCorrect = Number(opts.firstTryCorrect || 0);
+    const hintsUsed = Number(opts.hintsUsed || 0);
+    const durationSeconds = Number(opts.durationSeconds != null
+      ? opts.durationSeconds
+      : (sessionStartMs ? Math.round((Date.now() - sessionStartMs) / 1000) : 0));
     const accuracy = opts.accuracy != null
       ? Math.round(opts.accuracy)
       : (total ? Math.round((correct / total) * 100) : 0);
@@ -479,8 +528,8 @@
     const next = {
       best: Math.max(before.best || 0, score),
       plays: (before.plays || 0) + 1,
-      correct: (before.correct || 0) + correct,
-      total: (before.total || 0) + total,
+      correct: (before.correct || 0) + (resultType === 'accuracy' ? correct : 0),
+      total: (before.total || 0) + (resultType === 'accuracy' ? total : 0),
       lastLevel: opts.level || lastLevel()
     };
     const all = readBests();
@@ -495,13 +544,25 @@
         if (window.ML && window.ML.review) {
           window.MPProgress.addMistakes(cfg.id, window.ML.review.list(cfg.id));
         }
+        const sid = opts.sessionId || currentSessionId || newSession();
+        currentSessionId = ''; // يمنع إعادة التسجيل لنفس الجولة
         xpInfo = window.MPProgress.recordResult({
+          gameId: cfg.id,
           game: cfg.id,
+          sessionId: sid,
+          resultType: resultType,
+          attempts: attempts,
           score: score,
           correct: correct,
+          wrong: wrong,
+          timeouts: timeouts,
+          firstTryCorrect: firstTryCorrect,
+          hintsUsed: hintsUsed,
+          durationSeconds: durationSeconds,
           total: total,
           accuracy: accuracy,
           level: opts.level || lastLevel(),
+          conceptResults: opts.conceptResults || null,
           time: opts.time
         });
         if (window.MPHeader && xpInfo && xpInfo.level) window.MPHeader.setXP(xpInfo.level);
@@ -522,6 +583,17 @@
 
     const ringPct = Math.max(0, Math.min(100, accuracy));
     const offset = 377 - (377 * ringPct / 100);
+    const accLabel = resultType === 'completion' ? 'كفاءة المحاولة' : resultType === 'performance' ? 'تقييم الأداء' : 'الدقة';
+    const correctLabel = resultType === 'completion' ? 'عناصر مكتملة' : 'إجابات صحيحة';
+    const detailSubStats = (opts.wrong != null || opts.timeouts != null || opts.hintsUsed != null)
+      ? `<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#94a3b8;margin:-6px 0 12px">
+          ${opts.attempts != null ? `<span>المحاولات: <b style="color:#e2e8f0">${fmt(attempts)}</b></span>` : ''}
+          ${opts.wrong != null ? `<span>الأخطاء: <b style="color:#fca5a5">${fmt(wrong)}</b></span>` : ''}
+          ${timeouts ? `<span>انتهاء الوقت: <b style="color:#fbbf24">${fmt(timeouts)}</b></span>` : ''}
+          ${firstTryCorrect ? `<span>من أول محاولة: <b style="color:#86efac">${fmt(firstTryCorrect)}</b></span>` : ''}
+          ${hintsUsed ? `<span>تلميحات: <b style="color:#67e8f9">${fmt(hintsUsed)}</b></span>` : ''}
+        </div>`
+      : '';
 
     resultsEl = document.createElement('div');
     resultsEl.className = 'mp-overlay mp-overlay--results';
@@ -551,12 +623,13 @@
         </div>
 
         <div class="mp-results__stats">
-          <div class="mp-rstat mp-rstat--good"><b>${total ? correct + '/' + total : correct}</b><span>إجابات صحيحة</span></div>
-          <div class="mp-rstat"><b>${total ? accuracy + '%' : '—'}</b><span>الدقة</span></div>
+          <div class="mp-rstat mp-rstat--good"><b>${total ? correct + '/' + total : correct}</b><span>${correctLabel}</span></div>
+          <div class="mp-rstat"><b>${total ? accuracy + '%' : '—'}</b><span>${accLabel}</span></div>
           <div class="mp-rstat ${opts.time ? '' : 'mp-hide'}"><b>${opts.time || ''}</b><span>الوقت</span></div>
           <div class="mp-rstat mp-rstat--gold"><b>${fmt(next.best)}</b><span>أفضل نتيجة</span></div>
         </div>
 
+        ${detailSubStats}
         ${progressHTML}
 
         <div class="mp-results__body" id="mpResultsBody">${opts.extraHTML || ''}</div>
@@ -587,11 +660,12 @@
 
     resultsEl.querySelector('[data-again]').addEventListener('click', () => {
       closeResults();
+      newSession();
       if (typeof cfg.onRestart === 'function') cfg.onRestart();
       else if (typeof cfg.onPlay === 'function') cfg.onPlay(lastOpts || {});
     });
     const nextBtn = resultsEl.querySelector('[data-next]');
-    if (nextBtn) nextBtn.addEventListener('click', () => { closeResults(); cfg.onNext(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { closeResults(); newSession(); cfg.onNext(); });
     resultsEl.querySelector('[data-review]').addEventListener('click', () => {
       const el = resultsEl.querySelector('.mp-results__body');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -98,9 +98,9 @@ class AuthSystem {
     }
 
     async updateScore(gameId, score) {
+        // Static GitHub Pages mode: local progress is managed by MPProgress without backend auth.
         if (!this.currentUser || !this.token) {
-            this.showToast('يجب تسجيل الدخول أولاً', 'error');
-            return;
+            return { success: false, staticMode: true };
         }
 
         try {
@@ -162,10 +162,8 @@ class AuthSystem {
                     </div>
                 `;
             } else {
-                authLinks.innerHTML = `
-                    <button class="btn btn-ghost btn-sm" onclick="showAuthModal('login')">تسجيل الدخول</button>
-                    <button class="btn btn-sm" onclick="showAuthModal('register')">حساب جديد</button>
-                `;
+                // Static-first mode (Phase 3.1): local progress without server accounts
+                authLinks.innerHTML = '';
             }
         }
     }

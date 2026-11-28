@@ -250,18 +250,21 @@
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/question-engine.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="data/howto.js"></script>
   <script src="shared/js/howto.js"></script>
   <script>
     /* ============================================================
-       بنك القضايا — 27 قضية موزعة على ثلاثة مستويات
+       بنك القضايا — قضايا MARC21 مراجعة وفق معايير مكتبة الكونجرس
        mode: indicators | subfield | tag | value | field | choice
        ============================================================ */
     const CASES = [
       /* ───────────── المستوى 1: مبتدئ ───────────── */
       {
         id: 'b1', level: 1, skill: 'الحقول الفرعية', tag: '245', mode: 'subfield',
+        conceptId: 'subfield', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين $a للعنوان الرئيسي و$c لبيان المسؤولية في الحقل 245',
         record: [
           { tag: 'LDR', ind: '##', data: '00000cam a2200000 i 4500' },
           { tag: '100', ind: '1#', data: '$a Austen, Jane, $d 1775-1817.' },
@@ -272,22 +275,28 @@
         question: 'اسم المؤلف بعد العنوان هو «بيان المسؤولية»، وقد سُجّل برمز فرعي خاطئ. أي رمز فرعي يجب أن يسبق «Jane Austen»؟',
         expected: 'c', accept: ['$c', 'c'],
         why: 'في الحقل 245 يُخصص $a للعنوان الرئيسي و$c لبيان المسؤولية. تكرار $a هنا يجعل النظام يقرأ اسم المؤلف جزءًا من العنوان.',
-        termId: 'subfield'
+        termId: 'subfield',
+        source: { label: 'MARC 21 Field 245 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd245.html' }
       },
       {
         id: 'b2', level: 1, skill: 'المؤشرات', tag: '100', mode: 'indicators',
+        conceptId: 'indicator', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تحديد مؤشري المدخل الشخصي الرئيسي في الحقل 100',
         record: [
           { tag: '100', ind: '00', data: '$a Orwell, George, $d 1903-1950.', bad: true },
           { tag: '245', ind: '10', data: '$a 1984 / $c George Orwell.' }
         ],
         fix: { tag: '100', ind: '1#', data: '$a Orwell, George, $d 1903-1950.' },
-        question: 'المؤشر الأول في الحقل 100 يعني أن الاسم مدخل رئيسي. ما المؤشران الصحيحان للحقل 100؟ (اكتب # للخانة الفارغة، مثال: 1#)',
+        question: 'المؤشر الأول في الحقل 100 يحدد نوع الاسم الشخصي (1 = اسم عائلة متبوع بالاسم الأول). ما المؤشران الصحيحان للحقل 100؟ (اكتب # للخانة الفارغة، مثال: 1#)',
         expected: '1#', accept: ['1#', '1_', '1 '],
-        why: 'المؤشر الأول 1 = مدخل اسم شخص، والمؤشر الثاني غير معرّف في 100 فيجب أن يكون فارغًا (#).',
-        termId: 'indicator'
+        why: 'المؤشر الأول 1 = اسم عائلة (Surname)، والمؤشر الثاني غير معرّف في الحقل 100 فيكون فارغًا (#).',
+        termId: 'indicator',
+        source: { label: 'MARC 21 Field 100 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd100.html' }
       },
       {
         id: 'b3', level: 1, skill: 'بنية الحقل 300', tag: '300', mode: 'choice',
+        conceptId: 'subfield', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'ترتيب الحقول الفرعية للوصف المادي ($a المدى، $b التفاصيل، $c الأبعاد)',
         record: [
           { tag: '245', ind: '10', data: '$a The great Gatsby / $c F. Scott Fitzgerald.' },
           { tag: '300', ind: '##', data: '$b 218 pages $a 21 cm', bad: true }
@@ -301,35 +310,44 @@
           '$a 21 cm ; $b 218 pages'
         ],
         answer: 0,
-        why: '$a يحمل مدى المادة (عدد الصفحات)، و$b التفاصيل الأخرى (مثل الصور)، و$c الأبعاد. الترتيب المعياري يبدأ بالمدى ثم التفاصيل ثم الأبعاد.',
-        termId: 'subfield'
+        why: '$a يحمل مدى المادة (عدد الصفحات)، و$b التفاصيل المادية الأخرى (مثل الصور)، و$c الأبعاد. الترتيب المعياري يبدأ بالمدى ثم الأبعاد.',
+        termId: 'subfield',
+        source: { label: 'MARC 21 Field 300 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd300.html' }
       },
       {
         id: 'b4', level: 1, skill: 'بيان الطبعة', tag: '250', mode: 'value',
+        conceptId: 'isbd', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'صياغة بيان الطبعة في الحقل 250 باختصار معياري',
         record: [
           { tag: '250', ind: '##', data: '$a Two edition.', bad: true },
           { tag: '245', ind: '10', data: '$a A farewell to arms / $c Ernest Hemingway.' }
         ],
         fix: { tag: '250', ind: '##', data: '$a 2nd ed.' },
         question: 'بيان الطبعة مكتوب بصيغة غير معيارية. اكتب الصيغة المختصرة المعتمدة للطبعة الثانية كما تُسجّل في 250 (مثال: 3rd ed.)',
-        expected: '2nd ed.', accept: ['2nd ed', '2nd ed.', '$a 2nd ed.', 'second edition', '2nd edition'],
-        why: 'تُسجّل بيانات الطبعة بالصيغة الواردة في المادة مع الاختصارات المعيارية (ed. للطبعة)، ولا تُترجم أو تُكتب كلمات كاملة.',
-        termId: 'isbd'
+        expected: '2nd ed.', accept: ['2nd ed', '2nd ed.', '$a 2nd ed.'],
+        why: 'تُسجّل بيانات الطبعة بصيغتها الترتيبية المختصرة المعتمدة (2nd ed.) وتُحفظ في الحقل 250 $a.',
+        termId: 'isbd',
+        source: { label: 'MARC 21 Field 250 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd250.html' }
       },
       {
         id: 'b5', level: 1, skill: 'الحقل الصحيح للرقم المعياري', tag: '022', mode: 'tag',
+        conceptId: 'std-isbn', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين الحقل 020 لـ ISBN والحقل 022 لـ ISSN',
         record: [
           { tag: '022', ind: '##', data: '$a 9780451524935', bad: true },
           { tag: '245', ind: '10', data: '$a 1984 / $c George Orwell.' }
         ],
         fix: { tag: '020', ind: '##', data: '$a 9780451524935' },
-        question: 'الرقم 9780451524935 هو ISBN وليس ISSN. ما رقم الحقل الصحيح الذي يوضع فيه؟',
+        question: 'الرقم 9780451524935 هو ISBN لكتاب وليس ISSN لدورية. ما رقم الحقل الصحيح الذي يوضع فيه؟',
         expected: '020', accept: ['020'],
         why: 'الحقل 020 مخصص للرقم الدولي المعياري للكتاب (ISBN)، أما 022 فللرقم الدولي المعياري للدوريات (ISSN). وضع ISBN في 022 يفسد استرجاع الكتاب برقمه.',
-        termId: 'marc21'
+        termId: 'std-isbn',
+        source: { label: 'MARC 21 Field 020 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd020.html' }
       },
       {
         id: 'b6', level: 1, skill: 'اتساق 008 مع بيانات النشر', tag: '008', mode: 'value',
+        conceptId: 'fixed-field-008', bloomLevel: 'analyze', status: 'approved',
+        learningObjective: 'مراجعة اتساق سنة النشر في الحقل الثابت 008/07-10 مع الحقل 264 $c',
         record: [
           { tag: '008', ind: '##', data: '370612s1999    enk           000 1 eng d', bad: true },
           { tag: '264', ind: '#1', data: '$a London : $b Allen & Unwin, $c 1937.' }
@@ -338,70 +356,104 @@
         question: 'الخانات 07–10 في الحقل 008 تحمل سنة النشر، وهي متعارضة مع $c في 264. ما السنة الصحيحة؟',
         expected: '1937', accept: ['1937'],
         why: 'عناصر الحقل 008 المرّمزة يجب أن تتفق مع بيانات النشر في 264. سنة 1999 تخالف سنة النشر 1937 المسجلة في $c.',
-        termId: 'fixed-field-008'
+        termId: 'fixed-field-008',
+        source: { label: 'MARC 21 Field 008 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd008.html' }
       },
       {
         id: 'b7', level: 1, skill: 'الموضوع مقابل النوع', tag: '650', mode: 'tag',
+        conceptId: 'lcgft', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين رأس الموضوع (650) ومصطلح الشكل أو النوع الأدبي (655)',
         record: [
           { tag: '650', ind: '#0', data: '$a Detective and mystery stories.', bad: true },
           { tag: '245', ind: '10', data: '$a Murder on the Orient Express / $c Agatha Christie.' }
         ],
-        fix: { tag: '655', ind: '#0', data: '$a Detective and mystery fiction. $2 lcgft' },
-        question: '«Detective and mystery stories» هنا نوع أدبي وليس موضوعًا. ما رقم الحقل المخصص للنوع/الشكل؟',
+        fix: { tag: '655', ind: '#7', data: '$a Detective and mystery fiction. $2 lcgft' },
+        question: 'الرواية لا تتحدث عن «أدب الجريمة» كموضوع دراسة، بل هي نفسهـا رواية بوليسية (نوع/شكل). ما رقم الحقل المخصص للنوع أو الشكل؟',
         expected: '655', accept: ['655'],
-        why: 'الحقل 650 للموضوعات (عمّ يتحدث الكتاب)، والحقل 655 للنوع أو الشكل (ما نوع الكتاب). الخلط بينهما يضعف البحث بالنوع الأدبي.',
-        termId: 'access-point'
+        why: 'الحقل 650 للموضوعات (عمّ يتحدث العمل)، والحقل 655 للنوع أو الشكل (ما نوع العمل). وعند استخدام قائمة LCGFT يُضبط المؤشر الثاني على 7 ويُذكر المصدر $2 lcgft.',
+        termId: 'lcgft',
+        source: { label: 'MARC 21 Field 655 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd655.html' }
       },
       {
         id: 'b8', level: 1, skill: 'مؤشرات 264', tag: '264', mode: 'indicators',
+        conceptId: 'marc-264', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تمييز المؤشر الثاني لوظيفة الجهة في الحقل 264 (1 = نشر)',
         record: [
-          { tag: '264', ind: '0#', data: '$a London : $b Chatto & Windus, $c 1932.', bad: true }
+          { tag: '264', ind: '#0', data: '$a London : $b Chatto & Windus, $c 1932.', bad: true }
         ],
-        fix: { tag: '264', ind: '1#', data: '$a London : $b Chatto & Windus, $c 1932.' },
-        question: 'المؤشر الأول في 264 يحدد نوع البيان: 0 إنتاج، 1 نشر، 2 توزيع، 3 صناعة. دار النشر هنا ناشر. ما المؤشران الصحيحان؟',
-        expected: '1#', accept: ['1#', '1_', '1 '],
-        why: 'بيان النشر الحقيقي يستخدم المؤشر الأول 1، والمؤشر الثاني يبقى فارغًا (#) لأن وظيفة الجهة غير معرّفة في هذا الحقل.',
-        termId: 'indicator'
+        fix: { tag: '264', ind: '#1', data: '$a London : $b Chatto & Windus, $c 1932.' },
+        question: 'المؤشر الثاني في الحقل 264 يحدد وظيفة البيان: 0 إنتاج، 1 نشر، 2 توزيع، 3 صناعة، 4 حقوق نشر. والمؤشر الأول غير محدد (#). ما المؤشران الصحيحان لبيان نشر؟',
+        expected: '#1', accept: ['#1', '_1', ' 1'],
+        why: 'في MARC 21 Field 264: المؤشر الأول لتسلسل البيانات (# غير محدد)، والمؤشر الثاني لوظيفة الكيان حيث 1 = نشر (Publication). وضع 0 يصف البيان خطأً بأنه إنتاج غير منشور.',
+        termId: 'marc-264',
+        source: { label: 'MARC 21 Field 264 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd264.html' }
       },
       {
         id: 'b9', level: 1, skill: 'رأس التسجيلة', tag: 'LDR/06', mode: 'value',
+        conceptId: 'leader', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تحديد رمز نوع السجل (LDR/06) للمادة اللغوية المطبوعة',
         record: [
-          { tag: 'LDR', ind: '##', data: '00000nam a2200000 i 4500', bad: true },
+          { tag: 'LDR', ind: '##', data: '00000nem a2200000 i 4500', bad: true },
           { tag: '245', ind: '10', data: '$a تاريخ المكتبات في مصر / $c تأليف محمد أحمد.' }
         ],
-        fix: { tag: 'LDR', ind: '##', data: '00000cam a2200000 i 4500' },
-        question: 'الخانة 06 في رأس التسجيلة تحدد نوع السجل. ما القيمة الصحيحة لمادة لغوية مطبوعة (نص)؟ (اكتب حرفًا واحدًا)',
+        fix: { tag: 'LDR', ind: '##', data: '00000nam a2200000 i 4500' },
+        question: 'الخانة 06 في رأس التسجيلة (الحرف السابع بعد 00000n) تحدد نوع السجل، وقد سُجلت e (مواد خرائطية) خطأً. ما الحرف الصحيح لمادة لغوية مطبوعة (نص)؟',
         expected: 'a', accept: ['a'],
-        why: 'قيمة a في الخانة LDR/06 تعني «مادة لغوية» (نص مطبوع)، وقيمة e للمواد الخرائطية، وi للمواد المسموعة غير الموسيقية، وm للموسيقى. القيمة n في التسجيلة تعني مادة غير محددة وهي خاطئة هنا.',
-        termId: 'leader'
+        why: 'في Leader: الخانات 00–04 للطول، الخانة 05 لحالة السجل (n = جديد)، والخانة 06 لنوع السجل حيث a = مادة لغوية (Language material)، بينما e للمواد الخرائطية.',
+        termId: 'leader',
+        source: { label: 'MARC 21 Leader — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bdleader.html' }
+      },
+      {
+        id: 'b10', level: 1, skill: 'رقم الدورية المعياري', tag: '022', mode: 'tag',
+        conceptId: 'std-issn', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تحديد حقل الرقم الدولي المعياري للدوريات (ISSN)',
+        record: [
+          { tag: '020', ind: '##', data: '$a 0363-0277', bad: true },
+          { tag: '245', ind: '00', data: '$a Library journal.' }
+        ],
+        fix: { tag: '022', ind: '##', data: '$a 0363-0277' },
+        question: '«Library journal» دورية مستمرة والرقم 0363-0277 هو ISSN وليس ISBN. ما رقم الحقل الصحيح له؟',
+        expected: '022', accept: ['022'],
+        why: 'الحقل 022 مخصص للرقم الدولي المعياري للدوريات (ISSN) المكوّن من 8 خانات، بينما 020 لرقم ISBN الخاص بالكتب.',
+        termId: 'std-issn',
+        source: { label: 'MARC 21 Field 022 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd022.html' }
       },
 
       /* ───────────── المستوى 2: متقدم مهني ───────────── */
       {
         id: 'p1', level: 2, skill: 'مؤشرات العنوان', tag: '245', mode: 'indicators',
+        conceptId: 'indicator', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'حساب المؤشر الثاني (أحرف التجاهل) في الحقل 245',
         record: [
           { tag: '245', ind: '10', data: '$a The great Gatsby / $c F. Scott Fitzgerald.', bad: true }
         ],
         fix: { tag: '245', ind: '14', data: '$a The great Gatsby / $c F. Scott Fitzgerald.' },
-        question: 'العنوان يبدأ بأداة تعريف «The» التي لا تُحتسب في الترتيب الأبجدي. ما المؤشران الصحيحان للحقل 245؟',
+        question: 'العنوان يبدأ بأداة تعريف «The » التي لا تُحتسب في الترتيب الأبجدي. ما المؤشران الصحيحان للحقل 245؟',
         expected: '14', accept: ['14'],
-        why: 'المؤشر الثاني في 245 يحمل عدد أحرف «التجاهل» في بداية العنوان (nonfiling characters). «The » = أربعة أحرف تُتجاهل عند الترتيب، فيكون المؤشر 4.',
-        termId: 'indicator'
+        why: 'المؤشر الثاني في 245 يحمل عدد أحرف التجاهل في بداية العنوان (nonfiling characters). «The » = 3 أحرف + مسافة = 4، فيكون المؤشر 4.',
+        termId: 'indicator',
+        source: { label: 'MARC 21 Field 245 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd245.html' }
       },
       {
         id: 'p2', level: 2, skill: 'قواعد الوصف', tag: '040', mode: 'subfield',
+        conceptId: 'marc-040', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التعرف على الحقل الفرعي $e في 040 لتوثيق قواعد الوصف',
         record: [
-          { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $e aacr2', bad: true },
-          { tag: '264', ind: '#1', data: '$a Chicago : $b ALA Editions, $c 2021.' }
+          { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $d aacr2', bad: true },
+          { tag: '264', ind: '#1', data: '$a Chicago : $b ALA Editions, $c 2021.' },
+          { tag: '336', ind: '##', data: '$a text $b txt $2 rdacontent' }
         ],
         fix: { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $e rda' },
-        question: 'التسجيلة أُعدّت وفق RDA لا AACR2. أي حقل فرعي في 040 يحمل قواعد الوصف المستخدمة؟',
+        question: 'التسجيلة أُعدّت وفق RDA وقد وُضعت قواعد الوصف خطأً بعد $d المخصص لجهة التعديل. أي حقل فرعي في 040 يحمل قواعد الوصف المستخدمة؟',
         expected: 'e', accept: ['$e', 'e'],
-        why: '$e في الحقل 040 = قواعد الوصف (Description conventions)، وتُكتب rda عند اتباع RDA وaacr2 عند اتباع القواعد الأنجلو-أمريكية القديمة.',
-        termId: 'rda'
+        why: '$e في الحقل 040 = قواعد الوصف (Description conventions)، وتُكتب rda عند اتباع RDA، بينما $d لجهة التعديل.',
+        termId: 'marc-040',
+        source: { label: 'MARC 21 Field 040 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd040.html' }
       },
       {
         id: 'p3', level: 2, skill: '336/337/338', tag: '338', mode: 'tag',
+        conceptId: 'marc-33x', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تحديد حقول RDA الثلاثية للمحتوى والوسيط والحامل',
         record: [
           { tag: '336', ind: '##', data: '$a text $b txt $2 rdacontent' },
           { tag: '337', ind: '##', data: '$a unmediated $b n $2 rdamedia' },
@@ -411,10 +463,13 @@
         question: 'التسجيلة تفتقد وصف الحامل المادي (volume / nc). ما رقم الحقل المخصص لنوع الحامل؟',
         expected: '338', accept: ['338'],
         why: 'ثلاثية RDA: 336 نوع المحتوى، 337 نوع الوسيط، 338 نوع الحامل. الكتاب المطبوع = text / unmediated / volume.',
-        termId: 'rda'
+        termId: 'marc-33x',
+        source: { label: 'MARC 21 Fields 336/337/338 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd338.html' }
       },
       {
         id: 'p4', level: 2, skill: 'مؤشرات 650', tag: '650', mode: 'indicators',
+        conceptId: 'lcsh-heading', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تحديد المؤشر الثاني 0 لرؤوس موضوعات LCSH في الحقل 650',
         record: [
           { tag: '650', ind: '#4', data: '$a Library science $v Handbooks, manuals, etc.', bad: true }
         ],
@@ -422,10 +477,13 @@
         question: 'المصطلح مأخوذ من LCSH. المؤشر الثاني في 650 يحدد مصدر المفردات (0 = LCSH، 2 = MeSH، 7 = مصدر في $2). ما المؤشران الصحيحان؟',
         expected: '#0', accept: ['#0', '_0', ' 0'],
         why: 'المؤشر الأول فارغ (#) لأن مستوى التخصص غير محدد، والمؤشر الثاني 0 يعني أن المصطلح من قائمة رؤوس موضوعات مكتبة الكونجرس (LCSH).',
-        termId: 'access-point'
+        termId: 'lcsh-heading',
+        source: { label: 'MARC 21 Field 650 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd650.html' }
       },
       {
         id: 'p5', level: 2, skill: 'الوصف المادي', tag: '300', mode: 'subfield',
+        conceptId: 'subfield', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تمييز $b للتفاصيل المادية الأخرى في الحقل 300',
         record: [
           { tag: '300', ind: '##', data: '$a 245 pages : $a illustrations ; $c 24 cm', bad: true }
         ],
@@ -433,34 +491,43 @@
         question: '«illustrations» تفاصيل مادية أخرى غير المدى والأبعاد. أي رمز فرعي يحملها؟',
         expected: 'b', accept: ['$b', 'b'],
         why: 'في 300: $a المدى، $b التفاصيل الأخرى (صور، خرائط)، $c الأبعاد. تكرار $a مرتين يخالف بنية الحقل.',
-        termId: 'subfield'
+        termId: 'subfield',
+        source: { label: 'MARC 21 Field 300 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd300.html' }
       },
       {
         id: 'p6', level: 2, skill: 'حقول النشر', tag: '260', mode: 'tag',
+        conceptId: 'marc-264', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين 260 القديم و264 المعتمد في تسجيلات RDA',
         record: [
-          { tag: '260', ind: '#1', data: '$a Chicago : $b ALA, $c 2020.', bad: true },
+          { tag: '260', ind: '##', data: '$a Chicago : $b ALA, $c 2020.', bad: true },
           { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $e rda' }
         ],
         fix: { tag: '264', ind: '#1', data: '$a Chicago : $b ALA, $c 2020.' },
         question: 'التسجيلة RDA لكنها تستخدم الحقل القديم لبيانات النشر. ما رقم الحقل البديل المعتمد في RDA؟',
         expected: '264', accept: ['264'],
-        why: 'الحقل 260 أصبح قديمًا (obsolete) في MARC 21، ويُستخدم 264 بدلًا منه لأنه يفصل بين الإنتاج والنشر والتوزيع والصناعة وحقوق النشر.',
-        termId: 'rda'
+        why: 'في تسجيلات RDA يُستخدم الحقل 264 بدلًا من 260 لأنه يميّز بالمؤشر الثاني بين الإنتاج والنشر والتوزيع والصناعة وحقوق النشر.',
+        termId: 'marc-264',
+        source: { label: 'MARC 21 Field 264 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd264.html' }
       },
       {
         id: 'p7', level: 2, skill: 'حقول التصنيف', tag: '082', mode: 'tag',
+        conceptId: 'ddc', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين 082 لرقم ديوي العشري و050 لرقم مكتبة الكونجرس',
         record: [
-          { tag: '050', ind: '##', data: '$a Z665 $b .C73 2021', bad: true },
+          { tag: '050', ind: '04', data: '$a 025.316 $2 23', bad: true },
           { tag: '245', ind: '10', data: '$a MARC for library use / $c Walt Crawford.' }
         ],
         fix: { tag: '082', ind: '04', data: '$a 025.316 $2 23' },
-        question: 'أين يوضع رقم ديوي العشري 025.316 في التسجيلة؟',
+        question: 'الرقم 025.316 (الطبعة 23) هو رقم تصنيف ديوي العشري وقد وُضع خطأً في حقل مكتبة الكونجرس 050. ما رقم الحقل الصحيح لرقم ديوي؟',
         expected: '082', accept: ['082'],
-        why: 'الحقل 082 مخصص لرقم تصنيف ديوي العشري، والحقل 050 لرقم تصنيف مكتبة الكونجرس. وضع رقم ديوي في 050 يخلط بين نظامَي تصنيف مختلفين.',
-        termId: 'ddc'
+        why: 'الحقل 082 مخصص لرقم تصنيف ديوي العشري، والحقل 050 لرقم تصنيف مكتبة الكونجرس (LCC). وضع رقم ديوي في 050 يخلط بين نظامَي تصنيف مختلفين.',
+        termId: 'ddc',
+        source: { label: 'MARC 21 Field 082 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd082.html' }
       },
       {
         id: 'p8', level: 2, skill: 'اتساق بيانات النشر', tag: '008', mode: 'value',
+        conceptId: 'fixed-field-008', bloomLevel: 'analyze', status: 'approved',
+        learningObjective: 'اكتشاف تعارض سنة النشر بين 008 و264',
         record: [
           { tag: '008', ind: '##', data: '210514s2021    enk           000 0 eng d', bad: true },
           { tag: '264', ind: '#1', data: '$a Chicago : $b ALA Editions, $c 2019.' }
@@ -469,10 +536,13 @@
         question: 'سنة النشر في 264 هي 2019 لكن الحقل 008 يعلن 2021. ما القيمة الصحيحة للخانات 07–10؟',
         expected: '2019', accept: ['2019'],
         why: 'الحقل 008 مرمّز ويجب أن يطابق بيانات النشر الفعلية في 264. التعارض ينتج عنه استرجاع خاطئ بالتاريخ.',
-        termId: 'fixed-field-008'
+        termId: 'fixed-field-008',
+        source: { label: 'MARC 21 Field 008 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd008.html' }
       },
       {
         id: 'p9', level: 2, skill: 'RDA مقابل AACR2', tag: '245', mode: 'choice',
+        conceptId: 'rda', bloomLevel: 'evaluate', status: 'approved',
+        learningObjective: 'تطبيق انتقال RDA من GMD ($h) إلى حقول 336/337/338',
         record: [
           { tag: '245', ind: '10', data: '$a Digital preservation $h [electronic resource] / $c Marilyn Deegan.', bad: true },
           { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $e rda' }
@@ -487,68 +557,102 @@
         ],
         answer: 0,
         why: 'RDA ألغت الوسيط العام GMD ($h) واستبدلته بثلاثية 336/337/338. إبقاء $h في تسجيلة RDA يُنتج وصفًا مختلطًا بين معيارين.',
-        termId: 'rda'
+        termId: 'rda',
+        source: { label: 'MARC 21 Field 245 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd245.html' }
+      },
+      {
+        id: 'p10', level: 2, skill: 'المدخل الرئيسي مقابل الإضافي', tag: '700', mode: 'tag',
+        conceptId: 'access-point', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين المدخل الرئيسي الشخصي (100) والمدخل الإضافي الشخصي (700) لمؤلف مشارك أو محرر',
+        record: [
+          { tag: '100', ind: '1#', data: '$a الساعاتي، يحيى محمود.' },
+          { tag: '245', ind: '10', data: '$a المخطوطات العربية في المكتبات العالمية / $c تأليف يحيى الساعاتي ؛ مراجعة فؤاد سزكين.' },
+          { tag: '100', ind: '1#', data: '$a سزكين، فؤاد.', bad: true }
+        ],
+        fix: { tag: '700', ind: '1#', data: '$a سزكين، فؤاد، $e مراجع.' },
+        question: 'لا يجوز تكرار الحقل 100 في التسجيلة الواحدة. ما رقم الحقل الصحيح لإضافة نقطة إتاحة للمراجع «فؤاد سزكين»؟',
+        expected: '700', accept: ['700'],
+        why: 'الحقل 100 غير متكرر ويُخصَّص للمدخل الرئيسي الشخصي فقط، أما المشاركون والمحررون والمراجعون والمترجمون فيُضافون في الحقل المتكرر 700.',
+        termId: 'access-point',
+        source: { label: 'MARC 21 Field 700 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd700.html' }
       },
 
       /* ───────────── المستوى 3: خبير ───────────── */
       {
         id: 'e1', level: 3, skill: 'شكل الوصف', tag: 'LDR/18', mode: 'value',
+        conceptId: 'leader', bloomLevel: 'analyze', status: 'approved',
+        learningObjective: 'ضبط الخانة LDR/18 للتسجيلات الموصوفة وفق RDA/ISBD',
         record: [
           { tag: 'LDR', ind: '##', data: '00000cam a2200000 a 4500', bad: true },
           { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $e rda' }
         ],
         fix: { tag: 'LDR', ind: '##', data: '00000cam a2200000 i 4500' },
-        question: 'الخانة 18 في رأس التسجيلة تحدد شكل الوصف: a = AACR2، i = ISBD، c = ISBD بدون ترقيم، # = غير ISBD. ما القيمة الصحيحة لتسجيلة RDA موصوفة وفق ISBD؟',
+        question: 'الخانة 18 في رأس التسجيلة تحدد شكل الوصف: a = AACR2، i = ISBD، c = ISBD بدون ترقيم، # = غير ISBD. ما القيمة الصحيحة لتسجيلة RDA موصوفة بترقيم ISBD؟',
         expected: 'i', accept: ['i'],
-        why: 'RDA تبني وصفها على ISBD، فتُسجّل LDR/18 = i. القيمة a مخصصة لتسجيلات AACR2، وتركها مع 040 $e rda يُنتج تعارضًا بين رأس التسجيلة والحقل 040.',
-        termId: 'leader'
+        why: 'تسجيلات RDA بعلامات الترقيم القياسية تستخدم LDR/18 = i (ISBD punctuation included). القيمة a مخصصة لـ AACR2.',
+        termId: 'leader',
+        source: { label: 'MARC 21 Leader — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bdleader.html' }
       },
       {
         id: 'e2', level: 3, skill: '040: الجهات', tag: '040', mode: 'subfield',
+        conceptId: 'marc-040', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'التمييز بين $c جهة النسخ و$d جهة التعديل في الحقل 040',
         record: [
           { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $c OCLC $e rda', bad: true }
         ],
         fix: { tag: '040', ind: '##', data: '$a DLC $b eng $c DLC $d OCLC $e rda' },
-        question: 'مكتبة أخرى عدّلت التسجيلة بعد إنشائها. تكرار $c خطأ بنيوي. أي حقل فرعي يسجل الجهة المعدّلة؟',
+        question: 'مكتبة أخرى عدّلت التسجيلة بعد إنشائها. $c مكرر بالخطأ لجهة التعديل. أي حقل فرعي يسجل الجهة المعدّلة في 040؟',
         expected: 'd', accept: ['$d', 'd'],
-        why: 'في 040: $a الجهة المسؤولة عن التسجيلة الأصلية، $b لغة الوصف، $c جهة النسخ (transcribing agency)، $d جهة التعديل (modifying agency)، $e قواعد الوصف.',
-        termId: 'authority-control'
+        why: 'في 040: $a جهة الفهرسة الأصلية، $b لغة الفهرسة، $c جهة النسخ (transcribing agency)، $d جهة التعديل (modifying agency)، $e قواعد الوصف.',
+        termId: 'marc-040',
+        source: { label: 'MARC 21 Field 040 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd040.html' }
       },
       {
         id: 'e3', level: 3, skill: 'الوسيط في RDA', tag: '337', mode: 'value',
+        conceptId: 'marc-33x', bloomLevel: 'remember', status: 'approved',
+        learningObjective: 'معرفة رمز الوسيط غير المباشر unmediated في 337 $b',
         record: [
           { tag: '337', ind: '##', data: '$a unmediated $b ??? $2 rdamedia', bad: true }
         ],
         fix: { tag: '337', ind: '##', data: '$a unmediated $b n $2 rdamedia' },
         question: 'كتاب مطبوع عادي: ما رمز $b في الحقل 337 (نوع الوسيط) لوسط «unmediated»؟',
         expected: 'n', accept: ['n'],
-        why: 'رموز RDA: 337 $b n = unmediated (بدون وسيط)، s = audio، c = computer. و338 $b nc = volume، و336 $b txt = text.',
-        termId: 'rda'
+        why: 'رموز RDA في 337 $b: n = unmediated، s = audio، c = computer، v = video. وفي 338 $b: nc = volume.',
+        termId: 'marc-33x',
+        source: { label: 'MARC 21 Field 337 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd337.html' }
       },
       {
         id: 'e4', level: 3, skill: 'حقوق النشر', tag: '264', mode: 'indicators',
+        conceptId: 'marc-264', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'ضبط مؤشرات الحقل 264 لتاريخ حقوق النشر (#4)',
         record: [
-          { tag: '264', ind: '11', data: '$c ©2019', bad: true }
+          { tag: '264', ind: '11', data: '$c ©2019.', bad: true }
         ],
-        fix: { tag: '264', ind: '#4', data: '$c ©2019' },
-        question: 'تاريخ حقوق النشر ©2019 له موضع خاص في 264: المؤشر الثاني 4 = تاريخ حقوق النشر. ما المؤشران الصحيحان؟',
+        fix: { tag: '264', ind: '#4', data: '$c ©2019.' },
+        question: 'تاريخ حقوق النشر ©2019 له موضع خاص في 264: المؤشر الثاني 4 = تاريخ حقوق النشر، والأول غير محدد (#). ما المؤشران الصحيحان؟',
         expected: '#4', accept: ['#4', '_4', ' 4'],
-        why: 'الحقل 264 _4 مخصص لتاريخ حقوق النشر، بينما 264 _1 لبيان النشر. استخدام 11 يعلن أن ©2019 بيان نشر عادي ويفقد دلالة حقوق النشر.',
-        termId: 'marc21'
+        why: 'الحقل 264 #4 مخصص لتاريخ حقوق النشر، بينما 264 #1 لبيان النشر. استخدام 11 يعلن خطأً أن ©2019 بيان نشر وليس إشعار حقوق نشر.',
+        termId: 'marc-264',
+        source: { label: 'MARC 21 Field 264 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd264.html' }
       },
       {
-        id: 'e5', level: 3, skill: 'مؤشرات 655', tag: '655', mode: 'indicators',
+        id: 'e5', level: 3, skill: 'مؤشرات 655 ومصدر المصطلح', tag: '655', mode: 'indicators',
+        conceptId: 'lcgft', bloomLevel: 'analyze', status: 'approved',
+        learningObjective: 'التمييز بين المؤشر الثاني 0 (LCSH) و7 (المصدر في $2 مثل LCGFT) في الحقل 655',
         record: [
-          { tag: '655', ind: '#7', data: '$a Detective and mystery fiction. $2 lcgft', bad: true }
+          { tag: '655', ind: '#0', data: '$a Detective and mystery fiction. $2 lcgft', bad: true }
         ],
-        fix: { tag: '655', ind: '#0', data: '$a Detective and mystery fiction.' },
-        question: 'المصطلح من LCGFT (قائمة أنواع مكتبة الكونجرس). لها مؤشر ثانٍ مخصص 0. ما المؤشران الصحيحان؟',
-        expected: '#0', accept: ['#0', '_0', ' 0'],
-        why: 'في 655: المؤشر الثاني 0 = LCGFT، و7 = مصدر آخر يُذكر في $2. عند استخدام 0 لا حاجة إلى $2 lcgft لأن المصدر معروف من المؤشر.',
-        termId: 'access-point'
+        fix: { tag: '655', ind: '#7', data: '$a Detective and mystery fiction. $2 lcgft' },
+        question: 'الحقل 655 يحتوي على `$2 lcgft`، لكن المؤشر الثاني مسجل `0` (المخصص لـ LCSH). ما المؤشران الصحيحان عندما يكون مصدر المصطلح محددًا في `$2`؟',
+        expected: '#7', accept: ['#7', '_7', ' 7'],
+        why: 'وفق دليل MARC 21 Field 655 (مكتبة الكونجرس): المؤشر الثاني `0` يعني LCSH ولا يُستخدم معه `$2 lcgft`، أما المؤشر الثاني `7` فيعني أن مصدر المصطلح محدد في `$2` مثل `$2 lcgft`.',
+        termId: 'lcgft',
+        source: { label: 'MARC 21 Field 655 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd655.html' }
       },
       {
         id: 'e6', level: 3, skill: 'رمز نوع التاريخ', tag: '008/06', mode: 'value',
+        conceptId: 'fixed-field-008', bloomLevel: 'analyze', status: 'approved',
+        learningObjective: 'اختيار رمز نوع التاريخ t في 008/06 عند اقتران سنة النشر بسنة حقوق النشر',
         record: [
           { tag: '008', ind: '##', data: '210514s2019    enk           000 0 eng d', bad: true },
           { tag: '264', ind: '#1', data: '$c 2019.' },
@@ -558,54 +662,74 @@
         question: 'الكتاب له سنة نشر 2019 وسنة حقوق نشر 2021. ما قيمة الخانة 06 (نوع التاريخ) التي تعبّر عن نشر + حقوق نشر؟ (حرف واحد)',
         expected: 't', accept: ['t'],
         why: 'الخانة 008/06: s = تاريخ واحد معروف، m = تواريخ متعددة، t = تاريخ النشر مع تاريخ حقوق النشر. الحالة هنا t مع ملء الخانات 07–10 و11–14.',
-        termId: 'fixed-field-008'
+        termId: 'fixed-field-008',
+        source: { label: 'MARC 21 Field 008 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd008.html' }
       },
       {
         id: 'e7', level: 3, skill: 'الترقيم الدولي الملغى', tag: '020', mode: 'subfield',
+        conceptId: 'std-isbn', bloomLevel: 'apply', status: 'approved',
+        learningObjective: 'تسجيل ISBN غير الصالح أو الملغى في الحقل الفرعي $z من الحقل 020',
         record: [
           { tag: '020', ind: '##', data: '$a 9780838912345 $a 9780838912352', bad: true }
         ],
         fix: { tag: '020', ind: '##', data: '$a 9780838912345 $z 9780838912352' },
-        question: 'أحد الرقمين دولي ملغى/غير صحيح. تكرار $a خطأ؛ أي حقل فرعي يحمل ISBN غير الصالح؟',
+        question: 'الرقم الثاني مطبوع على الغلاف خطأً أو ملغى ولا يصح وضعه في $a. أي حقل فرعي في 020 يحمل ISBN الملغى أو غير الصالح؟',
         expected: 'z', accept: ['$z', 'z'],
-        why: '$z في الحقل 020 يحمل الرقم الدولي الملغى أو غير الصالح، ويُستخدم للتوثيق دون أن يُعتمد في الاسترجاع. $a للرقم الصالح فقط.',
-        termId: 'marc21'
+        why: '$z في الحقل 020 يحمل الرقم الدولي الملغى أو غير الصالح للتوثيق دون اعتماده رقمًا صالحًا، بينما $a للرقم الصالح فقط.',
+        termId: 'std-isbn',
+        source: { label: 'MARC 21 Field 020 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd020.html' }
       },
       {
-        id: 'e8', level: 3, skill: 'ترتيب الحقول الفرعية', tag: '650', mode: 'choice',
+        id: 'e8', level: 3, skill: 'التقسيم الشكلي والموضوعي', tag: '650', mode: 'subfield',
+        conceptId: 'lcsh-subdivisions', bloomLevel: 'analyze', status: 'approved',
+        learningObjective: 'التمييز بين التقسيم الشكلي $v والتقسيم الموضوعي العام $x في الحقل 650',
         record: [
-          { tag: '650', ind: '#0', data: '$a Libraries $z Egypt $x History $y 20th century.', bad: true }
+          { tag: '650', ind: '#0', data: '$a Library science $x Dictionaries.', bad: true },
+          { tag: '245', ind: '10', data: '$a ODLIS : $b online dictionary for library and information science.' }
         ],
-        fix: { tag: '650', ind: '#0', data: '$a Libraries $x History $z Egypt $y 20th century.' },
-        question: 'ترتيب التقسيمات الموضوعية في 650 له قاعدة معيارية. أي ترتيب صحيح؟',
-        options: [
-          '$a Libraries $x History $z Egypt $y 20th century',
-          '$a Libraries $z Egypt $x History $y 20th century',
-          '$a Libraries $y 20th century $z Egypt $x History',
-          '$a Libraries $z Egypt $y 20th century $x History'
-        ],
-        answer: 0,
-        why: 'الترتيب المعياري للتقسيمات في رؤوس الموضوعات: الموضوع $a ثم العام $x ثم الزمني $y ثم الجغرافي $z. تقديم $z على $x يخالف ترتيب LCSH.',
-        termId: 'access-point'
+        fix: { tag: '650', ind: '#0', data: '$a Library science $v Dictionaries.' },
+        question: '«Dictionaries» تصف شكل الوعاء (قاموس) وليس موضوعًا فرعيًا عنه. أي حقل فرعي في 650 مخصص للتقسيم الشكلي (Form subdivision)؟',
+        expected: 'v', accept: ['$v', 'v'],
+        why: 'في الحقل 650: $v للتقسيم الشكلي (ما هو الوعاء: معاجم، أدلة، ببليوغرافيات)، بينما $x للتقسيم الموضوعي العام، و$y للزمني، و$z للجغرافي.',
+        termId: 'lcsh-heading',
+        source: { label: 'MARC 21 Field 650 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd650.html' }
       },
       {
         id: 'e9', level: 3, skill: 'الضبط الاستنادي', tag: '100', mode: 'choice',
+        conceptId: 'authority-control', bloomLevel: 'evaluate', status: 'approved',
+        learningObjective: 'معالجة تعدد صيغ اسم المؤلف عبر الضبط الاستنادي',
         record: [
-          { tag: '100', ind: '1#', data: '$a Twain, Mark, $d 1835-1910.', bad: true },
+          { tag: '100', ind: '1#', data: '$a Twain, Mark, $d 1835-1910.' },
           { tag: '245', ind: '10', data: '$a Adventures of Huckleberry Finn / $c Mark Twain.' },
-          { tag: '700', ind: '1#', data: '$a Clemens, Samuel Langhorne, $d 1835-1910.' }
+          { tag: '700', ind: '1#', data: '$a Clemens, Samuel Langhorne, $d 1835-1910.', bad: true }
         ],
-        fix: { tag: '100', ind: '1#', data: '$a Twain, Mark, $d 1835-1910.' },
-        question: 'التسجيلة تحمل المدخل الرئيسي بصيغة الاسم المستعار ومدخلًا إضافيًا بالاسم الحقيقي لنفس المؤلف. ما الإجراء الاستنادي الصحيح؟',
+        fix: { tag: '700', ind: '1#', data: '— يُحذف من التسجيلة الببليوغرافية وتُسجل الصيغة غير المعتمدة في 400 بسجل الاستناد —' },
+        question: 'التسجيلة تكرر الشخص نفسه بوصفه مدخلًا رئيسيًا في 100 ومدخلًا إضافيًا في 700 بصيغة مختلفة. ما الإجراء الاستنادي الصحيح؟',
         options: [
-          'توحيد المدخلين بسجل استنادي واحد، وجعل الصيغة المعتمدة في 100 والصيغة الأخرى إحالة UF أو 400',
-          'الاحتفاظ بالمدخلين لأنهما اسمان مختلفان لشخصين',
+          'اعتماد الصيغة المقنّنة وحدها في 100 وربط الصيغة الأخرى كإحالة (400) في سجل الاستناد دون تكرارها في 700',
+          'الاحتفاظ بـ 100 و700 معًا لأن الاسمين مختلفان في الهجاء',
           'حذف الحقل 100 والاكتفاء بالحقل 700',
-          'نقل الاسم الحقيقي إلى الحقل 245 $c'
+          'نقل الاسم الحقيقي إلى الحقل 245 $c رغم عدم ظهوره على صفحة العنوان'
         ],
         answer: 0,
-        why: 'الضبط الاستنادي يمنع تشتت مؤلف واحد في الفهرس. تُختار صيغة معتمدة في السجل الاستنادي، وتُسجل الصيغ الأخرى إحالات (400) وليس مداخل مستقلة.',
-        termId: 'authority-control'
+        why: 'الضبط الاستنادي يمنع تشتت أعمال المؤلف الواحد: تُعتمد صيغة واحدة في التسجيلة الببليوغرافية (100)، وتُسجَّل الصيغ البديلة في الحقل 400 داخل السجل الاستنادي للإحالة.',
+        termId: 'authority-control',
+        source: { label: 'ODLIS — Authority Control & MARC 21', url: 'https://www.loc.gov/marc/bibliographic/bd100.html' }
+      },
+      {
+        id: 'e10', level: 3, skill: 'تحرير تسجيلة كاملة', tag: '245', mode: 'field',
+        conceptId: 'bibliographic-record', bloomLevel: 'create', status: 'approved',
+        learningObjective: 'إعادة بناء حقل 245 عربي بمؤشراته وحقوله الفرعية وعلامات ISBD',
+        record: [
+          { tag: '100', ind: '1#', data: '$a الجوهري، أحمد.' },
+          { tag: '245', ind: '00', data: '$a أساسيات الفهرسة الآلية $a دليل عملي $a أحمد الجوهري.', bad: true }
+        ],
+        fix: { tag: '245', ind: '10', data: '$a أساسيات الفهرسة الآلية : $b دليل عملي / $c أحمد الجوهري.' },
+        question: 'أعد كتابة الحقل 245 كاملًا بمؤشريه وحقوله الفرعية الصحيحة: هناك مدخل رئيسي 100 (فالمؤشر الأول 1، ولا أداة تجاهل = 0)، ثم العنوان الرئيسي «أساسيات الفهرسة الآلية»، والعنوان الفرعي «دليل عملي»، وبيان المسؤولية «أحمد الجوهري». (مثال: 10 $a ... : $b ... / $c ...)',
+        expected: { ind: '10', subs: { a: 'أساسيات الفهرسة الآلية', b: 'دليل عملي', c: 'أحمد الجوهري' } },
+        why: 'عند وجود حقل 100 يكون المؤشر الأول في 245 هو 1، والمؤشر الثاني 0 لعدم وجود أحرف تجاهل. ويُفصل العنوان الرئيسي ($a) عن العنوان الموازي/الفرعي ($b) عن بيان المسؤولية ($c) مع علامات الترقيم القياسية.',
+        termId: 'bibliographic-record',
+        source: { label: 'MARC 21 Field 245 — Library of Congress', url: 'https://www.loc.gov/marc/bibliographic/bd245.html' }
       }
     ];
 
@@ -677,8 +801,8 @@
         if (wrong.length) return { ok: false, reason: 'القيمة داخل ' + wrong.map(k => '$' + k).join(' ') + ' غير مطابقة.' };
         if (c.expected.ind) {
           const got = parseIndicators(answer.split('$')[0]);
-          if (got && got.length === 2 && got !== norm(c.expected.ind)) {
-            return { ok: false, reason: 'الحقول الفرعية صحيحة لكن المؤشرات غير صحيحة.' };
+          if (!got || got.length < 2 || got !== norm(c.expected.ind)) {
+            return { ok: false, reason: 'الحقول الفرعية صحيحة لكن المؤشرات غير صحيحة (اكتب المؤشرين مثل ' + c.expected.ind + ' قبل $a).' };
           }
         }
         return { ok: true, reason: '' };
@@ -695,7 +819,8 @@
        ============================================================ */
     const state = {
       level: 1, mode: 'challenge', queue: [], idx: 0, limit: 0,
-      score: 0, correct: 0, answered: false, timer: null, timeLeft: 0, evidence: [],
+      score: 0, correct: 0, wrong: 0, timeouts: 0, attempts: 0, hintsUsed: 0, firstTryCorrect: 0,
+      conceptMap: {}, answered: false, timer: null, timeLeft: 0, evidence: [],
       startedAt: 0
     };
 
@@ -712,8 +837,11 @@
     }
 
     function buildQueue() {
-      const all = shuffle(CASES.filter(c => c.level === state.level));
-      state.queue = state.limit ? all.slice(0, Math.min(state.limit, all.length)) : all;
+      const pool = CASES.filter(c => c.level === state.level);
+      const picked = window.MPQuestions
+        ? window.MPQuestions.selectBatch(pool, { gameId: 'detective-l' + state.level, count: state.limit || pool.length })
+        : shuffle(pool).slice(0, state.limit ? Math.min(state.limit, pool.length) : pool.length);
+      state.queue = picked;
       state.idx = 0;
     }
 
@@ -801,7 +929,7 @@
         $('timerSec').textContent = Math.max(0, state.timeLeft);
         $('timerFill').style.width = pct + '%';
         $('timerFill').style.background = pct < 30 ? '#ef4444' : pct < 60 ? '#f59e0b' : '#22c55e';
-        if (state.timeLeft <= 0) { stopTimer(); reveal(false, 'انتهى الوقت قبل الإجابة.'); }
+        if (state.timeLeft <= 0) { stopTimer(); reveal(false, 'انتهى الوقت قبل الإجابة.', undefined, true); }
       }, 1000);
     }
     function stopTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
@@ -813,35 +941,49 @@
       if (btnEl) {
         document.querySelectorAll('.choice').forEach(b => b.disabled = true);
       }
-      reveal(res.ok, res.reason, value);
+      reveal(res.ok, res.reason, value, false);
     }
 
-    function reveal(ok, reason, userValue) {
+    function reveal(ok, reason, userValue, isTimeout) {
       state.answered = true;
       stopTimer();
       const c = current();
       const points = POINTS[c.level] || 10;
-      const modePenalty = state.mode === 'training' ? 0 : 0;
+      const usedHintHere = $('hintBox').style.display === 'block';
+      state.attempts++;
+      const cid = c.conceptId || c.termId || 'marc21';
+      if (!state.conceptMap[cid]) state.conceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
+      state.conceptMap[cid].attempts++;
 
       if (ok) {
         state.correct++;
+        state.conceptMap[cid].correct++;
+        if (!usedHintHere) state.firstTryCorrect++;
         if (state.mode === 'challenge') state.score += points;
         $('correct').textContent = state.correct;
         $('score').textContent = state.score;
         addEvidence(c.tag + ' — ' + c.skill);
       } else {
+        if (isTimeout) state.timeouts++;
+        else state.wrong++;
         ML.review.add('detective', {
           key: c.id, concept: c.tag + ' · ' + c.skill, why: c.why, termId: c.termId
         });
       }
+      if (window.MPQuestions) {
+        window.MPQuestions.recordItemOutcome('detective-l' + state.level, c.id, cid, ok ? 'correct' : (isTimeout ? 'timeout' : 'wrong'));
+      }
 
+      const expectedText = c.mode === 'choice'
+        ? c.options[c.answer]
+        : (c.mode === 'field' && typeof c.expected === 'object' ? (c.fix ? c.fix.ind + ' ' + c.fix.data : '') : c.expected);
       const why = ok
         ? c.why
-        : (reason ? reason + ' ' : '') + 'الإجابة الصحيحة: ' + (c.mode === 'choice' ? c.options[c.answer] : c.expected) + '. ' + c.why;
+        : (reason ? reason + ' ' : '') + 'الإجابة الصحيحة: ' + expectedText + '. ' + c.why;
 
       ML.showFeedback(feedbackEl, {
-        correct: ok, why: why, termId: c.termId,
-        extra: '💡 القاعدة: راجع سؤال القضية مرة أخرى وقارن التسجيلة قبل التصحيح وبعده.'
+        correct: ok, why: why, termId: c.termId, source: c.source,
+        extra: '💡 القاعدة: قارن التسجيلة قبل التصحيح وبعده وأثر التعديل على الفهرس والاسترجاع.'
       });
 
       if (c.mode === 'choice') {
@@ -855,15 +997,15 @@
         if (inp) inp.disabled = true;
       }
 
-      // عرض التسجيلة قبل/بعد
+      // عرض التسجيلة قبل/بعد بدقة (استبدال الحقل الموسوم bad فقط)
       const fixedRecord = c.fix
-        ? c.record.map(f => f.tag === c.fix.tag ? Object.assign({}, f, { ind: c.fix.ind, data: c.fix.data, bad: true }) : f)
+        ? c.record.map(f => f.bad ? { tag: c.fix.tag, ind: c.fix.ind, data: c.fix.data, bad: true } : f)
         : null;
       $('recordBox').innerHTML = fixedRecord ? renderRecord(fixedRecord, 'fix') : renderRecord(c.record, 'none');
       if (c.fix) {
         $('diffWrap').className = 'diff-wrap show';
         $('diffWrap').innerHTML = `
-          <div class="diff-title">🔴 التسجيلة قبل التصحيح (الحقل المخطئ بالأحمر)</div>
+          <div class="diff-title">🔴 التسجيلة قبل التصحيح (الحقل المخطئ محدد)</div>
           <div>${renderRecord(c.record, 'bad')}</div>
           <div class="diff-title">🟢 التسجيلة بعد التصحيح</div>
           <div>${renderRecord(fixedRecord, 'fix')}</div>`;
@@ -904,10 +1046,18 @@
         try { window.maktabaAuth.updateScore('detective', state.score); } catch (e) { }
       }
       MPGame.results({
+        resultType: 'accuracy',
         score: state.score,
+        attempts: state.attempts,
         correct: state.correct,
+        wrong: state.wrong,
+        timeouts: state.timeouts,
+        firstTryCorrect: state.firstTryCorrect,
+        hintsUsed: state.hintsUsed,
         total: total,
         accuracy: accuracy,
+        durationSeconds: secs,
+        conceptResults: Object.values(state.conceptMap),
         time: timeLabel,
         level: state.level,
         title: 'أُغلق ملف المستوى ' + LEVEL_NAMES[state.level],
@@ -922,6 +1072,12 @@
       if (limit !== undefined) state.limit = limit || 0;
       state.score = 0;
       state.correct = 0;
+      state.wrong = 0;
+      state.timeouts = 0;
+      state.attempts = 0;
+      state.hintsUsed = 0;
+      state.firstTryCorrect = 0;
+      state.conceptMap = {};
       state.startedAt = Date.now();
       state.evidence = [];
       $('evidence').innerHTML = '';
@@ -965,6 +1121,7 @@
       const c = current();
       const box = $('hintBox');
       box.style.display = 'block';
+      state.hintsUsed++;
       const term = c.termId && ML.term(c.termId);
       box.innerHTML = `💡 <b>تلميح:</b> ${term ? term.def : 'راجع المؤشرات والرموز الفرعية للحقل ' + c.tag + '.'}`;
       $('hintBtn').disabled = true;

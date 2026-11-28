@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-28",
+  "sources": {
+    "odlis": {
+      "id": "odlis",
+      "title": "ODLIS — Online Dictionary for Library and Information Science",
+      "author": "Joan M. Reitz",
+      "url": "https://products.abc-clio.com/ODLIS/odlis_A.aspx",
+      "tier": 2,
+      "access": "open",
+      "rights": "Paraphrased educational definitions with attribution"
+    },
+    "loc-marc-bib": {
+      "id": "loc-marc-bib",
+      "title": "MARC 21 Format for Bibliographic Data",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-020": {
+      "id": "loc-marc-020",
+      "title": "MARC 21 Bibliographic — Field 020 (ISBN)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd020.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-022": {
+      "id": "loc-marc-022",
+      "title": "MARC 21 Bibliographic — Field 022 (ISSN)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd022.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-040": {
+      "id": "loc-marc-040",
+      "title": "MARC 21 Bibliographic — Field 040 (Cataloging Source)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd040.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-082": {
+      "id": "loc-marc-082",
+      "title": "MARC 21 Bibliographic — Field 082 (Dewey Decimal Classification Number)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd082.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-100": {
+      "id": "loc-marc-100",
+      "title": "MARC 21 Bibliographic — Field 100 (Main Entry-Personal Name)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd100.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-245": {
+      "id": "loc-marc-245",
+      "title": "MARC 21 Bibliographic — Field 245 (Title Statement)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd245.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-250": {
+      "id": "loc-marc-250",
+      "title": "MARC 21 Bibliographic — Field 250 (Edition Statement)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd250.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-264": {
+      "id": "loc-marc-264",
+      "title": "MARC 21 Bibliographic — Field 264 (Production, Publication, Distribution, Manufacture, and Copyright Notice)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd264.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-300": {
+      "id": "loc-marc-300",
+      "title": "MARC 21 Bibliographic — Field 300 (Physical Description)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd300.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-336": {
+      "id": "loc-marc-336",
+      "title": "MARC 21 Bibliographic — Fields 336/337/338 (Content, Media, Carrier Type)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd336.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-650": {
+      "id": "loc-marc-650",
+      "title": "MARC 21 Bibliographic — Field 650 (Subject Added Entry-Topical Term)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd650.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-655": {
+      "id": "loc-marc-655",
+      "title": "MARC 21 Bibliographic — Field 655 (Index Term-Genre/Form)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd655.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-ldr": {
+      "id": "loc-marc-ldr",
+      "title": "MARC 21 Bibliographic — Leader & Field 008",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bdleader.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-008": {
+      "id": "loc-marc-008",
+      "title": "MARC 21 Bibliographic — Field 008 (Fixed-Length Data Elements)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd008.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-marc-700": {
+      "id": "loc-marc-700",
+      "title": "MARC 21 Bibliographic — Field 700 (Added Entry-Personal Name)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/marc/bibliographic/bd700.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress standard documentation"
+    },
+    "loc-lcsh": {
+      "id": "loc-lcsh",
+      "title": "Library of Congress Subject Headings (LCSH)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/aba/publications/FreeLCSH/freeLCSH.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress documentation"
+    },
+    "loc-lcc": {
+      "id": "loc-lcc",
+      "title": "Library of Congress Classification (LCC)",
+      "author": "Library of Congress",
+      "url": "https://www.loc.gov/catdir/cpso/lcc.html",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official Library of Congress documentation"
+    },
+    "oclc-ddc": {
+      "id": "oclc-ddc",
+      "title": "Dewey Decimal Classification (DDC 23)",
+      "author": "OCLC",
+      "url": "https://www.oclc.org/en/dewey.html",
+      "tier": 1,
+      "access": "subscription",
+      "rights": "Summary & educational examples attributed to OCLC Dewey Services"
+    },
+    "rda-toolkit": {
+      "id": "rda-toolkit",
+      "title": "RDA Toolkit — Resource Description and Access",
+      "author": "RDA Steering Committee",
+      "url": "https://www.rdatoolkit.org/",
+      "tier": 1,
+      "access": "subscription",
+      "rights": "Paraphrased educational summary of RDA principles"
+    },
+    "iso-25964": {
+      "id": "iso-25964",
+      "title": "ISO 25964 — Thesauri and Interoperability with Other Vocabularies",
+      "author": "ISO",
+      "url": "https://www.iso.org/standard/53657.html",
+      "tier": 1,
+      "access": "subscription",
+      "rights": "Standard relationship definitions (BT/NT/RT/USE/UF) summarized educationally"
+    },
+    "ifla-isbd": {
+      "id": "ifla-isbd",
+      "title": "IFLA — International Standard Bibliographic Description (ISBD)",
+      "author": "IFLA",
+      "url": "https://www.ifla.org/publications/isbd/",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official IFLA standard reference"
+    },
+    "ala-reference": {
+      "id": "ala-reference",
+      "title": "ALA RUSA — Guidelines for Behavioral Performance of Reference and Information Service Providers",
+      "author": "ALA / RUSA",
+      "url": "https://www.ala.org/rusa/resources/guidelines/guidelinesbehavioral",
+      "tier": 1,
+      "access": "open",
+      "rights": "Official ALA RUSA reference interview guidelines"
+    }
+  }
+}

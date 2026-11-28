@@ -87,8 +87,11 @@
   // ── بطاقة التغذية الراجعة التفسيرية ──
   function explainHTML(opts) {
     const correct = !!opts.correct;
-    const source = opts.source || (opts.termId && window.LIBRARY_TERMS
-      ? { label: (window.LIBRARY_TERMS.find(t => t.id === opts.termId) || {}).src, url: null }
+    const matchedTerm = opts.termId && window.LIBRARY_TERM_BY_ID
+      ? window.LIBRARY_TERM_BY_ID[opts.termId]
+      : (opts.termId && window.LIBRARY_TERMS ? window.LIBRARY_TERMS.find(t => t.id === opts.termId) : null);
+    const source = opts.source || (matchedTerm && matchedTerm.src
+      ? { label: matchedTerm.src, url: matchedTerm.sourceUrl || null }
       : null);
     let concept = '';
     if (opts.concept || opts.termId) {

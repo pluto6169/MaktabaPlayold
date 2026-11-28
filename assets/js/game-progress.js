@@ -113,7 +113,8 @@
     return {
       v: VERSION, xp: 0, createdAt: Date.now(), updatedAt: Date.now(),
       games: {}, skills: {}, badges: [], flags: {},
-      mistakes: [], activity: [], missions: { date: todayKey(), claimed: [] }
+      mistakes: [], activity: [], concepts: {}, recordedSessions: [],
+      missions: { date: todayKey(), claimed: [] }
     };
   }
 
@@ -185,8 +186,33 @@
     }
     if (Array.isArray(input.activity)) {
       s.activity = input.activity.slice(-400).filter(a => a && a.d).map(a => ({
-        d: String(a.d), game: GAMES[a.game] ? a.game : '', total: num(a.total), correct: num(a.correct), xp: num(a.xp), at: num(a.at)
+        d: String(a.d),
+        game: GAMES[a.game] ? a.game : '',
+        resultType: a.resultType || 'accuracy',
+        attempts: num(a.attempts || a.total),
+        total: num(a.total),
+        correct: num(a.correct),
+        wrong: num(a.wrong),
+        timeouts: num(a.timeouts),
+        firstTryCorrect: num(a.firstTryCorrect),
+        hintsUsed: num(a.hintsUsed),
+        xp: num(a.xp),
+        at: num(a.at)
       }));
+    }
+    if (input.concepts && typeof input.concepts === 'object') {
+      s.concepts = {};
+      Object.keys(input.concepts).slice(0, 200).forEach(cid => {
+        const c = input.concepts[cid] || {};
+        s.concepts[cid] = { attempts: num(c.attempts), correct: num(c.correct), wrong: num(c.wrong), lastAt: num(c.lastAt) };
+      });
+    } else {
+      s.concepts = {};
+    }
+    if (Array.isArray(input.recordedSessions)) {
+      s.recordedSessions = input.recordedSessions.slice(-60).map(String);
+    } else {
+      s.recordedSessions = [];
     }
     if (input.missions && input.missions.date === todayKey()) {
       s.missions = { date: todayKey(), claimed: Array.isArray(input.missions.claimed) ? input.missions.claimed.filter(id => DAILY_MISSIONS.some(m => m.id === id)) : [] };
@@ -301,46 +327,96 @@
 
   /* ── احتساب XP ── */
   function xpForRound(info) {
-    const total = num(info.total);
-    const correct = num(info.correct);
-    const accuracy = info.accuracy != null ? Math.max(0, Math.min(100, Number(info.accuracy))) : pct(correct, total);
+    const resultType = info.resultType || (GAMES[info.gameId || info.game]?.skill === 'management' ? 'performance' : 'accuracy');
+    const attempts = num(info.attempts != null ? info.attempts : info.total);
+    const total = num(info.total != null ? info.total : attempts);
+    const correct = Math.min(total || attempts, num(info.correct));
+    const hintsUsed = num(info.hintsUsed);
+    const accuracy = info.accuracy != null
+      ? Math.max(0, Math.min(100, Number(info.accuracy)))
+      : (total ? pct(correct, total) : 0);
+
+    if (resultType === 'performance') {
+      // المحاكاة الإدارية (مهندس المكتبة): تُقاس بأداء المحاكاة لا بعدد الإجابات
+      const score = num(info.score);
+      if (score <= 0 && !num(info.durationSeconds)) return { xp: 0, accuracy: null, resultType: 'performance' };
+      return { xp: Math.round(Math.max(5, Math.min(80, score / 120))), accuracy: null, resultType: 'performance' };
+    }
+
+    if (resultType === 'completion') {
+      if (total <= 0 && attempts <= 0) return { xp: 0, accuracy: accuracy, resultType: 'completion' };
+      const base = Math.min(12, Math.max(4, total * 2));
+      const efficiency = attempts > total ? Math.max(0.4, total / attempts) : 1;
+      const hintFactor = Math.max(0.5, 1 - hintsUsed * 0.08);
+      return {
+        xp: Math.round(Math.max(4, Math.min(40, base * efficiency * hintFactor))),
+        accuracy: Math.round(accuracy),
+        resultType: 'completion'
+      };
+    }
+
     if (total > 0) {
       const volume = Math.min(total, 20);
       let xp = volume * 3 * (accuracy / 100);          // الدقة أولًا
       xp += total >= 5 ? 10 : 5;                        // إتمام الجولة
       if (accuracy >= 90 && total >= 8) xp += 10;       // إتقان
-      return { xp: Math.round(Math.max(0, Math.min(80, xp))), accuracy: Math.round(accuracy) };
+      if (hintsUsed > 0) xp = Math.max(2, xp - Math.min(8, hintsUsed * 2));
+      return { xp: Math.round(Math.max(0, Math.min(80, xp))), accuracy: Math.round(accuracy), resultType: 'accuracy' };
     }
-    // المحاكاة (مهندس المكتبة): تُقاس بالنقاط لا بعدد الإجابات
-    const score = num(info.score);
-    return { xp: Math.round(Math.max(0, Math.min(80, score / 120))), accuracy: accuracy || null };
+    return { xp: 0, accuracy: null, resultType: resultType };
   }
 
   function recordResult(info) {
     info = info || {};
-    const gameId = GAMES[info.game] ? info.game : null;
+    const rawGame = info.gameId || info.game;
+    const gameId = GAMES[rawGame] ? rawGame : null;
     if (!gameId) return null;
     const s = read();
     const today = todayKey();
     if (s.missions.date !== today) s.missions = { date: today, claimed: [] };
 
-    const total = num(info.total);
-    const correct = Math.min(total || num(info.correct), num(info.correct));
-    const calc = xpForRound(info);
+    // منع التسجيل المزدوج لنفس الجلسة
+    const sessionId = info.sessionId ? String(info.sessionId) : '';
+    if (!Array.isArray(s.recordedSessions)) s.recordedSessions = [];
+    if (sessionId && s.recordedSessions.indexOf(sessionId) > -1) {
+      return {
+        game: gameId,
+        duplicate: true,
+        xp: 0,
+        accuracy: null,
+        level: levelInfo(s.xp),
+        newBadges: [],
+        todayXp: 0,
+        capped: false
+      };
+    }
+
+    const resultType = info.resultType || (gameId === 'tycoon' ? 'performance' : 'accuracy');
+    const attempts = num(info.attempts != null ? info.attempts : info.total);
+    const total = resultType === 'performance' ? 0 : num(info.total != null ? info.total : attempts);
+    const correct = resultType === 'performance' ? 0 : Math.min(total || num(info.correct), num(info.correct));
+    const wrong = num(info.wrong);
+    const timeouts = num(info.timeouts);
+    const firstTryCorrect = num(info.firstTryCorrect);
+    const hintsUsed = num(info.hintsUsed);
+
+    const calc = xpForRound(Object.assign({}, info, { gameId: gameId, resultType: resultType, total: total, attempts: attempts, correct: correct }));
     if (!calc.xp && !num(info.score) && !total) return null;
 
     // سقف يومي: أول ٣ جولات كاملة لكل لعبة ثم ٥٠٪، وبحد أقصى ٣٠٠ XP يوميًا
     const todayRows = s.activity.filter(a => a.d === today);
     const gameRounds = todayRows.filter(a => a.game === gameId).length;
     const todayXp = todayRows.reduce((sum, a) => sum + num(a.xp), 0);
-    let factor = gameRounds < 3 ? 1 : 0.5;
+    const factor = gameRounds < 3 ? 1 : 0.5;
     let xp = Math.round(calc.xp * factor);
     xp = Math.max(0, Math.min(xp, 300 - todayXp));
 
     const g = s.games[gameId] || { plays: 0, total: 0, correct: 0, best: 0, xp: 0, lastAt: 0 };
     g.plays = num(g.plays) + 1;
-    g.total = num(g.total) + total;
-    g.correct = num(g.correct) + correct;
+    if (resultType === 'accuracy') {
+      g.total = num(g.total) + total;
+      g.correct = num(g.correct) + correct;
+    }
     g.best = Math.max(num(g.best), num(info.score));
     g.xp = num(g.xp) + xp;
     g.lastAt = Date.now();
@@ -349,17 +425,48 @@
     const skillId = GAMES[gameId].skill;
     const sk = s.skills[skillId] || { plays: 0, total: 0, correct: 0, best: 0, xp: 0, lastAt: 0 };
     sk.plays = num(sk.plays) + 1;
-    sk.total = num(sk.total) + total;
-    sk.correct = num(sk.correct) + correct;
+    if (resultType === 'accuracy') {
+      sk.total = num(sk.total) + total;
+      sk.correct = num(sk.correct) + correct;
+    }
     sk.best = Math.max(num(sk.best), num(info.score));
     sk.xp = num(sk.xp) + xp;
     sk.lastAt = Date.now();
     s.skills[skillId] = sk;
 
-    if (total >= 5 && calc.accuracy === 100) s.flags.perfectRound = true;
+    if (resultType === 'accuracy' && total >= 5 && calc.accuracy === 100 && hintsUsed === 0) {
+      s.flags.perfectRound = true;
+    }
+
+    // تحديث إحصاءات المفاهيم للتعلم التكيفي
+    if (!s.concepts || typeof s.concepts !== 'object') s.concepts = {};
+    if (Array.isArray(info.conceptResults)) {
+      info.conceptResults.forEach(cr => {
+        if (!cr || !cr.conceptId) return;
+        const cid = String(cr.conceptId);
+        const cur = s.concepts[cid] || { attempts: 0, correct: 0, wrong: 0, lastAt: 0 };
+        const att = num(cr.attempts);
+        const cor = Math.min(att || num(cr.correct), num(cr.correct));
+        cur.attempts += att;
+        cur.correct += cor;
+        cur.wrong += Math.max(0, att - cor);
+        cur.lastAt = Date.now();
+        s.concepts[cid] = cur;
+      });
+    }
+
+    if (sessionId) {
+      s.recordedSessions.push(sessionId);
+      s.recordedSessions = s.recordedSessions.slice(-60);
+    }
 
     s.xp = num(s.xp) + xp;
-    s.activity.push({ d: today, game: gameId, total: total, correct: correct, xp: xp, at: Date.now() });
+    s.activity.push({
+      d: today, game: gameId, resultType: resultType,
+      attempts: attempts, total: total, correct: correct,
+      wrong: wrong, timeouts: timeouts, firstTryCorrect: firstTryCorrect, hintsUsed: hintsUsed,
+      xp: xp, at: Date.now()
+    });
     s.activity = s.activity.slice(-400);
 
     const newBadges = awardBadges(s);
@@ -368,6 +475,7 @@
 
     return {
       game: gameId,
+      resultType: resultType,
       xp: xp,
       accuracy: calc.accuracy,
       level: levelInfo(s.xp),
@@ -589,6 +697,11 @@
     setTimeout(() => t.remove(), 4200);
   }
 
+  function conceptStats() {
+    const s = read();
+    return Object.assign({}, s.concepts || {});
+  }
+
   /* ── جسر مع الألعاب القديمة التي تحفظ عبر MPStorage (هانج مان) ── */
   function bridgeStorage() {
     if (!window.MPStorage || window.MPStorage.__mpProgressBridge) return;
@@ -598,10 +711,23 @@
       const out = original.apply(this, arguments);
       try {
         const r = result || {};
-        if (GAMES[gameId]) {
+        if (GAMES[gameId] && !r.skipProgressBridge) {
           recordResult({
-            game: gameId, score: r.score, correct: r.correct, total: r.total,
-            level: r.level, accuracy: r.total ? Math.round((r.correct / r.total) * 100) : null
+            gameId: gameId,
+            sessionId: r.sessionId,
+            resultType: r.resultType || 'accuracy',
+            attempts: r.attempts != null ? r.attempts : r.total,
+            score: r.score,
+            correct: r.correct,
+            wrong: r.wrong || 0,
+            timeouts: r.timeouts || 0,
+            firstTryCorrect: r.firstTryCorrect || 0,
+            hintsUsed: r.hintsUsed || 0,
+            durationSeconds: r.durationSec || 0,
+            total: r.total,
+            level: r.level,
+            conceptResults: r.conceptResults,
+            accuracy: r.accuracy != null ? r.accuracy : (r.total ? Math.round((r.correct / r.total) * 100) : null)
           });
         }
       } catch (e) { /* لا نكسر نهاية اللعبة */ }
@@ -632,6 +758,7 @@
     summary: summary,
     badges: badgeList,
     mistakes: mistakeList,
+    conceptStats: conceptStats,
     levelFor: levelInfo,
     exportData: exportData,
     importData: importData,

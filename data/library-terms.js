@@ -248,7 +248,19 @@
       id: 'ill', ar: 'الإعارة بين المكتبات', en: 'Interlibrary Loan (ILL)', field: 'reference', level: 2,
       def: 'خدمة تعاونية تُتيح لمكتبة استعارة مادة من مكتبة أخرى لصالح مستفيدها، أو إرسال نسخة منها.',
       ex: 'طلب رسالة جامعية غير متوفرة محليًا من المكتبة الوطنية.',
-      src: ODLIS
+      src: ODLIS, sourceUrl: ODLIS_URL
+    },
+    {
+      id: 'circulation', ar: 'الإعارة', en: 'Circulation', field: 'reference', level: 1,
+      def: 'خدمة إتاحة أوعية المكتبة للمستفيدين مؤقتًا وفق سياسة الإعارة، وتشمل التسجيل والإرجاع والتجديد والحجز ومتابعة المتأخرات.',
+      ex: 'إعارة كتاب لمدة أسبوعين وتجديده إلكترونيًا عبر حساب المستفيد في نظام المكتبة.',
+      src: ODLIS, sourceUrl: ODLIS_URL
+    },
+    {
+      id: 'accessibility-services', ar: 'خدمات الإتاحة لذوي الإعاقة', en: 'Accessibility Services', field: 'reference', level: 2,
+      def: 'خدمات ومصادر وتجهيزات تضمن وصول ذوي الإعاقة البصرية أو السمعية أو الحركية إلى أوعية المعلومات والفضاء المكتبي بيسر واستقلالية.',
+      ex: 'توفير كتب ناطقة وبرامج قراءة شاشة ومواد بطريقة برايل ومسارات ميسّرة.',
+      src: 'ALA RUSA — Guidelines for Reference Services', sourceUrl: 'https://www.ala.org/rusa/resources/guidelines/guidelinesbehavioral'
     },
     {
       id: 'information-need', ar: 'الحاجة المعلوماتية', en: 'Information Need', field: 'reference', level: 3,
@@ -348,7 +360,37 @@
       id: 'lcsh-heading', ar: 'رأس الموضوع', en: 'Subject Heading', field: 'cataloging', level: 2,
       def: 'مصطلح أو تركيب معياري من قائمة رؤوس موضوعات مضبوطة (مثل LCSH) يُمثل موضوع المادة ويُسند في الحقل 650، مع إمكانية إضافة تقسيمات فرعية.',
       ex: 'Library science — Handbooks, manuals, etc.',
-      src: 'LCSH — Library of Congress'
+      src: 'LCSH — Library of Congress', sourceUrl: 'https://www.loc.gov/aba/publications/FreeLCSH/freeLCSH.html'
+    },
+    {
+      id: 'lcgft', ar: 'مصطلحات الشكل والنوع (655)', en: 'Genre/Form Terms (LCGFT)', field: 'cataloging', level: 2,
+      def: 'مصطلحات تصف ما يكونه العمل من حيث النوع أو الشكل (رواية، قاموس، خريطة) لا عمّا يتحدث عنه، وتُسند في الحقل 655 مع المؤشر الثاني 7 و$2 lcgft عند استخدام قائمة LCGFT.',
+      ex: '655 #7 $a Detective and mystery fiction. $2 lcgft',
+      src: 'MARC 21 Field 655 — Library of Congress', sourceUrl: 'https://www.loc.gov/marc/bibliographic/bd655.html'
+    },
+    {
+      id: 'std-issn', ar: 'الرقم الدولي المعياري للدوريات', en: 'ISSN', field: 'sources', level: 1,
+      def: 'معرّف دولي مكوّن من 8 خانات يُخصّص لتمييز الدوريات والمصادر المستمرة، ويُسجّل في الحقل 022 من تسجيلة MARC 21.',
+      ex: '022 ## $a 0363-0277 (لإحدى الدوريات المتخصصة).',
+      src: 'MARC 21 Field 022 — Library of Congress', sourceUrl: 'https://www.loc.gov/marc/bibliographic/bd022.html'
+    },
+    {
+      id: 'codicology', ar: 'الكوديكولوجيا', en: 'Codicology', field: 'preservation', level: 3,
+      def: 'علم دراسة المخطوط بوصفه وعاءً ماديًا: نوع الورق والرق، الحبر، المسطرة، التجليد، الزخرفة، وتقنيات الإنتاج للمساعدة في التأريخ والصون.',
+      ex: 'تحليل العلامات المائية في الورق لتقدير زمن نسخ المخطوط.',
+      src: ODLIS, sourceUrl: ODLIS_URL
+    },
+    {
+      id: 'bibliographer', ar: 'الببليوغرافي', en: 'Bibliographer', field: 'reference', level: 2,
+      def: 'متخصص في إعداد الببليوغرافيات وفحص المصادر وتوثيقها وصياغة قوائمها المعيارية وفق قواعد الوصف.',
+      ex: 'إعداد ببليوغرافيا وطنية أو موضوعية محققة في أحد حقول المعرفة.',
+      src: ODLIS, sourceUrl: ODLIS_URL
+    },
+    {
+      id: 'ddc-schedules', ar: 'جداول تصنيف ديوي وإرشاداته', en: 'DDC Schedules and Tables', field: 'classification', level: 3,
+      def: 'الجداول الرئيسية والمساعدة في تصنيف ديوي العشري وإرشادات التفضيل التي تحكم بناء الرقم عند تداخل الموضوعات أو تعدد الجوانب.',
+      ex: 'الرجوع إلى الجدول 1 (التقسيمات الموحدة) أو الجدول 2 (المناطق الجغرافية) قبل اعتماد رقم مركب.',
+      src: 'DDC 23 — OCLC', sourceUrl: 'https://www.oclc.org/en/dewey.html'
     },
     {
       id: 'manuscript', ar: 'المخطوط', en: 'Manuscript', field: 'preservation', level: 1,
