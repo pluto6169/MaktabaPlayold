@@ -10,33 +10,6 @@
     { num: "800", name: "الآداب" },
     { num: "900", name: "التاريخ والجغرافيا" }
   ];
-  const BDB = [
-    { title: "مقدمة في علم الحاسوب", hint: "أساسيات الحواسيب", cat: "000" },
-    { title: "الموسوعة البريطانية", hint: "موسوعة عامة", cat: "000" },
-    { title: "مبادئ التحليل النفسي", hint: "علم النفس", cat: "100" },
-    { title: "تاريخ الفلسفة اليونانية", hint: "فلسفة", cat: "100" },
-    { title: "أحكام التجويد", hint: "علوم القرآن", cat: "200" },
-    { title: "تاريخ الأديان", hint: "مقارنة أديان", cat: "200" },
-    { title: "مبادئ الاقتصاد الجزئي", hint: "اقتصاد", cat: "300" },
-    { title: "القانون التجاري", hint: "قانون", cat: "300" },
-    { title: "أصول التربية", hint: "تعليم وتربية", cat: "300" },
-    { title: "النحو الوافي", hint: "لغة عربية", cat: "400" },
-    { title: "قاموس أكسفورد", hint: "معاجم لغوية", cat: "400" },
-    { title: "الفيزياء الجامعية", hint: "فيزياء", cat: "500" },
-    { title: "أساسيات علم النبات", hint: "أحياء", cat: "500" },
-    { title: "الكيمياء العضوية", hint: "كيمياء", cat: "500" },
-    { title: "أسس الطب الباطني", hint: "طب", cat: "600" },
-    { title: "هندسة الطرق", hint: "هندسة", cat: "600" },
-    { title: "إدارة الأعمال", hint: "إدارة", cat: "600" },
-    { title: "تاريخ الفن التشكيلي", hint: "فنون", cat: "700" },
-    { title: "قواعد التصوير الفوتوغرافي", hint: "تصوير", cat: "700" },
-    { title: "ديوان المتنبي", hint: "شعر عربي", cat: "800" },
-    { title: "رواية البؤساء", hint: "أدب فرنسي", cat: "800" },
-    { title: "أطلس العالم", hint: "خرائط وجغرافيا", cat: "900" },
-    { title: "تاريخ الحضارة الإسلامية", hint: "تاريخ", cat: "900" },
-    { title: "رحلة ابن بطوطة", hint: "رحلات وسير", cat: "900" }
-  ];
-
   const cv = document.getElementById('rc');
   const cx = cv.getContext('2d');
   const W = 680, H = 200;
@@ -47,6 +20,21 @@
   let diffLevel = 2;
   /* عدادات فعلية لكل محاولة — لا تُشتق من رقم الموجة أو القلوب */
   let attempts = 0, correctCount = 0, wrongCount = 0, timeoutsCount = 0;
+
+  /* التحديات تُولّد من بيانات التصنيف عند الجلسة (لا بنك كتب ثابت) */
+  let RACE_DECK = [];
+  let deckPromise = null;
+  function ensureDeck() {
+    if (RACE_DECK.length) return Promise.resolve(RACE_DECK);
+    if (deckPromise) return deckPromise;
+    if (!window.MPGameAdapters || !window.MPGameAdapters.race) return Promise.resolve(RACE_DECK);
+    deckPromise = window.MPGameAdapters.race.build(18).then(list => {
+      RACE_DECK = list;
+      deckPromise = null;
+      return RACE_DECK;
+    }).catch(() => { deckPromise = null; return RACE_DECK; });
+    return deckPromise;
+  }
   let ended = false, usedBooks = [];
   const RACE_CONCEPT = 'ddc-main-classes';
 
@@ -280,9 +268,9 @@
     }
     const name = (DC.find(d => d.num === curBook.cat) || {}).name || '';
     box.style.borderColor = ok ? '#22c55e' : '#ef4444';
-    box.innerHTML = `<b style="color:${ok ? '#4ade80' : '#f87171'}">${ok ? '✅ إجابة صحيحة' : '❌ إجابة غير صحيحة'}</b> —
+    box.innerHTML = `<b style="color:${ok ? '#4ade80' : '#f87171'}">${ok ? 'إجابة صحيحة' : 'إجابة غير صحيحة'}</b> —
       «${curBook.title}» موضعه <b>${curBook.cat} ${name}</b>. ${DDC_WHY[curBook.cat] || ''}
-      <br><span style="font-size:11px;color:#94a3b8">📚 المرجع: DDC 23 — OCLC · رقم التصنيف يحدد التجاور الموضوعي على الرف.</span>`;
+      <br><span style="font-size:11px;color:#94a3b8">المرجع: DDC 23 — OCLC · رقم التصنيف يحدد التجاور الموضوعي على الرف.</span>`;
   }
 
   // ---- GAME LOGIC ----
@@ -327,11 +315,20 @@
 
   function nextBook() {
     if (lives <= 0) { endGame(); return; }
-    // لا يتكرر الكتاب قبل استنفاد المجموعة المتاحة
-    let pool = BDB.filter(b => usedBooks.indexOf(b.title) === -1);
-    if (!pool.length) { usedBooks = []; pool = BDB.slice(); }
+    // لا يتكرر التحدي قبل استنفاد المجموعة المتاحة
+    if (!RACE_DECK.length) {
+      document.getElementById('btit').textContent = 'جارٍ تجهيز تحديات التصنيف…';
+      document.getElementById('bhin').textContent = '';
+      ensureDeck().then(() => {
+        if (RACE_DECK.length) nextBook();
+        else document.getElementById('btit').textContent = 'تعذّر تحميل بيانات التصنيف';
+      });
+      return;
+    }
+    let pool = RACE_DECK.filter(b => usedBooks.indexOf(b.id || b.title) === -1);
+    if (!pool.length) { usedBooks = []; pool = RACE_DECK.slice(); }
     curBook = pool[Math.floor(Math.random() * pool.length)];
-    usedBooks.push(curBook.title);
+    usedBooks.push(curBook.id || curBook.title);
     document.getElementById('btit').textContent = curBook.title;
     document.getElementById('bhin').textContent = curBook.hint;
     document.querySelectorAll('.cb').forEach(b => { b.classList.remove('correct', 'wrong'); b.disabled = false; });
@@ -360,6 +357,14 @@
     clearInterval(timerInt);
     document.querySelectorAll('.cb').forEach(b => b.disabled = true);
     attempts++;
+    if (window.MPProgressEngine && curBook) {
+      try {
+        window.MPProgressEngine.recordAttempt({
+          gameId: 'race', challengeId: curBook.id || curBook.title,
+          conceptIds: [], correct: num === curBook.cat, difficulty: diffLevel
+        });
+      } catch (e) { }
+    }
     if (num === curBook.cat) {
       if (window.MPSfx) window.MPSfx.feedback('correct');
       correctCount++;
@@ -389,7 +394,17 @@
   function handleWrong(btn, isT) {
     if (window.MPSfx) window.MPSfx.feedback('wrong');
     combo = 0;
-    if (isT) { attempts++; timeoutsCount++; } else { wrongCount++; }
+    if (isT) {
+      attempts++; timeoutsCount++;
+      if (window.MPProgressEngine && curBook) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            gameId: 'race', challengeId: curBook.id || curBook.title,
+            conceptIds: [], correct: false, timeout: true, difficulty: diffLevel
+          });
+        } catch (e) { }
+      }
+    } else { wrongCount++; }
     if (btn) btn.classList.add('wrong');
     document.querySelectorAll('.cb').forEach(b => {
       if (b.querySelector('.cn')?.textContent === curBook.cat) b.classList.add('correct');
@@ -421,7 +436,7 @@
       resultType: 'accuracy',
       conceptResults: [{ conceptId: RACE_CONCEPT, attempts: attempts, correct: correctCount }],
       level: diffLevel,
-      title: lives <= 0 ? 'اصطدمت بالعقبة 🏁' : 'انتهى السباق 🏁',
+      title: lives <= 0 ? 'اصطدمت بالعقبة' : 'انتهى السباق',
       note: 'أجبت عن ' + attempts + ' كتابًا: ' + correctCount + ' صحيحة، ' + wrongCount + ' خاطئة، ' + timeoutsCount + ' انتهت بالوقت.'
     });
   }
@@ -435,13 +450,13 @@
     lives = diffLevel === 1 ? 4 : diffLevel === 3 ? 2 : 3;
     bgOff = 0; obstX = W + 80; breaking = false; stumbling = false; frameC = 0;
     charY = CHAR_GROUND;
-    initShelfBooks(); renderBtns(); updateHUD(); nextBook(); loop();
+    ensureDeck(); initShelfBooks(); renderBtns(); updateHUD(); nextBook(); loop();
   }
 
   MPGame.init({
     id: 'race',
     title: 'سباق التصنيف',
-    icon: '🏁',
+    icon: 'classification',
     art: '../../pics/Game Identity/Classification Race.png',
     field: 'تصنيف ديوي',
     tagline: 'اجرِ بين رفوف المكتبة واختر فئة DDC الصحيحة قبل العقبة.',
@@ -464,7 +479,7 @@
   if (window.ML) {
     ML.tutorial({
       game: 'race',
-      title: '🏁 سباق التصنيف — Classification Race',
+      title: 'سباق التصنيف — Classification Race',
       subtitle: 'اجرِ بين رفوف المكتبة واختر فئة ديوي الصحيحة قبل اصطدام العقبة',
       goal: 'توجيه كل كتاب إلى فئته الرئيسية في تصنيف ديوي العشري قبل نفاد الوقت.',
       rules: [

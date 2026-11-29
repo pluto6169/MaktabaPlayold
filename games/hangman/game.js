@@ -7,6 +7,7 @@ if(adminMode) document.documentElement.classList.add('hangman-admin');
 if (!window.MPUtils || !window.MPStorage || !window.MPEndScreen || !window.MPSfx) {
   throw new Error('Hangman requires MPUtils, MPStorage, MPEndScreen, and MPSfx.');
 }
+const uiIcon = (value) => window.MPIcons ? window.MPIcons.fromEmoji(value) : value;
 
 let data = {
   questions: [
@@ -55,6 +56,19 @@ function isGameModalOpen(){
   return Boolean(document.querySelector('.mp-overlay[aria-modal="true"], .hangman-modal.show, .auth-modal-overlay.show, [role="dialog"][aria-modal="true"]'));
 }
 const contentData = `<div class="content-section"><h3>📘 الفهرسة الوصفية</h3><p><strong>تعريفها:</strong> وصف الوثيقة وصفاً ببليوغرافياً دقيقاً يشمل العنوان والمؤلف والناشر وبيانات الطبعة والحجم.</p><p><strong>نظام MARC:</strong> نظام "قراءة الحاسوب للتسجيلات الببليوغرافية" الذي طورته مكتبة الكونجرس ليتيح تبادل البيانات بين المكتبات إلكترونياً.</p><p><strong>ISBD:</strong> الوصف الببليوغرافي المتداول المعياري، وهو قواعد دولية موحدة لوصف أوعية المعلومات المختلفة.</p></div><div class="content-section"><h3>🔢 نظم التصنيف</h3><p><strong>تصنيف ديوي العشري (DDC):</strong> ابتكره ميلفيل ديوي عام 1876، يقسّم المعرفة إلى 10 فئات رئيسية (000–900) وينقسم كل منها إلى 10 أقسام فرعية.</p><p><strong>التصنيف العالمي للمعلومات (UDC):</strong> مشتق من نظام ديوي مع إضافة رموز لاحقة لتفصيل الموضوع، ويشيع في المكتبات العلمية والتقنية.</p><p><strong>تصنيف الكونجرس (LC):</strong> يعتمد الحروف والأرقام، ويُستخدم في المكتبات الجامعية الكبرى.</p></div><div class="content-section"><h3>🔍 التكشيف والاستخلاص</h3><p><strong>التكشيف:</strong> تحليل محتوى الوثيقة واستخراج مصطلحاتها الدالة لتمثيلها في نظام الاسترجاع. يُعتمد الثيسوروس أداةً لضبط المصطلحات.</p><p><strong>الاستخلاص:</strong> إعداد ملخص موجز للوثيقة؛ الإعلامي يعرض النتائج، والإرشادي يصف محتوى الوثيقة دون تفصيل البيانات.</p></div><div class="content-section"><h3>📜 المخطوطات</h3><p><strong>الكوديكولوجيا:</strong> علم دراسة المخطوط كوعاء مادي (الورق، الحبر، التجليد، الزخرفة).</p><p><strong>تحقيق المخطوطات:</strong> منهج علمي لجمع نسخ المخطوط ومقارنتها وإخراج نص محقق موثوق.</p><p><strong>الكولوفون:</strong> ما يدونه الناسخ في نهاية المخطوط من اسمه وتاريخ الفراغ ومكانه.</p></div><div class="content-section"><h3>💾 الرقمنة والحفظ</h3><p><strong>الرقمنة:</strong> تحويل المجموعات المادية إلى صيغة رقمية لتوسيع نطاق الوصول وضمان الحفظ على المدى البعيد.</p><p><strong>الترميم:</strong> إعادة المواد التالفة إلى حالتها الأصلية باستخدام مواد وتقنيات متخصصة.</p></div>`;
+function renderLibraryContent() {
+  const content = document.getElementById('contentContainer');
+  if (!content) return;
+  const icons = {
+    '📘': 'open-book',
+    '🔢': 'classification',
+    '🔍': 'search',
+    '📜': 'manuscript',
+    '💾': 'archive'
+  };
+  content.innerHTML = contentData.replace(/📘|🔢|🔍|📜|💾/g, value =>
+    `<span class="mp-content-icon">${window.MPIcons ? window.MPIcons.svg(icons[value]) : ''}</span>`);
+}
 
 const sections = document.querySelectorAll('.hangman-section');
 const navItems = document.querySelectorAll('.hangman-nav-item');
@@ -84,7 +98,7 @@ function updateStats(){
   const ht = document.getElementById('historyTable');
   if(!ht) return;
   if(!data.gameHistory.length){ ht.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا توجد جولات بعد</td></tr>'; return; }
-  ht.innerHTML = data.gameHistory.slice().reverse().map((h,i)=>`<tr><td>${i+1}</td><td>${h.word}</td><td>${h.won?'✅':'❌'}</td><td>${h.errors}</td><td>${h.time}</td></tr>`).join('');
+  ht.innerHTML = data.gameHistory.slice().reverse().map((h,i)=>`<tr><td>${i+1}</td><td>${h.word}</td><td>${uiIcon(h.won ? '✅' : '❌')}</td><td>${h.errors}</td><td>${h.time}</td></tr>`).join('');
 }
 
 function renderQuestionsTable(){
@@ -97,8 +111,9 @@ function renderQuestionsTable(){
     <td><span class="difficulty-badge" style="background:rgba(6,182,212,0.1);color:var(--brand-2);">${q.category}</span></td>
     <td><span class="difficulty ${q.difficulty}">${getDifficultyText(q.difficulty)}</span></td>
     <td style="font-size:13px;color:var(--muted);">${q.hint}</td>
-    <td><button class="hangman-btn hangman-btn-secondary" style="padding:6px 12px;" data-index="${i}">🗑️</button></td>
+    <td><button class="hangman-btn hangman-btn-secondary" style="padding:6px 12px;" data-index="${i}" aria-label="حذف السؤال"><span data-mp-icon="archive" aria-hidden="true"></span></button></td>
   </tr>`).join('');
+  if (window.MPIcons) window.MPIcons.mount(qt);
   qt.querySelectorAll('button[data-index]').forEach(btn=>{
     btn.addEventListener('click',function(){
       const idx = parseInt(this.dataset.index);
@@ -538,7 +553,7 @@ function showPage(pageId){
   if(an) an.classList.add('active');
   if(pageId==='questions') renderQuestionsTable();
   else if(pageId==='results') updateStats();
-  else if(pageId==='content') document.getElementById('contentContainer').innerHTML = contentData;
+  else if(pageId==='content') renderLibraryContent();
 }
 
 const game = new HangmanGame();
@@ -555,7 +570,7 @@ document.addEventListener('keydown',event=>{
 navItems.forEach(item=>{ item.addEventListener('click',function(){ const p=this.dataset.page; if(p) showPage(p); }); });
 document.querySelectorAll('button[data-page]').forEach(btn=>{ btn.addEventListener('click',function(){ const p=this.dataset.page; if(p) showPage(p); }); });
 updateDashboard();
-document.getElementById('contentContainer').innerHTML = contentData;
+renderLibraryContent();
 if(!adminMode) showPage('game');
 
 /* زر الصوت أصبح تنفيذًا واحدًا في mp-experience.js (#mpSoundBtn) فوق نفس المحرك — لا نسخة محلية هنا */
@@ -563,7 +578,7 @@ if(!adminMode) showPage('game');
 MPGame.init({
   id: 'hangman',
   title: 'هانج مان المكتبات',
-  icon: '📜',
+  icon: 'manuscript',
   art: '../../pics/Game Identity/Manuscript Hangman.png',
   field: 'مصطلحات وتاريخ',
   tagline: 'اكشف المصطلح المكتبي قبل أن ينفد الوقت وتفقد المخطوط.',
@@ -593,7 +608,7 @@ MPGame.init({
 if(window.ML){
   ML.tutorial({
     game: 'hangman',
-    title: '🎩 هانج مان المكتبات — خمّن المصطلح',
+    title: 'هانج مان المكتبات — خمّن المصطلح',
     subtitle: 'مصطلحات موثّقة من ODLIS مع تعريف ومثال بعد كل جولة',
     goal: 'اكتشاف المصطلح المكتبي من حروفه بعد قراءة التلميحات، ثم فهم تعريفه وتطبيقه.',
     rules: [

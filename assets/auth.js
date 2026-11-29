@@ -6,6 +6,12 @@
 const SESSION_KEY = 'maktaba_session';
 const TOKEN_KEY = 'authToken';
 
+/* أيقونات الواجهة من Sprite المنصة — مسار نسبي لأن بعض الصفحات داخل games/ */
+const MP_ICON_ROOT = location.pathname.includes('/games/') ? '../../' : '';
+function mpIcon(name) {
+    return `<svg class="mp-icon" aria-hidden="true" focusable="false"><use href="${MP_ICON_ROOT}assets/icons/sprite.svg#${name}"></use></svg>`;
+}
+
 class AuthSystem {
     constructor() {
         this.currentUser = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
@@ -151,13 +157,13 @@ class AuthSystem {
                 authLinks.innerHTML = `
                     <div class="user-menu">
                         <div class="user-avatar">${this.currentUser.username.charAt(0).toUpperCase()}</div>
-                        <span class="user-score">⭐ ${this.currentUser.stats ? this.currentUser.stats.totalScore : 0}</span>
+                        <span class="user-score">${mpIcon('star')} ${this.currentUser.stats ? this.currentUser.stats.totalScore : 0}</span>
                         <div class="user-dropdown">
                             <div class="dropdown-header">
                                 <strong>${this.currentUser.username}</strong>
                             </div>
-                            <a href="profile.html">👤 الملف الشخصي</a>
-                            <a href="#" onclick="maktabaAuth.logout(); return false;" style="color: var(--danger);">🚪 تسجيل خروج</a>
+                            <a href="profile.html">${mpIcon('visitor')} الملف الشخصي</a>
+                            <a href="#" onclick="maktabaAuth.logout(); return false;" style="color: var(--danger);">${mpIcon('back')} تسجيل خروج</a>
                         </div>
                     </div>
                 `;

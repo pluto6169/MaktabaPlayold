@@ -625,30 +625,30 @@
 
     <div class="game-container" id="gameContainer">
     <div class="mode-row">
-        <button class="btn btn-secondary" id="callBtn">🔤 وضع ترتيب رقم الاستدعاء</button>
-        <button class="btn btn-secondary" id="timerToggle">⏱️ تدريب بلا مؤقت</button>
+        <button class="btn btn-secondary" id="callBtn"><span data-mp-icon="catalog-record" aria-hidden="true"></span> وضع ترتيب رقم الاستدعاء</button>
+        <button class="btn btn-secondary" id="timerToggle"><span data-mp-icon="timer" aria-hidden="true"></span> تدريب بلا مؤقت</button>
     </div>
 
     <!-- INTRO OVERLAY -->
     <div class="intro-overlay" id="introOverlay">
-        <h2>📚 مدير المكتبة السريع</h2>
+        <h2><span data-mp-icon="book" aria-hidden="true"></span> مدير المكتبة السريع</h2>
         <p>الكتب تتراكم على طاولة الاستقبال! اسحب كل كتاب وضعه في الرف الصح حسب رقم ديوي قبل ما الفوضى تسود!</p>
         <div class="how-to-grid">
             <div class="how-card">
-                <div class="icon">📖</div>كل كتاب له رقم ديوي — ضعه في الرف المقابل
+                <div class="icon"><span data-mp-icon="open-book" aria-hidden="true"></span></div>كل كتاب له رقم ديوي — ضعه في الرف المقابل
             </div>
             <div class="how-card">
-                <div class="icon">⚡</div>كل كتاب صح = +10 نقطة + مضاعف كومبو
+                <div class="icon"><span data-mp-icon="xp" aria-hidden="true"></span></div>كل كتاب صح = +10 نقطة + مضاعف كومبو
             </div>
             <div class="how-card">
-                <div class="icon">❌</div>كتاب غلط = خسارة 5 ثواني + كسر الكومبو
+                <div class="icon"><span data-mp-icon="error" aria-hidden="true"></span></div>كتاب غلط = خسارة 5 ثواني + كسر الكومبو
             </div>
             <div class="how-card">
-                <div class="icon">🌊</div>لو امتلأت الطاولة = خسارة 10 ثواني
+                <div class="icon"><span data-mp-icon="warning" aria-hidden="true"></span></div>لو امتلأت الطاولة = خسارة 10 ثواني
             </div>
         </div>
         <button class="btn btn-primary" style="margin-top:10px; font-size:16px; padding: 12px 32px;"
-            onclick="startGame()">ابدأ اللعب! 🚀</button>
+            onclick="startGame()"><span data-mp-icon="play" aria-hidden="true"></span> ابدأ اللعب!</button>
     </div>
 
     <!-- HUD -->
@@ -678,7 +678,7 @@
 
     <!-- CONVEYOR / RECEPTION DESK -->
     <div class="conveyor-section" id="conveyorSection">
-        <div class="conveyor-label">📦 طاولة الاستقبال — اسحب الكتب للأرفف!</div>
+        <div class="conveyor-label"><span data-mp-icon="acquisition" aria-hidden="true"></span> طاولة الاستقبال — اسحب الكتب للأرفف!</div>
         <div class="conveyor-belt" id="conveyorBelt">
             <div class="belt-roller left"></div>
             <div class="belt-roller right"></div>
@@ -704,8 +704,16 @@
     <script src="assets/learning.js"></script>
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/game-modal.js"></script>
+    <script src="assets/js/icons.js"></script>
     <script src="assets/js/game-header.js"></script>
     <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/data/classification-index.js"></script>
+    <script src="assets/js/data/data-loader.js"></script>
+    <script src="assets/js/learning/anti-repeat.js"></script>
+    <script src="assets/js/learning/progress-engine.js"></script>
+    <script src="assets/js/learning/challenge-engine.js"></script>
+    <script src="assets/js/learning/challenge-templates.js"></script>
+    <script src="assets/js/game-adapters/classification-adapters.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/game-shell.js"></script>
     <script src="assets/js/background-music.js"></script>
@@ -713,6 +721,11 @@
     <script src="shared/js/howto.js"></script>
     <script src="assets/auth.js"></script>
     <script>
+        const uiIcon = (name) => window.MPIcons ? window.MPIcons.svg(name) : '';
+        function updateTimerToggle() {
+            const button = document.getElementById('timerToggle');
+            if (button) button.innerHTML = `${uiIcon('timer')} ${noTimer ? 'تشغيل المؤقت' : 'تدريب بلا مؤقت'}`;
+        }
         // =============================================
         //  DEWEY SHELVES CONFIG
         // =============================================
@@ -1189,38 +1202,22 @@
         /* =============================================
            وضع ترتيب رقم الاستدعاء (Cutter + السنة)
            ============================================= */
-        const CALL_SETS = [
-            {
-                calls: ['025.431 A548 2019', '025.431 B333 2018', '025.431 C421 2020', '025.431 D211 2017'],
-                title: 'أرقام استدعاء متقاربة — نفس رقم التصنيف',
-                exp: 'رقم التصنيف واحد (025.431)، فيترتب الرف حسب رمز المؤلف (Cutter): A548 ثم B333 ثم C421 ثم D211، ولا تدخل سنة النشر إلا إذا تكرر رقم التصنيف ورمز المؤلف معًا.'
-            },
-            {
-                calls: ['025.3 A111 2015', '025.31 B222 2016', '025.4 C333 2017', '025.431 D444 2018'],
-                title: 'تفريعات ديوي العشرية',
-                exp: 'تُقرأ أرقام ديوي كأرقام عشرية: 025.3 < 025.31 < 025.4 < 025.431. التفريع الأطول يزيد التخصص لكنه لا يكبر الرقم إلا بقيمته العددية.'
-            },
-            {
-                calls: ['823.912 T649 1937', '823.912 T649 1954', '823.912 T649 1966'],
-                title: 'نفس المؤلف — ترتيب زمني',
-                exp: 'عند اتحاد رقم التصنيف ورمز المؤلف (T649) تُرتب الطبعات حسب سنة النشر تصاعديًا: 1937 ثم 1954 ثم 1966.'
-            },
-            {
-                calls: ['020.9 A111 2019', '025.04 B222 2020', '025.1 C333 2018', '025.4 D444 2021'],
-                title: 'نطاق علم المكتبات (020–025)',
-                exp: '020.9 < 025.04 < 025.1 < 025.4. لأن 025.04 تعني 25.04 وهي أصغر من 25.1. الدقة في قراءة الجزء العشري تفصل بين أرقام تبدو متشابهة.'
-            },
-            {
-                calls: ['025.431 A2 2019', '025.431 A25 2019', '025.431 A3 2019'],
-                title: 'أرقام كاتر كأعداد عشرية',
-                exp: 'أرقام Cutter تُقرأ عشريًا: A2 ثم A25 ثم A3، لأن 0.2 < 0.25 < 0.3. الخطأ الشائع ترتيبها أبجديًا ككلمات.'
-            },
-            {
-                calls: ['100 A111 2010', '300 B222 2012', '800 C333 2016', '900 D444 2020'],
-                title: 'الفئة الرئيسية أولًا',
-                exp: 'الترتيب يبدأ بالفئة الرئيسية في ديوي (100 ثم 300 ثم 800 ثم 900) قبل النظر إلى رمز المؤلف أو السنة؛ فالتصنيف يسبق التفصيل داخل الرف.'
-            }
-        ];
+        /* أرقام الاستدعاء تُولّد من بيانات التصنيف عند الجلسة */
+        const CALL_SETS = [];
+        let callSetsPromise = null;
+
+        function ensureCallSets(more) {
+            if (CALL_SETS.length && !more) return Promise.resolve(CALL_SETS);
+            if (callSetsPromise) return callSetsPromise;
+            const adapter = window.MPGameAdapters && window.MPGameAdapters.sorter;
+            if (!adapter) return Promise.resolve(CALL_SETS);
+            callSetsPromise = adapter.build(more ? 12 : 16).then(sets => {
+                sets.forEach(set => CALL_SETS.push(set));
+                callSetsPromise = null;
+                return CALL_SETS;
+            }).catch(() => { callSetsPromise = null; return CALL_SETS; });
+            return callSetsPromise;
+        }
 
         let coIndex = 0, coSeq = [], coShuffled = [];
 
@@ -1245,21 +1242,30 @@
         }
 
         function renderCallSet() {
-            const set = CALL_SETS[coIndex % CALL_SETS.length];
+            if (!CALL_SETS.length || coIndex >= CALL_SETS.length) {
+                const host = document.getElementById('callPanel');
+                if (host) host.innerHTML = '<div style="color:#cbd5e1;padding:10px">جارٍ تجهيز أرقام التصنيف…</div>';
+                ensureCallSets(true).then(() => {
+                    if (coIndex < CALL_SETS.length) renderCallSet();
+                    else if (host) host.innerHTML = '<div style="color:#fecaca;padding:10px">لا توجد بيانات تصنيف مؤهلة للترتيب بعد.</div>';
+                });
+                return;
+            }
+            const set = CALL_SETS[coIndex];
             coSeq = [];
             coShuffled = set.calls.slice().sort(() => Math.random() - 0.5);
             const panel = document.getElementById('callPanel');
             panel.innerHTML = `
-                <div class="panel-title" style="color:var(--brand-2);font-weight:800;margin-bottom:6px">🔤 ${set.title}</div>
-                <div style="font-size:13px;color:#cbd5e1;line-height:1.8">رتّب أرقام الاستدعاء كما ستظهر على الرف: رقم التصنيف أولًا، ثم رمز المؤلف (Cutter)، ثم سنة النشر. اضغط البطاقات بالترتيب.</div>
+                <div class="panel-title" style="color:var(--brand-2);font-weight:800;margin-bottom:6px"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#catalog-record"></use></svg> ${set.title}</div>
+                <div style="font-size:13px;color:#cbd5e1;line-height:1.8">رتّب أرقام التصنيف تصاعديًا كما تُرتَّب على الرف (مقارنة عشرية: 025 قبل 025.4، و025.4 قبل 100). اضغط البطاقات بالترتيب.</div>
                 <div class="co-label">ترتيبك الحالي:</div>
                 <div class="co-seq" id="coSeq"></div>
                 <div class="co-label">البطاقات:</div>
                 <div class="co-pool" id="coPool"></div>
                 <div class="btn-row" style="justify-content:center;margin-top:12px">
-                    <button class="btn btn-primary" id="coCheck">تحقق من الترتيب ✅</button>
+                    <button class="btn btn-primary" id="coCheck">تحقق من الترتيب</button>
                     <button class="btn btn-secondary" id="coReset">↺ إعادة</button>
-                    <button class="btn btn-secondary" id="coBack">🔙 عودة لوضع الأرفف</button>
+                    <button class="btn btn-secondary" id="coBack"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#back"></use></svg> عودة لوضع الأرفف</button>
                 </div>
                 <div class="ml-fb" id="coFeedback"></div>`;
             paintCallChips();
@@ -1269,7 +1275,8 @@
         }
 
         function paintCallChips() {
-            const set = CALL_SETS[coIndex % CALL_SETS.length];
+            const set = CALL_SETS[coIndex];
+            if (!set) return;
             const seqEl = document.getElementById('coSeq');
             const poolEl = document.getElementById('coPool');
             if (!seqEl || !poolEl) return;
@@ -1292,7 +1299,8 @@
         }
 
         function checkCallOrder() {
-            const set = CALL_SETS[coIndex % CALL_SETS.length];
+            const set = CALL_SETS[coIndex];
+            if (!set) return;
             const fb = document.getElementById('coFeedback');
             if (coSeq.length !== set.calls.length) {
                 ML.showFeedback(fb, { correct: false, why: 'أكمل ترتيب جميع البطاقات أولًا.', termId: 'call-number' });
@@ -1313,13 +1321,21 @@
             row.innerHTML = '<button class="btn btn-primary" id="coNext">بطاقة تالية ←</button>';
             fb.appendChild(row);
             document.getElementById('coNext').onclick = () => { coIndex++; renderCallSet(); };
+            if (window.MPProgressEngine && set.id) {
+                try {
+                    window.MPProgressEngine.recordAttempt({
+                        gameId: 'sorter', challengeId: set.id, conceptIds: set.conceptIds || [],
+                        correct: ok, difficulty: set.difficulty || 3
+                    });
+                } catch (e) { }
+            }
             if (ok) ML.progress.record('sorter', { score: 50, correct: 1, total: 1, level: 3 });
         }
 
         document.getElementById('callBtn').addEventListener('click', openCallMode);
         document.getElementById('timerToggle').addEventListener('click', function () {
             noTimer = !noTimer;
-            this.textContent = noTimer ? '⏱️ تشغيل المؤقت' : '⏱️ تدريب بلا مؤقت';
+            this.textContent = noTimer ? 'تشغيل المؤقت' : 'تدريب بلا مؤقت';
             if (noTimer) { clearInterval(timer); updateTimerDisplay(); }
             else if (gameActive) {
                 clearInterval(timer);
@@ -1348,7 +1364,7 @@
             ],
             onPlay: function (opts) {
                 noTimer = !!(opts && (opts.noTimer || opts.level === 1));
-                document.getElementById('timerToggle').textContent = noTimer ? '⏱️ تشغيل المؤقت' : '⏱️ تدريب بلا مؤقت';
+                updateTimerToggle();
                 startGame();
             },
             onRestart: function () { restartGame(); }
@@ -1356,7 +1372,7 @@
 
         if (window.ML) {
             noTimer = ML.prefersNoTimer();
-            document.getElementById('timerToggle').textContent = noTimer ? '⏱️ تشغيل المؤقت' : '⏱️ تدريب بلا مؤقت';
+            updateTimerToggle();
             ML.tutorial({
                 game: 'sorter',
                 title: '📚 رتّب الرف — من رقم التصنيف إلى رقم الاستدعاء',
@@ -1373,7 +1389,7 @@
                 concepts: ['DDC', 'رقم التصنيف', 'رقم الاستدعاء', 'Cutter', 'تنمية المجموعات'],
                 onStart: function (opts) {
                     noTimer = !!(opts && opts.noTimer);
-                    document.getElementById('timerToggle').textContent = noTimer ? '⏱️ تشغيل المؤقت' : '⏱️ تدريب بلا مؤقت';
+                    updateTimerToggle();
                 }
             });
         }

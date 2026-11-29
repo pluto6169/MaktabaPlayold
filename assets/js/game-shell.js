@@ -96,8 +96,21 @@
   }
 
   function fmt(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+  function icon(name, className) {
+    return window.MPIcons ? window.MPIcons.svg(name, { className: className || 'mp-icon' }) : '';
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  /* شارة قد تحمل اسم رمز أو Emoji؛ النص العادي يبقى نصًا مُهرَّبًا */
+  function badgeIcon(value) {
+    if (!value) return '';
+    if (window.MPIcons) {
+      const out = window.MPIcons.resolve(value);
+      if (out.indexOf('<svg') === 0) return out;
+    }
+    return esc(value);
   }
 
   /* ── الهيدر ── */
@@ -124,7 +137,7 @@
     btn.type = 'button';
     btn.title = 'إيقاف مؤقت (Esc)';
     btn.setAttribute('aria-label', 'إيقاف مؤقت');
-    btn.innerHTML = '⏸';
+    btn.innerHTML = icon('pause');
     btn.hidden = true;
     btn.addEventListener('click', () => togglePause());
     actions.insertBefore(btn, actions.querySelector('.mp-back'));
@@ -165,18 +178,18 @@
         <div class="mp-start__art">
           ${artSrc
             ? `<div class="mp-start__figure"><img src="${esc(artSrc)}" alt="رسم توضيحي للعبة ${esc(cfg.title)}" loading="lazy" decoding="async" onerror="this.closest('.mp-start__figure').remove()"></div>`
-            : `<div class="mp-start__icon"><span aria-hidden="true">${cfg.icon || '🎮'}</span></div>`}
+            : `<div class="mp-start__icon">${icon('library-building')}</div>`}
           <div class="mp-start__art-title">${cfg.title}</div>
           <div class="mp-start__art-sub">${cfg.tagline || ''}</div>
           <div class="mp-start__art-chips">
-            <span class="mp-chip mp-chip--brand">🎓 تعليمي</span>
-            <span class="mp-chip mp-chip--cyan">🧠 تفسير بعد كل إجابة</span>
+            <span class="mp-chip mp-chip--brand">${icon('book')} تعليمي</span>
+            <span class="mp-chip mp-chip--cyan">${icon('info')} تفسير بعد كل إجابة</span>
           </div>
         </div>
 
         <div class="mp-start__body">
           <div class="mp-start__head">
-            <span class="mp-eyebrow">${cfg.field ? '🏷️ ' + cfg.field : '🎮 لعبة مكتبية'}</span>
+            <span class="mp-eyebrow">${icon('catalog-record')} ${cfg.field || 'لعبة مكتبية'}</span>
             <h2 class="mp-start__title">${cfg.title}</h2>
             <p class="mp-start__tagline">${cfg.intro || cfg.tagline || ''}</p>
           </div>
@@ -213,13 +226,13 @@
           </div>` : ''}
 
           <div class="mp-start__actions">
-            <button class="mp-btn mp-btn--lg" id="mpPlayBtn">▶ ابدأ اللعب</button>
-            <button class="mp-btn mp-btn--ghost" id="mpHowBtn"><img class="mpx-iconimg" src="${rootPrefix}pics/UI Illustrations/help.png" alt="" width="20" height="20" loading="lazy"> كيف تلعب؟</button>
-            <button class="mp-start__settings" id="mpSetBtn" aria-label="الإعدادات" title="الإعدادات"><img class="mpx-iconimg" src="${rootPrefix}pics/UI Illustrations/settings.png" alt="" width="22" height="22" loading="lazy"></button>
+            <button class="mp-btn mp-btn--lg" id="mpPlayBtn">${icon('play')} ابدأ اللعب</button>
+            <button class="mp-btn mp-btn--ghost" id="mpHowBtn">${icon('help')} كيف تلعب؟</button>
+            <button class="mp-start__settings" id="mpSetBtn" aria-label="الإعدادات" title="الإعدادات">${icon('settings')}</button>
           </div>
 
           <div class="mp-start__note">
-            <span>📚 المصادر:</span>
+            <span>${icon('book')} المصادر:</span>
             <a href="https://products.abc-clio.com/ODLIS/odlis_A.aspx" target="_blank" rel="noopener">ODLIS</a>
             <span>·</span><span>MARC 21 · RDA · DDC 23</span>
           </div>
@@ -333,8 +346,8 @@
       </div>`;
     return `<div class="mp-settings" role="dialog" aria-modal="true" aria-label="إعدادات اللعبة">
       <div class="mp-settings__head">
-        <div><h2>⚙️ الإعدادات</h2><p>تنطبق على كل ألعاب المنصة</p></div>
-        <button class="mp-icon-btn" data-mp-close aria-label="إغلاق">✕</button>
+        <div><h2>${icon('settings')} الإعدادات</h2><p>تنطبق على كل ألعاب المنصة</p></div>
+        <button class="mp-icon-btn" data-mp-close aria-label="إغلاق">${icon('close')}</button>
       </div>
       ${row('sound', 'المؤثرات الصوتية', 'أصوات قصيرة عند الإجابة والنتائج', s.sound)}
       <div class="mp-set-row">
@@ -357,7 +370,7 @@
         <button class="mp-btn mp-btn--ghost mp-btn--sm" data-reset-tut>إعادة</button>
       </div>
       <div class="mp-settings__actions">
-        <button class="mp-btn mp-btn--ghost" data-clear>🗑️ مسح التقدم المحلي</button>
+        <button class="mp-btn mp-btn--ghost" data-clear>${icon('archive')} مسح التقدم المحلي</button>
         <button class="mp-btn" data-mp-close>تم</button>
       </div>
     </div>`;
@@ -416,7 +429,7 @@
       window.MPSettings.sfx('click');
       const t = document.createElement('div');
       t.className = 'mp-toast is-open';
-      t.textContent = '✅ سيظهر الشرح مجددًا في المرة القادمة';
+      t.innerHTML = `${icon('success')} سيظهر الشرح مجددًا في المرة القادمة`;
       document.body.appendChild(t);
       setTimeout(() => t.classList.remove('is-open'), 2400);
       setTimeout(() => t.remove(), 2900);
@@ -450,16 +463,16 @@
     pauseEl.className = 'mp-overlay mp-overlay--pause';
     pauseEl.innerHTML = `
       <div class="mp-pause" role="dialog" aria-modal="true" aria-label="إيقاف مؤقت">
-        <div class="mp-pause__icon">⏸</div>
+        <div class="mp-pause__icon">${icon('pause')}</div>
         <h2>إيقاف مؤقت</h2>
         <p>الوقت والجولة متوقّفان — خُذ نفسًا ثم أكمل.</p>
         ${chips}
         <div class="mp-pause__actions">
-          <button class="mp-btn mp-btn--lg mp-wide" data-resume>▶ استئناف اللعب</button>
-          <button class="mp-btn mp-btn--ghost" data-restart>🔄 إعادة الجولة</button>
-          <button class="mp-btn mp-btn--ghost" data-how>📖 كيف تلعب؟</button>
-          <button class="mp-btn mp-btn--ghost" data-set>⚙️ الإعدادات</button>
-          <button class="mp-btn mp-btn--ghost" data-exit>🏠 صفحة الألعاب</button>
+          <button class="mp-btn mp-btn--lg mp-wide" data-resume>${icon('play')} استئناف اللعب</button>
+          <button class="mp-btn mp-btn--ghost" data-restart>${icon('next')} إعادة الجولة</button>
+          <button class="mp-btn mp-btn--ghost" data-how>${icon('help')} كيف تلعب؟</button>
+          <button class="mp-btn mp-btn--ghost" data-set>${icon('settings')} الإعدادات</button>
+          <button class="mp-btn mp-btn--ghost" data-exit>${icon('home')} صفحة الألعاب</button>
         </div>
       </div>`;
     document.body.appendChild(pauseEl);
@@ -599,13 +612,13 @@
     const progressHTML = (xpInfo && (xpInfo.xp || earnedBadges.length)) ? `
       <div class="mp-results__progress">
         <div class="mp-results__xp" title="تُحتسب XP من الدقة وإتمام الجولة، لا من عدد الضغطات">
-          ${xpArtOf(xpInfo.xp) ? `<img class="mpx-xp-art" src="${xpArtOf(xpInfo.xp)}" alt="" loading="lazy">` : '<span class="mp-results__xp-ic">⚡</span>'}
+          ${xpArtOf(xpInfo.xp) ? `<img class="mpx-xp-art" src="${xpArtOf(xpInfo.xp)}" alt="" loading="lazy">` : `<span class="mp-results__xp-ic">${icon('xp')}</span>`}
           <b data-mpx-count="${xpInfo.xp || 0}" data-mpx-prefix="+" data-mpx-suffix=" XP">+${fmt(xpInfo.xp)} XP</b>
           <span>${xpInfo.level ? xpInfo.level.name + ' · المستوى ' + fmt(xpInfo.level.level) : ''}</span>
           ${xpInfo.capped ? '<em title="سقف المكافأة اليومية يحمي التقدم من التكرار">مخفّضة (سقف يومي)</em>' : ''}
         </div>
         ${xpInfo.level && xpInfo.level.nextAt ? `<div class="mp-results__levelbar" data-mpx-bar="${xpInfo.level.pct}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xpInfo.level.pct}" aria-label="التقدم إلى المستوى التالي"><i></i></div>` : ''}
-        ${earnedBadges.length ? `<div class="mp-results__badges">${earnedBadges.map(b => `<span class="mp-results__badge">${badgeArtOf(b.id) ? `<img src="${badgeArtOf(b.id)}" alt="" loading="lazy">` : b.icon} ${b.name}</span>`).join('')}</div>` : ''}
+        ${earnedBadges.length ? `<div class="mp-results__badges">${earnedBadges.map(b => `<span class="mp-results__badge">${badgeArtOf(b.id) ? `<img src="${badgeArtOf(b.id)}" alt="" loading="lazy">` : badgeIcon(b.icon)} ${b.name}</span>`).join('')}</div>` : ''}
       </div>` : '';
 
     const ringPct = Math.max(0, Math.min(100, accuracy));
@@ -633,8 +646,8 @@
             const ok = resultType === 'performance' ? score > 0 : accuracy >= 65;
             return `<img class="mp-results__illu" src="${ok ? art.success : art.failure}" alt="" loading="lazy">`;
           })()}
-          ${isRecord ? `<div class="mp-new-record">🏅 رقم شخصي جديد!</div><br>` : ''}
-          <div class="mp-results__rank">${stars === 3 ? '🥇 أداء خبير' : stars === 2 ? '🥈 أداء جيد' : '🥉 بداية طيبة'}</div>
+          ${isRecord ? `<div class="mp-new-record">${icon('badge')} رقم شخصي جديد!</div><br>` : ''}
+          <div class="mp-results__rank">${icon('trophy')} ${stars === 3 ? 'أداء خبير' : stars === 2 ? 'أداء جيد' : 'بداية طيبة'}</div>
           <h2 class="mp-results__title">${opts.title || 'انتهت الجولة'}</h2>
           <p class="mp-results__sub">${opts.note || ''}</p>
 
@@ -651,7 +664,7 @@
             <div class="mp-score-ring__value"><b>${fmt(score)}</b><span>نقطة</span></div>
           </div>
           <div class="mp-stars" aria-label="التقييم ${stars} من 3">
-            ${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}
+            ${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">${icon('star')}</span>`).join('')}
           </div>
         </div>
 
@@ -668,11 +681,11 @@
         <div class="mp-results__body" id="mpResultsBody">${opts.extraHTML || ''}</div>
 
         <div class="mp-results__actions">
-          <button class="mp-btn" data-again>🔄 العب مرة أخرى</button>
-          ${(opts.next !== false && typeof cfg.onNext === 'function') ? `<button class="mp-btn mp-btn--gold" data-next><img class="mpx-iconimg" src="${location.pathname.includes('/games/') ? '../../' : ''}pics/UI Illustrations/next.png" alt="" width="18" height="18" loading="lazy"> ${opts.nextLabel || 'المستوى التالي'}</button>` : ''}
-          <button class="mp-btn mp-btn--ghost" data-review>📌 راجع الأخطاء</button>
-          <a class="mp-btn mp-btn--ghost" href="${location.pathname.includes('/games/') ? '../../' : ''}my-learning.html">📊 تعلّمي</a>
-          <button class="mp-btn mp-btn--ghost" data-home><img class="mpx-iconimg" src="${location.pathname.includes('/games/') ? '../../' : ''}pics/UI Illustrations/home.png" alt="" width="18" height="18" loading="lazy"> كل الألعاب</button>
+          <button class="mp-btn" data-again>${icon('play')} العب مرة أخرى</button>
+          ${(opts.next !== false && typeof cfg.onNext === 'function') ? `<button class="mp-btn mp-btn--gold" data-next>${icon('next')} ${opts.nextLabel || 'المستوى التالي'}</button>` : ''}
+          <button class="mp-btn mp-btn--ghost" data-review>${icon('catalog-record')} راجع الأخطاء</button>
+          <a class="mp-btn mp-btn--ghost" href="${location.pathname.includes('/games/') ? '../../' : ''}my-learning.html">${icon('analytics')} تعلّمي</a>
+          <button class="mp-btn mp-btn--ghost" data-home>${icon('home')} كل الألعاب</button>
         </div>
       </div>`;
     document.body.appendChild(resultsEl);
@@ -692,7 +705,7 @@
       if (items.length) {
         const t = document.createElement('div');
         t.className = 'mp-results__review-title';
-        t.textContent = '📌 مفاهيم تحتاج مراجعة (' + items.length + ')';
+        t.innerHTML = (window.MPIcons ? window.MPIcons.svg('info') : '') + ' مفاهيم تحتاج مراجعة (' + items.length + ')';
         body.appendChild(t);
         window.ML.reviewPanel(cfg.id, body);
       }
@@ -751,7 +764,7 @@
     cfg = Object.assign({
       id: 'game',
       title: 'لعبة مكتبية',
-      icon: '🎮',
+      icon: 'library-building',
       tagline: '',
       levels: [
         { id: 1, label: 'مبتدئ', desc: 'مفاهيم أساسية' },

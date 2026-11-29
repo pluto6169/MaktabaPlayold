@@ -25,20 +25,20 @@
 <div class="hangman-container">
   <div class="hangman-grid">
     <div class="hangman-sidebar">
-      <div class="hangman-logo"><span class="hangman-logo-icon">📚</span><span class="hangman-logo-text">علم المكتبات</span></div>
+      <div class="hangman-logo"><img class="hangman-logo-icon" src="../../pics/Brand Identity/maktabaplay_logo.png" alt=""><span class="hangman-logo-text">MaktabaPlay</span></div>
       <ul class="hangman-nav">
-        <li class="hangman-nav-item active" data-page="dashboard"><span>📊</span> لوحة التحكم</li>
-        <li class="hangman-nav-item" data-page="game"><span>🎮</span> لعبة التخمين</li>
-        <li class="hangman-nav-item" data-page="questions"><span>❓</span> بنك الأسئلة</li>
-        <li class="hangman-nav-item" data-page="addquestion"><span>➕</span> إضافة سؤال</li>
-        <li class="hangman-nav-item" data-page="results"><span>📈</span> النتائج</li>
-        <li class="hangman-nav-item" data-page="content"><span>📖</span> محتوى المادة</li>
+        <li class="hangman-nav-item active" data-page="dashboard"><span data-mp-icon="analytics" aria-hidden="true"></span> لوحة التحكم</li>
+        <li class="hangman-nav-item" data-page="game"><span data-mp-icon="play" aria-hidden="true"></span> لعبة التخمين</li>
+        <li class="hangman-nav-item" data-page="questions"><span data-mp-icon="catalog-record" aria-hidden="true"></span> بنك الأسئلة</li>
+        <li class="hangman-nav-item" data-page="addquestion"><span data-mp-icon="acquisition" aria-hidden="true"></span> إضافة سؤال</li>
+        <li class="hangman-nav-item" data-page="results"><span data-mp-icon="analytics" aria-hidden="true"></span> النتائج</li>
+        <li class="hangman-nav-item" data-page="content"><span data-mp-icon="open-book" aria-hidden="true"></span> محتوى المادة</li>
       </ul>
     </div>
 
     <div class="hangman-main">
       <div id="dashboard" class="hangman-section active">
-        <h2 style="color:white;margin-bottom:20px;">📊 لوحة التحكم</h2>
+        <h2 style="color:white;margin-bottom:20px;"><span data-mp-icon="analytics" aria-hidden="true"></span> لوحة التحكم</h2>
         <div class="hangman-stats-grid">
           <div class="hangman-stat-card"><div class="hangman-stat-label">إجمالي الأسئلة</div><div class="hangman-stat-value" id="totalQuestions">0</div></div>
           <div class="hangman-stat-card"><div class="hangman-stat-label">جولات لعبت</div><div class="hangman-stat-value" id="gamesPlayed">0</div></div>
@@ -46,17 +46,17 @@
           <div class="hangman-stat-card"><div class="hangman-stat-label">نسبة النجاح</div><div class="hangman-stat-value" id="winRate">0%</div></div>
         </div>
         <div class="content-section">
-          <h3>📖 موضوعات اللعبة</h3>
+          <h3><span data-mp-icon="open-book" aria-hidden="true"></span> موضوعات اللعبة</h3>
           <p>تشمل أسئلة اللعبة: <strong style="color:var(--brand-2)">الفهرسة الوصفية (MARC · ISBD)</strong>، تصنيف ديوي العشري والتصنيف العالمي، الببليوغرافيا، الاستخلاص والتكشيف، تحليل الموضوعات، المخطوطات، الحفظ والصون، خدمات المعلومات وغيرها.</p>
           <button class="hangman-btn" data-page="content" style="margin-top:15px;">عرض المحتوى</button>
         </div>
       </div>
 
       <div id="game" class="hangman-section">
-        <h2 style="color:white;margin-bottom:12px;">🎮 لعبة علم المكتبات</h2>
+        <h2 style="color:white;margin-bottom:12px;"><span data-mp-icon="book" aria-hidden="true"></span> لعبة علم المكتبات</h2>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <div class="streak-badge">🔥 سلسلة: <span id="streakCount">0</span></div>
-          <div style="color:var(--muted);font-size:13px;">⏱️ الوقت المتبقي: <span id="timerDisplay" style="color:var(--brand-2);font-weight:700;">60</span> ث</div>
+          <div class="streak-badge"><span data-mp-icon="streak" aria-hidden="true"></span> سلسلة: <span id="streakCount">0</span></div>
+          <div style="color:var(--muted);font-size:13px;"><span data-mp-icon="timer" aria-hidden="true"></span> الوقت المتبقي: <span id="timerDisplay" style="color:var(--brand-2);font-weight:700;">60</span> ث</div>
         </div>
         <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar" style="width:100%"></div></div>
 
@@ -81,7 +81,7 @@
           &nbsp;&nbsp;<strong style="color:var(--accent);">الصعوبة: </strong><span id="gameDifficulty"></span>
         </div>
         <div id="progressiveHints" class="progressive-hints"></div>
-        <div id="hintBox" class="hint-box"><span class="hint-icon">💡</span><span class="hint-text" id="hintText"></span></div>
+        <div id="hintBox" class="hint-box"><span class="hint-icon"><span data-mp-icon="info" aria-hidden="true"></span></span><span class="hint-text" id="hintText"></span></div>
 
         <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
           <div class="hangman-stat-card" style="flex:1;padding:14px;"><div class="hangman-stat-label">محاولات متبقية</div><div class="hangman-stat-value" id="remaining">6</div></div>
@@ -90,23 +90,23 @@
 
         <div class="hangman-letters-grid" id="letters"></div>
         <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
-          <button class="hangman-btn" id="hintBtn">💡 تلميح</button>
-          <button class="hangman-btn hangman-btn-secondary" id="resetGameBtn">🔄 لعبة جديدة</button>
+          <button class="hangman-btn" id="hintBtn"><span data-mp-icon="info" aria-hidden="true"></span> تلميح</button>
+          <button class="hangman-btn hangman-btn-secondary" id="resetGameBtn"><span data-mp-icon="next" aria-hidden="true"></span> لعبة جديدة</button>
         </div>
         <div id="gameMessage"></div>
       </div>
 
       <div id="questions" class="hangman-section">
-        <h2 style="color:white;margin-bottom:20px;">❓ بنك الأسئلة</h2>
+        <h2 style="color:white;margin-bottom:20px;"><span data-mp-icon="catalog-record" aria-hidden="true"></span> بنك الأسئلة</h2>
         <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-          <button class="hangman-btn" data-page="addquestion">➕ إضافة سؤال</button>
-          <button class="hangman-btn hangman-btn-secondary" id="exportBtn">📥 تصدير</button>
+          <button class="hangman-btn" data-page="addquestion"><span data-mp-icon="acquisition" aria-hidden="true"></span> إضافة سؤال</button>
+          <button class="hangman-btn hangman-btn-secondary" id="exportBtn"><span data-mp-icon="archive" aria-hidden="true"></span> تصدير</button>
         </div>
         <div style="overflow-x:auto;"><table class="hangman-table"><thead><tr><th>#</th><th>الكلمة</th><th>الفئة</th><th>الصعوبة</th><th>التلميح</th><th>إجراءات</th></tr></thead><tbody id="questionsTable"></tbody></table></div>
       </div>
 
       <div id="addquestion" class="hangman-section">
-        <h2 style="color:white;margin-bottom:20px;">➕ إضافة سؤال جديد</h2>
+        <h2 style="color:white;margin-bottom:20px;"><span data-mp-icon="acquisition" aria-hidden="true"></span> إضافة سؤال جديد</h2>
         <form id="addQuestionForm">
           <div class="hangman-form-group"><label>الكلمة *</label><input type="text" id="newWord" placeholder="مثال: ديوي" required></div>
           <div class="hangman-form-row">
@@ -116,18 +116,18 @@
           <div class="hangman-form-group"><label>التلميح الرئيسي *</label><textarea id="newHint" rows="2" placeholder="تلميح مساعد للكلمة" required></textarea></div>
           <div class="hangman-form-group"><label>تلميح إضافي (اختياري)</label><textarea id="newHint2" rows="2" placeholder="تلميح ثانٍ يظهر عند الخطأ الثاني"></textarea></div>
           <div class="hangman-form-group"><label>تلميح ثالث (اختياري)</label><textarea id="newHint3" rows="2" placeholder="تلميح ثالث يظهر عند الخطأ الرابع"></textarea></div>
-          <button type="submit" class="hangman-btn">✅ إضافة السؤال</button>
+          <button type="submit" class="hangman-btn"><span data-mp-icon="check" aria-hidden="true"></span> إضافة السؤال</button>
         </form>
       </div>
 
       <div id="results" class="hangman-section">
-        <h2 style="color:white;margin-bottom:20px;">📈 النتائج والإحصائيات</h2>
+        <h2 style="color:white;margin-bottom:20px;"><span data-mp-icon="analytics" aria-hidden="true"></span> النتائج والإحصائيات</h2>
         <div class="hangman-stats-grid"><div class="hangman-stat-card"><div class="hangman-stat-label">إجمالي الجولات</div><div class="hangman-stat-value" id="statsTotal">0</div></div><div class="hangman-stat-card"><div class="hangman-stat-label">الجولات الرابحة</div><div class="hangman-stat-value" id="statsWon">0</div></div><div class="hangman-stat-card"><div class="hangman-stat-label">الجولات الخاسرة</div><div class="hangman-stat-value" id="statsLost">0</div></div></div>
         <div style="overflow-x:auto;"><table class="hangman-table"><thead><tr><th>#</th><th>الكلمة</th><th>النتيجة</th><th>الأخطاء</th><th>الوقت</th></tr></thead><tbody id="historyTable"></tbody></table></div>
-        <button class="hangman-btn hangman-btn-danger" id="clearHistoryBtn" style="margin-top:20px;">🗑️ مسح السجل</button>
+        <button class="hangman-btn hangman-btn-danger" id="clearHistoryBtn" style="margin-top:20px;"><span data-mp-icon="archive" aria-hidden="true"></span> مسح السجل</button>
       </div>
 
-      <div id="content" class="hangman-section"><h2 style="color:white;margin-bottom:20px;">📖 محتوى علم المكتبات</h2><div id="contentContainer"></div></div>
+      <div id="content" class="hangman-section"><h2 style="color:white;margin-bottom:20px;"><span data-mp-icon="open-book" aria-hidden="true"></span> محتوى علم المكتبات</h2><div id="contentContainer"></div></div>
     </div>
   </div>
 </div>
@@ -140,6 +140,7 @@
 <script src="../../assets/learning.js"></script>
 <script src="../../assets/js/game-settings.js"></script>
 <script src="../../assets/js/game-modal.js"></script>
+<script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/game-header.js"></script>
 <script src="../../assets/js/game-progress.js"></script>
 <script src="../../assets/js/mp-experience.js"></script>

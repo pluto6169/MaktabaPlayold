@@ -67,7 +67,7 @@
     .ml-badge.b1{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid #22c55e}
     .ml-badge.b2{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid #f59e0b}
     .ml-badge.b3{background:rgba(239,68,68,.15);color:#f87171;border:1px solid #ef4444}
-    .ml-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;
+    .ml-toast{display:inline-flex;align-items:center;gap:7px;position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;
       background:#0f1a2f;border:1px solid #1e293b;color:#e2e8f0;border-radius:14px;padding:11px 20px;
       font-family:'Tajawal',sans-serif;font-size:14px;z-index:9500;transition:.35s}
     .ml-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
@@ -227,7 +227,13 @@
     injectCSS();
     let t = document.querySelector('.ml-toast');
     if (!t) { t = document.createElement('div'); t.className = 'ml-toast'; document.body.appendChild(t); }
-    t.textContent = msg;
+    /* رمز الحالة الأول يصير أيقونة، وبقية النص يبقى نصًا */
+    const raw = String(msg);
+    const lead = raw.match(/^\s*(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+    const icon = lead && window.MPIcons ? window.MPIcons.fromEmoji(lead[1]) : '';
+    const text = raw.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, '')
+      .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    t.innerHTML = (icon ? '<span class="ml-toast__ico">' + icon + '</span>' : '') + text;
     void t.offsetWidth;
     t.classList.add('show');
     clearTimeout(t._h);

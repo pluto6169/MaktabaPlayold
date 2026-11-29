@@ -153,7 +153,7 @@
             border: 2px solid rgba(255,255,255,0.2);
         }
 
-        .card-front::after { content: '📚'; }
+        .card-front > .mp-icon { width: 40px; height: 40px; color: var(--mp-yellow); }
 
         .card-back {
             background: #1e293b;
@@ -284,17 +284,17 @@
     <div class="minigames-wrapper">
 
         <div class="minigames-header">
-            <h1>⚡ قسم التدريب السريع</h1>
+            <h1><span data-mp-icon="xp" aria-hidden="true"></span> قسم التدريب السريع</h1>
             <p>تسخين سريع بالمصطلحات المكتبية قبل الألعاب الكبيرة</p>
         </div>
 
         <!-- Tabs -->
         <div class="tabs-row">
             <button class="tab-btn active" onclick="switchTab('memory', this)">
-                🃏 ذاكرة الفهرسة
+                <span data-mp-icon="collection" aria-hidden="true"></span> ذاكرة الفهرسة
             </button>
             <button class="tab-btn" onclick="switchTab('match', this)">
-                🔗 وصّل المفاهيم
+                <span data-mp-icon="thesaurus" aria-hidden="true"></span> وصّل المفاهيم
             </button>
         </div>
 
@@ -305,7 +305,7 @@
         <div id="panel-memory" class="game-panel active">
             <div class="memory-container">
                 <div id="memGameScreen">
-                    <h1 style="color: white; margin-bottom: 20px;">🃏 ذاكرة الفهرسة</h1>
+                    <h1 style="color: white; margin-bottom: 20px;"><span data-mp-icon="collection" aria-hidden="true"></span> ذاكرة الفهرسة</h1>
                     <div class="stats-bar">
                         <div style="color: var(--accent2);">النقاط: <span id="memScoreSpan">0</span></div>
                         <div style="color: var(--muted);">المحاولات: <span id="memMovesSpan">0</span></div>
@@ -315,10 +315,10 @@
                 </div>
 
                 <div id="memResultScreen" class="mem-result-screen">
-                    <h2 style="color: white; font-size: 36px; margin-bottom: 20px;">أحسنت! أتممت اللعبة 🎉</h2>
+                    <h2 style="color: white; font-size: 36px; margin-bottom: 20px;">أحسنت! أتممت اللعبة</h2>
                     <div style="font-size: 24px; color: var(--muted); margin-bottom: 10px;">عدد المحاولات: <span id="memFinalMoves" style="color: white;">0</span></div>
                     <div style="font-size: 48px; font-weight: bold; color: var(--brand); margin-bottom: 30px;">النقاط: <span id="memFinalScore">0</span></div>
-                    <button class="btn btn-primary" onclick="initMemoryGame()">🔄 العب مرة أخرى</button>
+                    <button class="btn btn-primary" onclick="initMemoryGame()"><span data-mp-icon="next" aria-hidden="true"></span> العب مرة أخرى</button>
                 </div>
             </div>
         </div>
@@ -333,7 +333,7 @@
                     <div class="header-info">
                         <div>المستوى: <span id="matchLevelSpan" style="color: white; font-weight: bold;">1</span> / 3</div>
                         <div>النقاط: <span id="matchScoreSpan" style="color: var(--accent2); font-weight: bold;">0</span></div>
-                        <div style="font-size: 20px; font-weight: bold; color: var(--brand-2);">⏱️ <span id="matchTimeSpan">60</span></div>
+                        <div style="font-size: 20px; font-weight: bold; color: var(--brand-2);"><span data-mp-icon="timer" aria-hidden="true"></span> <span id="matchTimeSpan">60</span></div>
                     </div>
 
                     <div class="columns-container" id="columnsContainer">
@@ -346,7 +346,7 @@
                 <div id="matchResultScreen" class="match-result-screen">
                     <h2 style="color: white; font-size: 32px; margin-bottom: 20px;" id="matchResultTitle">انتهت اللعبة!</h2>
                     <div style="font-size: 64px; font-weight: 800; color: var(--brand); margin-bottom: 30px;" id="matchFinalScore">0</div>
-                    <button class="btn btn-primary" onclick="initMatchGame()">🔄 العب مرة أخرى</button>
+                    <button class="btn btn-primary" onclick="initMatchGame()"><span data-mp-icon="next" aria-hidden="true"></span> العب مرة أخرى</button>
                 </div>
             </div>
         </div>
@@ -358,8 +358,16 @@
     <script src="assets/learning.js"></script>
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/game-modal.js"></script>
+    <script src="assets/js/icons.js"></script>
     <script src="assets/js/game-header.js"></script>
     <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/data/classification-index.js"></script>
+    <script src="assets/js/data/data-loader.js"></script>
+    <script src="assets/js/learning/anti-repeat.js"></script>
+    <script src="assets/js/learning/progress-engine.js"></script>
+    <script src="assets/js/learning/challenge-engine.js"></script>
+    <script src="assets/js/learning/challenge-templates.js"></script>
+    <script src="assets/js/game-adapters/classification-adapters.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/game-shell.js"></script>
     <script src="assets/js/background-music.js"></script>
@@ -386,24 +394,31 @@
         /* ══════════════════════════════════════════
            GAME 1 – ذاكرة الفهرسة
         ══════════════════════════════════════════ */
-        const PAIRS = [
-            { id: 1,  term: "تصنيف ديوي",      def: "عشر فئات رئيسية 000–900",   termId: 'ddc' },
-            { id: 2,  term: "MARC 21",          def: "فهرسة آلية بحقول مرمّزة",  termId: 'marc21' },
-            { id: 3,  term: "ISBN",             def: "رقم دولي معياري للكتاب",   termId: 'std-isbn' },
-            { id: 4,  term: "الببليوغرافيا",    def: "قائمة موصوفة بالمصادر",    termId: 'bibliography' },
-            { id: 5,  term: "التكشيف",          def: "استخراج المصطلحات الدالة", termId: 'indexing' },
-            { id: 6,  term: "OPAC",             def: "فهرس إلكتروني للجمهور",   termId: 'opac' },
-            { id: 7,  term: "المكنز",           def: "ضبط المصطلحات وعلاقاتها",  termId: 'thesaurus' },
-            { id: 8,  term: "رقم الاستدعاء",   def: "تصنيف + كاتر + سنة",       termId: 'call-number' },
-            { id: 9,  term: "الضبط الاستنادي", def: "توحيد صيغ الأسماء والموضوعات", termId: 'authority-control' },
-            { id: 10, term: "الرقمنة",          def: "تحويل المواد لصيغة رقمية", termId: 'digitization' }
-        ];
+        /* أزواج موضوع ↔ رقم تصنيف تُبنى من بيانات التصنيف عند الجلسة */
+        let PAIRS = [];
+        let pairsPromise = null;
 
-        const pairsData = [];
-        PAIRS.forEach(p => {
-            pairsData.push({ id: p.id, type: 'term', text: p.term });
-            pairsData.push({ id: p.id, type: 'def', text: p.def });
-        });
+        function ensurePairs() {
+            if (PAIRS.length) return Promise.resolve(PAIRS);
+            if (pairsPromise) return pairsPromise;
+            const adapter = window.MPGameAdapters && window.MPGameAdapters.minigames;
+            if (!adapter) return Promise.resolve(PAIRS);
+            pairsPromise = adapter.build(8).then(list => {
+                if (list && list.length) PAIRS = list;
+                pairsPromise = null;
+                return PAIRS;
+            }).catch(() => { pairsPromise = null; return PAIRS; });
+            return pairsPromise;
+        }
+
+        let pairsData = [];
+        function buildPairsData() {
+            pairsData = [];
+            PAIRS.forEach(p => {
+                pairsData.push({ id: p.id, type: 'term', text: p.term });
+                pairsData.push({ id: p.id, type: 'def', text: p.def });
+            });
+        }
 
         let memCards = [];
         let memHasFlipped = false;
@@ -423,11 +438,18 @@
 
         function shuffleArr(arr) { return arr.sort(() => Math.random() - 0.5); }
 
-        function initMemoryGame() {
+        async function initMemoryGame() {
             document.getElementById('memGameScreen').style.display   = 'block';
             document.getElementById('memResultScreen').style.display = 'none';
 
             memMoves = 0; memMatches = 0; memScore = 0;
+            await ensurePairs();
+            buildPairsData();
+            const gridReset = document.getElementById('cardsGrid');
+            if (!PAIRS.length || !pairsData.length) {
+                gridReset.innerHTML = '<div style="color:#fecaca;padding:14px;text-align:center">تعذّر تحميل بيانات التدريب (لا بيانات تصنيف مؤهلة).</div>';
+                return;
+            }
             memConceptMap = {};
             memHasFlipped = false; memLock = false;
             memFirst = null; memSecond = null;
@@ -444,7 +466,8 @@
                 const el = document.createElement('div');
                 el.className = 'memory-card';
                 el.dataset.id = card.id;
-                el.innerHTML = `<div class="card-front"></div><div class="card-back">${card.text}</div>`;
+                el.innerHTML = `<div class="card-front"><span data-mp-icon="book" aria-hidden="true"></span></div><div class="card-back">${card.text}</div>`;
+                if (window.MPIcons) window.MPIcons.mount(el);
                 el.addEventListener('click', memFlipCard);
                 grid.appendChild(el);
             });
@@ -827,7 +850,7 @@
                 accuracy: matchAttempts ? Math.round(matchCorrect / matchAttempts * 100) : 0,
                 conceptResults: Object.keys(matchConceptMap).map(k => matchConceptMap[k]),
                 level: Math.min(3, matchLevel + 1),
-                title: completed ? 'أتممت كل مستويات المطابقة 🎉' : 'انتهى وقت المطابقة ⏰',
+                title: completed ? 'أتممت كل مستويات المطابقة' : 'انتهى وقت المطابقة',
                 note: 'مطابقات صحيحة: ' + matchCorrect + ' من ' + matchAttempts + ' محاولة · أخطاء: ' + matchWrong + ' · مستويات انتهت بالوقت: ' + matchTimeouts + ' · إجمالي المصطلحات ' + MATCH_TOTAL_ITEMS + '.',
                 next: false
             });
@@ -870,7 +893,7 @@
             if (window.ML) {
                 ML.tutorial({
                     game: 'minigames',
-                    title: '⚡ التدريب السريع — ذاكرة ومطابقة',
+                    title: 'التدريب السريع — ذاكرة ومطابقة',
                     subtitle: 'تسخين سريع بالمصطلحات المكتبية قبل الألعاب الكبيرة',
                     goal: 'تثبيت المصطلحات المكتبية وتعريفاتها عبر الذاكرة والمطابقة.',
                     rules: [

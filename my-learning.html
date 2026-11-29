@@ -24,8 +24,11 @@
 <body class="mpl-body">
   <header id="mpHeader"></header>
 
-  <main class="mpl-wrap mpl-main" id="mplMain" aria-live="polite">
-    <div class="mpl-card"><div class="mpl-empty"><b>جارٍ تحميل تقدمك…</b>كل الحساب يتم في متصفحك.</div></div>
+  <main class="mpl-wrap mpl-main" id="mplMain" aria-live="polite" aria-busy="true">
+    <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
+    <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
+    <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
+    <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:-1px">جارٍ تحميل تقدمك… كل الحساب يتم في متصفحك.</p>
   </main>
 
   <input type="file" id="mplImportFile" accept="application/json,.json" hidden>
@@ -37,6 +40,7 @@
   <script src="assets/js/game-progress.js"></script>
   <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/background-music.js"></script>
+  <script src="assets/js/icons.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script>
     (function () {
@@ -46,6 +50,8 @@
       const fileInput = document.getElementById('mplImportFile');
       const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const n = v => Number(v || 0).toLocaleString('ar-EG');
+      const icon = name => window.MPIcons.svg(name);
+      const iconText = value => window.MPIcons.fromEmoji(value);
 
       function bar(pct) {
         const p = Math.max(0, Math.min(100, pct));
@@ -66,6 +72,7 @@
         try { S = window.MPProgress.summary(); }
         catch (e) {
           main.innerHTML = '<div class="mpl-card"><div class="mpl-empty"><b>تعذّر قراءة التخزين المحلي</b>قد يكون التخزين معطّلًا في هذا المتصفح. تُحفظ الجولات في الجلسة الحالية فقط.</div></div>';
+          main.setAttribute('aria-busy', 'false');
           return;
         }
 
@@ -88,8 +95,8 @@
               <div class="mpl-bar__meta"><span>${n(lv.xp)} XP</span><span>${lv.nextAt ? n(lv.nextAt) + ' XP' : 'الحد الأقصى'}</span></div>
               <div class="mpl-hero__xp">
                 <span class="mp-chip mp-chip--gold"><b data-mpx-count="${Number(S.xp) || 0}">${n(S.xp)}</b> XP</span>
-                <span class="mp-chip mp-chip--brand">🎖️ ${n(S.badges)} / ${n(S.badgesTotal)} شارة</span>
-                ${S.streak ? `<span class="mp-chip mp-chip--violet">🔥 سلسلة ${daysAr(S.streak)}</span>` : ''}
+                <span class="mp-chip mp-chip--brand">${icon('badge')} ${n(S.badges)} / ${n(S.badgesTotal)} شارة</span>
+                ${S.streak ? `<span class="mp-chip mp-chip--violet">${icon('streak')} سلسلة ${daysAr(S.streak)}</span>` : ''}
               </div>
             </div>
             <img class="mpl-hero__art" src="${pic('UI Illustrations/book & knowlege.png')}" alt="" width="229" height="164" loading="lazy" decoding="async">
@@ -105,7 +112,7 @@
 
           <section class="mpl-card" aria-label="محطات الخبرة">
             <div class="mpl-card__head">
-              <h2>⚡ محطات الخبرة</h2>
+              <h2>${icon('xp')} محطات الخبرة</h2>
               <small>${n((window.MPX ? window.MPX.xpTiers() : []).filter(t => S.xp >= t.min).length)} من ٧ محطات — تُقاس بمجموع XP الحقيقي</small>
             </div>
             <div class="mpl-xptiers">
@@ -122,17 +129,17 @@
           <section class="mpx-streak" aria-label="سلسلة أيام اللعب">
             ${streakImg ? `<img class="mpx-streak__art" src="${streakImg}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}
             <div class="mp-grow">
-              <b style="display:block;color:#fff;font-size:14px">🔥 سلسلة ${daysAr(S.streak)} — ${streakLabel(S.streak)}</b>
+              <b style="display:block;color:#fff;font-size:14px">${icon('streak')} سلسلة ${daysAr(S.streak)} — ${streakLabel(S.streak)}</b>
               <small style="color:#93a7bd;font-size:11.5px">تظهر السلسلة من الأيام التي سجّلت فيها جولات فعلًا على هذا الجهاز.</small>
             </div>
           </section>` : ''}
 
           ${S.recommend ? `
           <section class="mpl-card" aria-label="ما الذي أتعلمه بعد ذلك">
-            <div class="mpl-card__head"><h2>🧭 ما الذي أتعلمه بعد ذلك؟</h2><small>توصية حسب تقدمك</small></div>
+            <div class="mpl-card__head"><h2>${icon('next')} ما الذي أتعلمه بعد ذلك؟</h2><small>توصية حسب تقدمك</small></div>
             <div class="mpl-next">
               <div class="mpl-next__ic">
-                ${S.recommend.type === 'done' ? '🏅' : `<img src="${pic('UI Illustrations/next.png')}" alt="" width="32" height="32" loading="lazy" style="width:30px;height:30px;object-fit:contain">`}
+                ${S.recommend.type === 'done' ? icon('badge') : icon('next')}
               </div>
               <div>
                 <b>${esc(S.recommend.title)}</b>
@@ -144,11 +151,11 @@
 
           <div class="mpl-grid">
             <section class="mpl-card" aria-label="المهارات">
-              <div class="mpl-card__head"><h2>🎯 المهارات</h2><small>تُعرض الدقة بعد ١٥ سؤالًا على الأقل</small></div>
+              <div class="mpl-card__head"><h2>${icon('analytics')} المهارات</h2><small>تُعرض الدقة بعد ١٥ سؤالًا على الأقل</small></div>
               <div class="mpl-skills">
                 ${S.skills.map(sk => `
                   <div class="mpl-skill">
-                    <div class="mpl-skill__ic">${sk.icon}</div>
+                    <div class="mpl-skill__ic">${iconText(sk.icon)}</div>
                     <div>
                       <div class="mpl-skill__name">${esc(sk.name)}</div>
                       <div class="mpl-skill__sub">${sk.enough ? n(sk.total) + ' سؤالًا · ' + esc(sk.level) : (sk.total ? n(sk.total) + ' سؤالًا — أكمل ' + n(Math.max(0, 15 - sk.total)) + ' للمزيد' : 'لم تُجرّب هذا المجال بعد')}</div>
@@ -160,7 +167,7 @@
             </section>
 
             <section class="mpl-card" aria-label="مهام اليوم">
-              <div class="mpl-card__head"><h2>📅 مهام اليوم</h2><small>تتجدّد كل يوم بتوقيت جهازك</small></div>
+              <div class="mpl-card__head"><h2>${icon('calendar')} مهام اليوم</h2><small>تتجدّد كل يوم بتوقيت جهازك</small></div>
               <div class="mpl-missions">
                 ${S.missions.map(m => `
                   <div class="mpl-mission ${m.done ? 'is-done' : ''}">
@@ -179,12 +186,12 @@
           </div>
 
           <section class="mpl-card" aria-label="مسارات التعلم">
-            <div class="mpl-card__head"><h2>🗺️ مسارات التعلم</h2><small>رتّب الألعاب في رحلة مترابطة</small></div>
+            <div class="mpl-card__head"><h2>${icon('map')} مسارات التعلم</h2><small>رتّب الألعاب في رحلة مترابطة</small></div>
             <div class="mpl-paths">
               ${S.paths.map(p => `
                 <div class="mpl-path">
                   <div class="mpl-path__top">
-                    <b>${p.icon} ${esc(p.title)} ${p.complete ? '<span class="mp-chip mp-chip--brand">تم استكشافه</span>' : ''}</b>
+                    <b>${iconText(p.icon)} ${esc(p.title)} ${p.complete ? `<span class="mp-chip mp-chip--brand">${icon('check')} تم استكشافه</span>` : ''}</b>
                     <span>${n(p.done)}/${n(p.total)} · ${n(p.pct)}%</span>
                   </div>
                   <p>${esc(p.desc)}</p>
@@ -192,7 +199,7 @@
                   <div class="mpl-steps" style="margin-top:8px">
                     ${p.steps.map(st => `
                       <a class="mpl-step ${st.done ? 'is-done' : (p.next && p.next.id === st.id ? 'is-next' : '')}" href="${esc(st.url)}">
-                        ${st.icon} ${esc(st.title)}
+                        ${iconText(st.icon)} ${esc(st.title)}
                       </a>`).join('')}
                   </div>
                 </div>`).join('')}
@@ -201,7 +208,7 @@
 
           <section class="mpl-card" aria-label="الشارات">
             <div class="mpl-card__head">
-              <h2>🎖️ الشارات</h2>
+              <h2>${icon('badge')} الشارات</h2>
               <small style="display:flex;align-items:center;gap:6px">
                 ${(S.badgesTotal - S.badges) > 0 ? `<img src="${pic('UI Illustrations/locked game.png')}" alt="" width="20" height="20" loading="lazy">` : ''}
                 ${n(S.badges)} من ${n(S.badgesTotal)} — تُمنح على الأداء لا على عدد الضغطات
@@ -213,7 +220,7 @@
                 return `
                 <div class="mpl-badge ${b.earned ? 'is-earned' : 'is-locked'}">
                   ${a ? `<img class="mpx-badge-art ${b.earned ? '' : 'mpx-badge-art--locked'}" src="${a}" alt="" loading="lazy" decoding="async">` : ''}
-                  <div class="mpl-badge__top">${b.icon} ${esc(b.name)}${b.earned ? '' : '<span class="mpl-badge__lock">🔒</span>'}</div>
+                  <div class="mpl-badge__top">${iconText(b.icon)} ${esc(b.name)}${b.earned ? '' : `<span class="mpl-badge__lock">${icon('lock')}</span>`}</div>
                   <small>${esc(b.desc)}</small>
                 </div>`;
               }).join('')}
@@ -223,7 +230,7 @@
           <div class="mpl-grid">
             <section class="mpl-card" aria-label="مراجعة الأخطاء">
               <div class="mpl-card__head">
-                <h2>📌 راجع أخطاءك</h2>
+                <h2>${icon('catalog-record')} راجع أخطاءك</h2>
                 <small>${n(window.MPProgress.mistakes().length)} مفهومًا للمراجعة</small>
               </div>
               <div class="mpl-mistakes">
@@ -233,14 +240,14 @@
 
             <section class="mpl-card" aria-label="بيانات التقدم">
               <div class="mpl-card__head">
-                <h2><img src="${pic('UI Illustrations/information.png')}" alt="" width="20" height="20" loading="lazy" style="width:20px;height:20px;object-fit:contain"> بياناتك</h2>
+                <h2>${icon('info')} بياناتك</h2>
                 <small>محلية على هذا الجهاز</small>
               </div>
               <p class="mpl-muted" style="margin-top:0">تقدمك محفوظ في متصفح هذا الجهاز فقط، ولا يُرسل إلى أي خادم. صدّر نسخة احتياطية قبل تغيير المتصفح أو مسح بياناته.</p>
               <div class="mpl-data">
-                <button class="mpl-btn" id="mplExport">⬇️ تصدير التقدم</button>
-                <button class="mpl-btn" id="mplImport">⬆️ استيراد نسخة</button>
-                <button class="mpl-btn mpl-btn--danger" id="mplReset">🗑️ مسح تقدمي</button>
+                <button class="mpl-btn" id="mplExport">${icon('next')} تصدير التقدم</button>
+                <button class="mpl-btn" id="mplImport">${icon('next')} استيراد نسخة</button>
+                <button class="mpl-btn mpl-btn--danger" id="mplReset">${icon('error')} مسح تقدمي</button>
               </div>
               <p class="mpl-note">تُحتسب XP من دقة الإجابات وإتمام الجولة، مع سقف يومي يمنع تكرار الجولات من تضخيم التقدم. النقاط الخاصة بكل لعبة تبقى منفصلة عن XP المنصة.</p>
             </section>
@@ -259,8 +266,10 @@
           </section>` : ''}
         `;
 
+        main.setAttribute('aria-busy', 'false');
         bind();
         if (window.MPX) window.MPX.refresh(main);
+        if (window.MPX && window.MPX.initMedia) window.MPX.initMedia(main);
         celebrateStreak(S.streak);
       }
 
@@ -275,7 +284,7 @@
         try { localStorage.setItem('maktabaplay.streakMilestone.v1', String(tier)); } catch (e) { }
         window.MPX.notify({
           art: window.MPX.streakArt(days),
-          title: tier >= 30 ? 'محطة شهر متواصل 🔥' : tier >= 14 ? 'محطة أسبوعين متواصلين 🔥' : 'محطة أسبوع متواصل 🔥',
+          title: tier >= 30 ? 'محطة شهر متواصل' : tier >= 14 ? 'محطة أسبوعين متواصلين' : 'محطة أسبوع متواصل',
           text: 'سلسلتك الآن ' + n(days) + ' أيام — واصل اللعب يوميًا.',
           sound: 'milestone',
           ms: 4200
@@ -293,7 +302,7 @@
               <b>${esc(m.concept || m.key)}</b>
               ${m.why ? `<p>${esc(m.why)}</p>` : ''}
               <div class="mpl-mistake__meta">
-                <span>${m.gameIcon} ${esc(m.gameTitle)}</span>
+                <span>${iconText(m.gameIcon)} ${esc(m.gameTitle)}</span>
                 ${m.count > 1 ? `<span>تكرر ${n(m.count)}×</span>` : ''}
                 <a href="${esc((window.MPProgress.GAMES[m.game] || {}).url || 'index.html')}">أعد المحاولة ←</a>
               </div>

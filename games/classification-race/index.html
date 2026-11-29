@@ -25,8 +25,16 @@
 <script src="../../assets/learning.js"></script>
 <script src="../../assets/js/game-settings.js"></script>
 <script src="../../assets/js/game-modal.js"></script>
+<script src="../../assets/js/icons.js"></script>
 <script src="../../assets/js/game-header.js"></script>
 <script src="../../assets/js/game-progress.js"></script>
+<script src="../../assets/js/data/classification-index.js"></script>
+<script src="../../assets/js/data/data-loader.js"></script>
+<script src="../../assets/js/learning/anti-repeat.js"></script>
+<script src="../../assets/js/learning/progress-engine.js"></script>
+<script src="../../assets/js/learning/challenge-engine.js"></script>
+<script src="../../assets/js/learning/challenge-templates.js"></script>
+<script src="../../assets/js/game-adapters/classification-adapters.js"></script>
 <script src="../../assets/js/mp-experience.js"></script>
 <script src="../../assets/js/game-shell.js"></script>
 <script src="../../assets/js/background-music.js"></script>
@@ -38,8 +46,8 @@
   <div id="ov">
     <div id="hud">
       <div class="hb">الموجة <span id="wsp">1</span></div>
-      <div class="hb">⭐ <span id="ssp">0</span></div>
-      <div class="hb">❤️ <span id="lsp">3</span></div>
+      <div class="hb"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="../../assets/icons/sprite.svg#star"></use></svg> <span id="ssp">0</span></div>
+      <div class="hb"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="../../assets/icons/sprite.svg#heart"></use></svg> <span id="lsp">3</span></div>
     </div>
     <div id="tbw">
       <div id="tb"></div>
@@ -54,11 +62,11 @@
   <canvas id="rc" width="680" height="200"></canvas>
   <div id="bg"></div>
   <div id="rs">
-    <h2>انتهى السباق! 🏁</h2>
+    <h2><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="../../assets/icons/sprite.svg#trophy"></use></svg> انتهى السباق!</h2>
     <div class="rss">وصلت إلى الموجة: <strong id="fw" style="color:#fff">0</strong></div>
     <div class="rsc" id="fs">0</div>
     <div class="rss" style="margin-top:-8px">نقطة</div>
-    <div style="margin-top:14px"><button class="bpx" onclick="initGame()">🔄 العب مرة أخرى</button></div>
+    <div style="margin-top:14px"><button class="bpx" onclick="initGame()"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="../../assets/icons/sprite.svg#play"></use></svg> العب مرة أخرى</button></div>
   </div>
 </div>
 

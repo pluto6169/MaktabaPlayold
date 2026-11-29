@@ -613,16 +613,16 @@
   <div class="match-container">
     <div class="wrap">
       <div style="text-align:center;margin-bottom:20px">
-        <div class="kicker">🌳 تسلسل هرمي</div>
+        <div class="kicker"><span data-mp-icon="tree" aria-hidden="true"></span> تسلسل هرمي</div>
         <div class="pg-title">سلسلة الفهرس</div>
         <div class="pg-sub">رتّب الموضوعات من الأعم للأخص — وشاهد الشجرة تنمو مع كل إجابة صحيحة</div>
       </div>
 
       <div class="hud">
         <div class="hud-item">الجولة <b class="c2" id="wSp">1</b> / 10</div>
-        <div class="hud-item">⭐ <b class="ca" id="sSp">0</b></div>
-        <div class="hud-item">❤️ <b id="lSp">3</b></div>
-        <div class="hud-item">🔥 كومبو <b class="c2" id="cSp">×0</b></div>
+        <div class="hud-item"><span data-mp-icon="star" aria-hidden="true"></span> <b class="ca" id="sSp">0</b></div>
+        <div class="hud-item"><b id="lSp" aria-label="المحاولات المتبقية">3</b></div>
+        <div class="hud-item"><span data-mp-icon="xp" aria-hidden="true"></span> كومبو <b class="c2" id="cSp">×0</b></div>
       </div>
       <div class="tbw">
         <div class="tbf" id="tbf"></div>
@@ -653,36 +653,36 @@
         <!-- GAME -->
         <div class="game-panel" style="position:relative">
           <div id="rs">
-            <h2>انتهت اللعبة! 🏆</h2>
+            <h2><span data-mp-icon="trophy" aria-hidden="true"></span> انتهت اللعبة!</h2>
             <div style="color:var(--muted);font-size:17px" id="rsFb">—</div>
             <div class="rs-sc" id="rsSc">0</div>
             <div style="color:var(--muted);font-size:13px;margin-top:-8px">نقطة</div>
             <div style="color:var(--muted);font-size:15px">أكملت <strong id="rsW" style="color:#fff">0</strong> جولة
             </div>
-            <button class="btn-rp" onclick="initGame()">🔄 العب مرة أخرى</button>
+            <button class="btn-rp" onclick="initGame()"><span data-mp-icon="next" aria-hidden="true"></span> العب مرة أخرى</button>
           </div>
 
-          <div class="ch-label">🏷️ الموضوع المحوري</div>
+          <div class="ch-label"><span data-mp-icon="catalog-record" aria-hidden="true"></span> الموضوع المحوري</div>
           <div class="ch-topic" id="chTopic">—</div>
           <div class="ch-hint" id="chHint">—</div>
 
-          <div class="drop-label">📌 رتّب من الأعم ← الأخص</div>
+          <div class="drop-label"><span data-mp-icon="classification" aria-hidden="true"></span> رتّب من الأعم ← الأخص</div>
           <div class="dropzone" id="dropzone">
             <span style="color:var(--muted);font-size:12px;pointer-events:none" id="dzHint">اسحب البطاقات هنا…</span>
           </div>
 
           <div class="fb" id="fb"></div>
           <div class="reveal" id="reveal">
-            <div class="rev-lbl">✅ الترتيب الصحيح</div>
+            <div class="rev-lbl"><span data-mp-icon="success" aria-hidden="true"></span> الترتيب الصحيح</div>
             <div class="rev-chain" id="revChain"></div>
           </div>
 
-          <div class="pool-label">🃏 البطاقات</div>
+          <div class="pool-label"><span data-mp-icon="collection" aria-hidden="true"></span> البطاقات</div>
           <div class="pool" id="pool"></div>
 
           <div class="act-row">
-            <button class="btn-check" id="btnCheck" onclick="checkAnswer()">✔ تحقق</button>
-            <button class="btn-clear" onclick="clearSlots()">↺ إعادة</button>
+            <button class="btn-check" id="btnCheck" onclick="checkAnswer()"><span data-mp-icon="check" aria-hidden="true"></span> تحقق</button>
+            <button class="btn-clear" onclick="clearSlots()"><span data-mp-icon="next" aria-hidden="true"></span> إعادة</button>
             <button class="btn-next" id="btnNext" onclick="nextRound()">التالي ←</button>
           </div>
         </div>
@@ -693,29 +693,52 @@
     <script src="assets/learning.js"></script>
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/game-modal.js"></script>
+    <script src="assets/js/icons.js"></script>
     <script src="assets/js/game-header.js"></script>
-    <script src="assets/js/game-progress.js"></script>
+          <script src="assets/js/game-progress.js"></script>
+      <script src="assets/js/data/classification-index.js"></script>
+      <script src="assets/js/data/data-loader.js"></script>
+      <script src="assets/js/learning/anti-repeat.js"></script>
+      <script src="assets/js/learning/progress-engine.js"></script>
+      <script src="assets/js/learning/challenge-engine.js"></script>
+      <script src="assets/js/learning/challenge-templates.js"></script>
+      <script src="assets/js/game-adapters/classification-adapters.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/game-shell.js"></script>
     <script src="assets/js/background-music.js"></script>
     <script src="data/howto.js"></script>
     <script src="shared/js/howto.js"></script>
     <script>
+      const uiIcon = (value) => window.MPIcons ? window.MPIcons.fromEmoji(value) : value;
       /* ═══════════════════════════════════════
          DATA
       ═══════════════════════════════════════ */
-      const CHALLENGES = [
-        { topic: "الكيمياء العضوية", hint: "علم في العلوم البحتة", chain: ["العلوم", "العلوم البحتة", "الكيمياء", "الكيمياء العضوية"], extra: ["الهندسة", "الفيزياء"] },
-        { topic: "الرواية العربية الحديثة", hint: "نوع أدبي عربي", chain: ["الآداب", "الأدب العربي", "النثر العربي", "الرواية العربية الحديثة"], extra: ["الشعر", "التاريخ"] },
-        { topic: "القانون التجاري الدولي", hint: "تخصص قانوني", chain: ["العلوم الاجتماعية", "القانون", "القانون التجاري", "القانون التجاري الدولي"], extra: ["الاقتصاد", "علم النفس"] },
-        { topic: "التصوير الفوتوغرافي الرقمي", hint: "فن تطبيقي", chain: ["الفنون", "الفنون التطبيقية", "التصوير الفوتوغرافي", "التصوير الفوتوغرافي الرقمي"], extra: ["الموسيقى", "الأدب"] },
-        { topic: "علم الحديث النبوي", hint: "علم ديني إسلامي", chain: ["الديانات", "الإسلام", "علوم الحديث", "علم الحديث النبوي"], extra: ["الفلسفة", "التاريخ"] },
-        { topic: "اللسانيات الحاسوبية", hint: "تقاطع اللغة والحاسوب", chain: ["اللغات", "علم اللغويات", "اللسانيات التطبيقية", "اللسانيات الحاسوبية"], extra: ["الرياضيات", "الأدب"] },
-        { topic: "الطب الجنائي", hint: "تخصص طبي تطبيقي", chain: ["العلوم التطبيقية", "الطب", "الطب الشرعي", "الطب الجنائي"], extra: ["الصيدلة", "القانون"] },
-        { topic: "الحضارة الإسلامية في الأندلس", hint: "تاريخ إسلامي", chain: ["التاريخ والجغرافيا", "التاريخ", "التاريخ الإسلامي", "الحضارة الإسلامية في الأندلس"], extra: ["الجغرافيا", "الفلسفة"] },
-        { topic: "الذكاء الاصطناعي في التعليم", hint: "تطبيق تقني تربوي", chain: ["العلوم التطبيقية", "علوم الحاسوب", "الذكاء الاصطناعي", "الذكاء الاصطناعي في التعليم"], extra: ["الرياضيات", "علم النفس"] },
-        { topic: "الموسيقى الكلاسيكية العربية", hint: "تراث موسيقي عربي", chain: ["الفنون", "الموسيقى", "الموسيقى العربية", "الموسيقى الكلاسيكية العربية"], extra: ["الأدب", "الفنون البصرية"] }
-      ];
+      /* سلاسل الأعم ← الأخص من علاقات التصنيف المثبتة فقط */
+      const CHALLENGES = [];
+      let challengesPromise = null;
+
+      function fetchChallenges(count, depth) {
+        if (challengesPromise) return challengesPromise;
+        const adapter = window.MPGameAdapters && window.MPGameAdapters.tree;
+        if (!adapter) return Promise.resolve([]);
+        challengesPromise = adapter.build(count || 14, { depth: depth || 2 }).then(list => {
+          challengesPromise = null;
+          return list || [];
+        }).catch(() => { challengesPromise = null; return []; });
+        return challengesPromise;
+      }
+
+      /* دفعة جديدة لكل جولة — لا إعادة استخدام للمجموعة السابقة */
+      function refreshChallenges() {
+        /* العمق يتبع المستوى: مبتدئ مستويان، متوسط ومتقدم ثلاثة إن أثبتتها البيانات */
+        const depth = diffLevel === 1 ? 2 : 3;
+        return fetchChallenges(depth === 3 ? 24 : 16, depth).then(list => {
+          CHALLENGES.length = 0;
+          list.forEach(item => CHALLENGES.push(item));
+          usedIdx = [];
+          return CHALLENGES;
+        });
+      }
 
       /* ═══════════════════════════════════════
          PIXEL TREE
@@ -919,7 +942,14 @@
         document.getElementById('rs').classList.remove('show');
         document.getElementById('btnNext').style.display = 'none';
         updateHUD();
-        loadRound();
+        refreshChallenges().then(() => {
+          if (!CHALLENGES.length) {
+            document.getElementById('chTopic').textContent = 'لا توجد بيانات تصنيف مؤهلة';
+            document.getElementById('chHint').textContent = 'تحتاج سجلات معتمدة لبناء سلسلة';
+            return;
+          }
+          loadRound();
+        });
       }
 
       function loadRound() {
@@ -1043,7 +1073,7 @@
       function handleTimeout() {
         if (answered) return; answered = true;
         attempts++; timeoutsCount++;
-        showFB('time', '⏰ انتهى الوقت!', relationNote()); showReveal();
+        showFB('time', `${uiIcon('⏰')} انتهى الوقت!`, relationNote()); showReveal();
         combo = 0; lives--; updateHUD();
         doFlash('rgba(251,191,36,0.1)');
         showNext();
@@ -1059,13 +1089,21 @@
         const noDecoy = !placed.some(t => !cur.chain.includes(t));
         const correct = noDecoy && placed.length === cur.chain.length && cur.chain.every((t, i) => placed[i] === t);
         attempts++;
+        if (window.MPProgressEngine && cur) {
+          try {
+            window.MPProgressEngine.recordAttempt({
+              gameId: 'tree', challengeId: cur.id || cur.topic, conceptIds: cur.conceptIds || [],
+              correct: correct, difficulty: diffLevel
+            });
+          } catch (e) { }
+        }
         if (window.MPSfx) window.MPSfx.feedback(correct ? 'correct' : 'wrong');
         if (correct) {
           correctCount++;
           combo++;
           const tb = Math.floor(timeR * 8), cb = combo > 1 ? combo * 30 : 0;
           score += 150 + tb + cb; updateHUD();
-          showFB('ok', combo > 1 ? `🔥 كومبو ×${combo}! +${150 + tb + cb}` : `✅ ممتاز! +${150 + tb}`, relationNote());
+          showFB('ok', combo > 1 ? `${uiIcon('⚡')} كومبو ×${combo}! +${150 + tb + cb}` : `${uiIcon('✅')} ممتاز! +${150 + tb}`, relationNote());
           doFlash('rgba(74,222,128,0.08)');
 
           // grow tree one level
@@ -1076,7 +1114,7 @@
         } else {
           combo = 0; lives--; updateHUD();
           wrongCount++;
-          showFB('bad', '❌ ترتيب خاطئ!', relationNote()); showReveal();
+          showFB('bad', `${uiIcon('❌')} ترتيب خاطئ!`, relationNote()); showReveal();
           if (window.ML) ML.review.add('tree', { key: cur.topic, concept: 'التسلسل من الأعم إلى الأخص — ' + cur.topic, why: cur.chain.join(' ← ') });
           doFlash('rgba(248,113,113,0.1)');
           if (lives <= 0) { setTimeout(endGame, 1600); return; }
@@ -1087,8 +1125,8 @@
 
       function relationNote() {
         return `<div style="font-size:12px;margin-top:6px;color:#cbd5e1;line-height:1.8;text-align:right">
-          🔗 <b>العلاقة الهرمية:</b> كل حد أضيق من سابقه (NT)، والسابق أوسع منه (BT). في المكنز تُضبط المصطلحات المفضلة بـ USE وتُسجل المرادفات بـ UF.
-          <br><span style="font-size:11px;color:#94a3b8">📚 المرجع: ODLIS — BT/NT/RT · LCSH</span></div>`;
+          ${uiIcon('🔗')} <b>العلاقة الهرمية:</b> كل حد أضيق من سابقه (NT)، والسابق أوسع منه (BT). في المكنز تُضبط المصطلحات المفضلة بـ USE وتُسجل المرادفات بـ UF.
+          <br><span style="font-size:11px;color:#94a3b8">${uiIcon('📚')} المرجع: ODLIS — BT/NT/RT · LCSH</span></div>`;
       }
 
       function showFB(type, msg, extra) {
@@ -1116,7 +1154,7 @@
         if (ended) return; // منع تسجيل النتيجة أكثر من مرة
         ended = true;
         clearInterval(timerInt);
-        const m = score >= 800 ? 'خبير فهرسة 🏆' : score >= 400 ? 'متعلم متميز 🌟' : 'ابدأ من جديد 💪';
+        const m = score >= 800 ? 'خبير فهرسة' : score >= 400 ? 'متعلم متميز' : 'ابدأ من جديد';
         document.getElementById('rs').classList.remove('show');
         if (window.ML) ML.progress.record('tree', { score: score, correct: correctCount, total: Math.max(1, attempts), level: 2 });
         MPGame.results({
@@ -1130,7 +1168,7 @@
           resultType: 'accuracy',
           conceptResults: [{ conceptId: TREE_CONCEPT, attempts: attempts, correct: correctCount }],
           level: diffLevel,
-          title: lives <= 0 ? 'انكسرت الشجرة 🌳' : 'اكتملت الشجرة 🌳',
+          title: lives <= 0 ? 'انكسرت الشجرة' : 'اكتملت الشجرة',
           note: m + ' — رتبت ' + attempts + ' تسلسلًا: ' + correctCount + ' صحيح، ' + wrongCount + ' خاطئ، ' + timeoutsCount + ' انتهى بالوقت.',
           next: false
         });
@@ -1138,7 +1176,9 @@
       function updateHUD() {
         document.getElementById('wSp').textContent = wave;
         document.getElementById('sSp').textContent = score;
-        document.getElementById('lSp').textContent = '❤️'.repeat(Math.max(0, lives));
+        const livesDisplay = document.getElementById('lSp');
+        livesDisplay.innerHTML = uiIcon('❤️').repeat(Math.max(0, lives));
+        livesDisplay.setAttribute('aria-label', `المحاولات المتبقية: ${Math.max(0, lives)}`);
         document.getElementById('cSp').textContent = '×' + combo;
       }
       function doFlash(col) {
@@ -1151,16 +1191,16 @@
       MPGame.init({
         id: 'tree',
         title: 'سلسلة الفهرس الشجري',
-        icon: '🌳',
+        icon: 'tree',
         art: 'pics/Game Identity/Index Tree.png',
         field: 'التكشيف الموضوعي',
         tagline: 'رتّب الموضوعات من الأعم إلى الأخص وشاهد الشجرة تنمو.',
         intro: 'كل جولة تعطيك موضوعًا محوريًا وبطاقات مبعثرة؛ رتّبها من الأعم إلى الأخص واستبعد الدخيل، ثم تحقّق من العلاقة الهرمية.',
         defaultLevel: 2,
         levels: [
-          { id: 1, label: 'مبتدئ', desc: 'سلاسل من ٣ مستويات' },
-          { id: 2, label: 'متوسط', desc: 'سلاسل من ٤ مستويات وبطاقات دخيلة' },
-          { id: 3, label: 'متقدم', desc: 'مصطلحات متقاربة ومصائد دقيقة' }
+          { id: 1, label: 'مبتدئ', desc: 'سلسلة من مستويين' },
+          { id: 2, label: 'متوسط', desc: 'ثلاثة مستويات متى أثبتتها البيانات' },
+          { id: 3, label: 'متقدم', desc: 'ثلاثة مستويات ومصائد أدق' }
         ],
         getStatus: () => [
           { label: 'النقاط', value: score },
@@ -1174,7 +1214,7 @@
       if (window.ML) {
         ML.tutorial({
           game: 'tree',
-          title: '🌳 الفهرس الشجري — من الأعم إلى الأخص',
+          title: 'الفهرس الشجري — من الأعم إلى الأخص',
           subtitle: 'بناء التسلسل الهرمي للمصطلحات كما في المكنز',
           goal: 'ترتيب المصطلحات من الأعم إلى الأخص لبناء شجرة موضوعية صحيحة.',
           rules: [

@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "package": "learning",
+    "schema_version": "1.0",
+    "topics": 12,
+    "synthetic": true,
+    "note": "عناوين مواضيع مرشحة — ليست تعريفات علمية."
+  },
+  "topics": [
+    { "id": "fx-t-020", "label": "علم المكتبات والمعلومات", "classification": "020", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-025", "label": "عمليات المكتبات", "classification": "025", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-070", "label": "الصحافة والنشر", "classification": "070", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-090", "label": "المخطوطات والكتب النادرة", "classification": "090", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-150", "label": "علم النفس", "classification": "150", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-297", "label": "الإسلام", "classification": "297", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-330", "label": "الاقتصاد", "classification": "330", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-370", "label": "التعليم", "classification": "370", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-510", "label": "الرياضيات", "classification": "510", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-610", "label": "الطب والصحة", "classification": "610", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-810", "label": "الأدب العربي", "classification": "810", "content_status": "demo-approved", "source_id": "fixture-synthetic" },
+    { "id": "fx-t-953", "label": "تاريخ الجزيرة العربية", "classification": "953", "content_status": "demo-approved", "source_id": "fixture-synthetic" }
+  ]
+}

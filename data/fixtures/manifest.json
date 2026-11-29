@@ -1,0 +1,19 @@
+{
+  "dataset_name": "MaktabaPlay Classification Fixture",
+  "version": "0.1.0-fixture",
+  "synthetic": true,
+  "record_count": 69,
+  "note": "بيانات اصطناعية صغيرة للاختبار والعرض العام فقط. ليست مأخوذة من أي كتاب محمي ولا تُستخدم كمرجع علمي.",
+  "packages": {
+    "core": { "file": "core.json", "records": 69 },
+    "rules": { "file": "rules.json", "records": 3 },
+    "examples": { "file": "examples.json", "records": 2 },
+    "learning": { "file": "learning.json", "topics": 12 },
+    "questionBank": { "file": "question-bank.json", "approved": 0 }
+  },
+  "rights_and_provenance": {
+    "source_id": "fixture-synthetic",
+    "rights_status": "synthetic_public_domain",
+    "description": "سجلات مكتوبة يدويًا لأغراض الاختبار."
+  }
+}

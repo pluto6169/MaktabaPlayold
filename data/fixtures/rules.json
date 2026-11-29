@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "package": "rules",
+    "schema_version": "1.0",
+    "record_count": 3,
+    "synthetic": true,
+    "note": "قواعد مرشحة للاختبار فقط — غير معتمدة ولا تُستخدم كحقائق."
+  },
+  "records": [
+    { "id": "fx-rule-1", "text": "يُصنَّف العمل في الفئة التي يغلب عليها موضوعه لا في فئة الشكل.", "classification": "025", "content_status": "candidate", "review_status": "unreviewed", "source_id": "fixture-synthetic", "confidence": 0.4 },
+    { "id": "fx-rule-2", "text": "الرقم 020 يخص علم المكتبات والمعلومات.", "classification": "020", "content_status": "candidate", "review_status": "unreviewed", "source_id": "fixture-synthetic", "confidence": 0.55 },
+    { "id": "fx-rule-3", "text": "قد تُضاف ملاحق محلية بعد الرقم القياسي مثل 025.4A.", "classification": "025.4", "content_status": "candidate", "review_status": "unreviewed", "source_id": "fixture-synthetic", "confidence": 0.5 }
+  ]
+}

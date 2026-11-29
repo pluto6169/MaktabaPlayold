@@ -40,7 +40,6 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
     }
 
     .navbar {
@@ -171,7 +170,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <div style="font-weight:800;color:#fff;font-size:17px;margin-bottom:6px">🔍 محقق MARC21 — Book Detective</div>
+        <div style="font-weight:800;color:#fff;font-size:17px;margin-bottom:6px"><span data-mp-icon="search" aria-hidden="true"></span> محقق MARC21 — Book Detective</div>
         <div class="levels" id="levelTabs">
           <button class="lvl-btn active" data-level="1">مبتدئ</button>
           <button class="lvl-btn" data-level="2">متقدم مهني</button>
@@ -179,13 +178,13 @@
         </div>
       </div>
       <div class="modes" id="modeTabs">
-        <button class="mode-btn active" data-mode="challenge">🎯 تحدٍّ</button>
-        <button class="mode-btn" data-mode="training">📖 تدريب حر</button>
+        <button class="mode-btn active" data-mode="challenge"><span data-mp-icon="analytics" aria-hidden="true"></span> تحدٍّ</button>
+        <button class="mode-btn" data-mode="training"><span data-mp-icon="open-book" aria-hidden="true"></span> تدريب حر</button>
       </div>
       <div class="hud">
-        <span>⭐ <b id="score">0</b></span>
-        <span>✅ <b id="correct">0</b>/<b id="totalCases">0</b></span>
-        <span class="timer" id="timerWrap">⏱️ <b id="timerSec">45</b>ث
+        <span><span data-mp-icon="star" aria-hidden="true"></span> <b id="score">0</b></span>
+        <span><span data-mp-icon="success" aria-hidden="true"></span> <b id="correct">0</b>/<b id="totalCases">0</b></span>
+        <span class="timer" id="timerWrap"><span data-mp-icon="timer" aria-hidden="true"></span> <b id="timerSec">45</b>ث
           <span class="bar"><i id="timerFill"></i></span>
         </span>
       </div>
@@ -197,7 +196,7 @@
     <div class="grid">
       <div>
         <div class="card" style="margin-bottom:16px">
-          <h3>📚 تسجيلة MARC21 محل التحقيق <span id="caseMeta" style="color:#94a3b8;font-weight:400"></span></h3>
+          <h3><span data-mp-icon="catalog-record" aria-hidden="true"></span> تسجيلة MARC21 محل التحقيق <span id="caseMeta" style="color:#94a3b8;font-weight:400"></span></h3>
           <div id="recordBox"></div>
         </div>
 
@@ -208,7 +207,7 @@
             <div id="answerArea"></div>
             <div class="btn-row" id="actionRow">
               <button class="btn btn-primary" id="submitBtn">تحقق من الإجابة</button>
-              <button class="btn btn-ghost" id="hintBtn">💡 تلميح</button>
+              <button class="btn btn-ghost" id="hintBtn"><span data-mp-icon="info" aria-hidden="true"></span> تلميح</button>
             </div>
             <div id="hintBox" class="howto" style="display:none;margin-top:12px"></div>
             <div class="ml-fb" id="feedback"></div>
@@ -222,7 +221,7 @@
 
       <div>
         <div class="card" style="margin-bottom:16px">
-          <h3>🧭 كيف تحقق؟</h3>
+          <h3><span data-mp-icon="search" aria-hidden="true"></span> كيف تحقق؟</h3>
           <div class="howto">
             <b>1.</b> اقرأ التسجيلة بحقولها: الوسمة (رقم الحقل) ثم المؤشرين ثم الحقول الفرعية.<br>
             <b>2.</b> اتبع سؤال القضية — قد يُطلب منك المؤشرين، أو رقم الحقل، أو رمز حقل فرعي، أو إعادة بناء الحقل كاملًا.<br>
@@ -236,7 +235,7 @@
           </div>
         </div>
         <div class="card">
-          <h3>📌 الأدلة المجمعة</h3>
+          <h3><span data-mp-icon="catalog-record" aria-hidden="true"></span> الأدلة المجمعة</h3>
           <div id="evidence" style="display:flex;flex-wrap:wrap;gap:6px"></div>
           <div id="evidenceEmpty" style="font-size:12.5px;color:var(--muted)">لم تجمع أدلة بعد — كل إجابة صحيحة تضيف دليلًا.</div>
         </div>
@@ -252,6 +251,7 @@
   <script src="assets/learning.js"></script>
   <script src="assets/js/game-settings.js"></script>
   <script src="assets/js/game-modal.js"></script>
+  <script src="assets/js/icons.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
   <script src="assets/js/mp-experience.js"></script>
@@ -261,6 +261,7 @@
   <script src="data/howto.js"></script>
   <script src="shared/js/howto.js"></script>
   <script>
+    const uiIcon = (name) => window.MPIcons ? window.MPIcons.svg(name) : '';
     /* ============================================================
        بنك القضايا — قضايا MARC21 مراجعة وفق معايير مكتبة الكونجرس
        mode: indicators | subfield | tag | value | field | choice
@@ -1013,16 +1014,17 @@
       if (c.fix) {
         $('diffWrap').className = 'diff-wrap show';
         $('diffWrap').innerHTML = `
-          <div class="diff-title">🔴 التسجيلة قبل التصحيح (الحقل المخطئ محدد)</div>
+          <div class="diff-title"><span data-mp-icon="error" aria-hidden="true"></span> التسجيلة قبل التصحيح (الحقل المخطئ محدد)</div>
           <div>${renderRecord(c.record, 'bad')}</div>
-          <div class="diff-title">🟢 التسجيلة بعد التصحيح</div>
+          <div class="diff-title"><span data-mp-icon="success" aria-hidden="true"></span> التسجيلة بعد التصحيح</div>
           <div>${renderRecord(fixedRecord, 'fix')}</div>`;
+        if (window.MPIcons) window.MPIcons.mount($('diffWrap'));
       }
 
       $('submitBtn').style.display = 'none';
       $('hintBtn').style.display = 'none';
       $('nextRow').style.display = 'flex';
-      $('nextBtn').textContent = (state.idx + 1 >= state.queue.length) ? 'إظهار النتائج 🏁' : 'القضية التالية ←';
+      $('nextBtn').innerHTML = `${uiIcon(state.idx + 1 >= state.queue.length ? 'trophy' : 'next')} ${state.idx + 1 >= state.queue.length ? 'إظهار النتائج' : 'القضية التالية'}`;
       $('progFill').style.width = Math.round(((state.idx + 1) / state.queue.length) * 100) + '%';
     }
 
@@ -1032,7 +1034,7 @@
       $('evidenceEmpty').style.display = 'none';
       const tag = document.createElement('span');
       tag.style.cssText = 'background:rgba(232,192,106,.12);border:1px solid rgba(232,192,106,.4);color:#e8c06a;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:600';
-      tag.textContent = '📌 ' + text;
+      tag.innerHTML = `${uiIcon('catalog-record')} ${text}`;
       box.appendChild(tag);
     }
 
@@ -1131,7 +1133,7 @@
       box.style.display = 'block';
       state.hintsUsed++;
       const term = c.termId && ML.term(c.termId);
-      box.innerHTML = `💡 <b>تلميح:</b> ${term ? term.def : 'راجع المؤشرات والرموز الفرعية للحقل ' + c.tag + '.'}`;
+      box.innerHTML = `${uiIcon('info')} <b>تلميح:</b> ${term ? term.def : 'راجع المؤشرات والرموز الفرعية للحقل ' + c.tag + '.'}`;
       $('hintBtn').disabled = true;
     });
 
@@ -1140,7 +1142,7 @@
     // شرح تعليمي قبل البدء
     ML.tutorial({
       game: 'detective',
-      title: '🔍 محقق MARC21 — كيف تحقق؟',
+      title: 'محقق MARC21 — كيف تحقق؟',
       subtitle: 'بنك قضايا متدرج في الوصف الببليوغرافي وبنية مارك',
       goal: 'اكتشاف الخطأ في تسجيلة MARC21 وتصحيحه وفق قواعد MARC 21 وRDA.',
       rules: [
@@ -1165,14 +1167,14 @@
     MPGame.init({
       id: 'detective',
       title: 'محقق MARC21',
-      icon: '🔍',
+      icon: 'search',
       art: 'pics/Game Identity/Book Detective.png',
       field: 'الفهرسة الآلية',
       tagline: 'حقّق في تسجيلات مارك، اكتشف الخطأ، وصحّحه وفق القواعد.',
       intro: 'تسجيلة MARC21 على مكتبك وفيها خطأ واحد. اقرأ الحقول والمؤشرات، أجب، ثم اقرأ القاعدة والمرجع وشاهد التسجيلة بعد التصحيح.',
       tutorial: {
         game: 'detective',
-        title: '🔍 محقق MARC21 — كيف تحقق؟',
+        title: 'محقق MARC21 — كيف تحقق؟',
         subtitle: 'بنك قضايا متدرج في الوصف الببليوغرافي وبنية مارك',
         goal: 'اكتشاف الخطأ في تسجيلة MARC21 وتصحيحه وفق قواعد MARC 21 وRDA.',
         rules: [

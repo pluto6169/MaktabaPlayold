@@ -41,7 +41,18 @@
         .value-icon {
             font-size: 40px;
             margin-bottom: 12px;
+            color: var(--mp-cyan);
         }
+
+        .value-icon svg {
+            width: 40px;
+            height: 40px;
+            stroke-width: 1.7;
+        }
+
+        .value-card:nth-child(2) .value-icon { color: var(--mp-purple); }
+        .value-card:nth-child(3) .value-icon { color: var(--mp-yellow); }
+        .value-card:nth-child(4) .value-icon { color: var(--mp-rose); }
 
         .value-title {
             font-size: 18px;
@@ -105,7 +116,7 @@
             <h2 class="kicker" style="font-size: 20px;">رؤيتنا</h2>
             <div class="grid grid-2" style="margin-top: 10px;">
                 <div class="card">
-                    <h3 style="color: white; margin-bottom: 15px;">🎯 لماذا MaktabaPlay؟</h3>
+                    <h3 style="color: white; margin-bottom: 15px;"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#info"></use></svg> لماذا MaktabaPlay؟</h3>
                     <p class="lead" style="font-size: 16px;">
                         لأن المكتبات ليست مجرد أرفف كتب، بل عوالم مليئة بالقصص والمعرفة. أردنا بناء جسر بين التراث
                         والتقنية
@@ -114,7 +125,7 @@
                     </p>
                 </div>
                 <div class="card">
-                    <h3 style="color: white; margin-bottom: 15px;">✨ قيمنا</h3>
+                    <h3 style="color: white; margin-bottom: 15px;"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#quality"></use></svg> قيمنا</h3>
                     <p class="lead" style="font-size: 16px;">
                         • الإبداع في تقديم المحتوى التعليمي.<br>
                         • الدقة والمصداقية في المعلومات.<br>
@@ -128,22 +139,22 @@
         <!-- القيم بشكل بطاقات (اختياري) -->
         <div class="values-grid">
             <div class="value-card">
-                <div class="value-icon">📚</div>
+                <div class="value-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#book"></use></svg></div>
                 <div class="value-title">تراث حي</div>
                 <div class="value-desc">نقدم المخطوطات والكتب القديمة بأسلوب عصري.</div>
             </div>
             <div class="value-card">
-                <div class="value-icon">🧠</div>
+                <div class="value-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#analytics"></use></svg></div>
                 <div class="value-title">تفكير نقدي</div>
                 <div class="value-desc">ألعاب تحفز على التحليل والتدقيق.</div>
             </div>
             <div class="value-card">
-                <div class="value-icon">🤝</div>
+                <div class="value-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#staff"></use></svg></div>
                 <div class="value-title">مجتمع معرفي</div>
                 <div class="value-desc">نشجع التعاون بين المكتبيين والمبرمجين.</div>
             </div>
             <div class="value-card">
-                <div class="value-icon">🌍</div>
+                <div class="value-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#map"></use></svg></div>
                 <div class="value-title">عالمية عربية</div>
                 <div class="value-desc">نحتفي باللغة العربية والمحتوى المحلي.</div>
             </div>
@@ -176,7 +187,10 @@
     <!-- الفوتر الموحد -->
     <footer>
         <div class="footer-inner">
-            <div>© 2026 MaktabaPlay – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="32" height="32" loading="lazy" decoding="async" style="width:32px;height:32px;object-fit:contain">
+                <span><b>MaktabaPlay</b> · © 2026 – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</span>
+            </div>
             <div><a href="contact.html">اتصل بنا</a> · <a href="partners.html">شراكات</a></div>
         </div>
     </footer>

@@ -200,6 +200,13 @@
       margin-bottom: 22px;
     }
 
+    .traffic-start-icon .mp-icon {
+      width: 56px;
+      height: 56px;
+      color: var(--mp-rose);
+      stroke: currentColor;
+    }
+
     .btn-start {
       background: linear-gradient(135deg, var(--brand), var(--brand-2));
       border: none;
@@ -293,17 +300,17 @@
         <span class="hud-val" id="hudScore" style="color:var(--brand)">0</span>
       </div>
       <div class="hud-box">
-        <span class="hud-label">⏱ الوقت</span>
+        <span class="hud-label"><span data-mp-icon="timer" aria-hidden="true"></span> الوقت</span>
         <span class="hud-val" id="hudTime" style="color:var(--brand-2)">90</span>
       </div>
       <div class="hud-box">
-        <span class="hud-label">✅ موجَّهون</span>
+        <span class="hud-label"><span data-mp-icon="success" aria-hidden="true"></span> موجَّهون</span>
         <span class="hud-val" id="hudRouted" style="color:var(--accent2)">0</span>
       </div>
       <div class="hud-box anger-wrap">
         <div style="flex:1">
           <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-            <span style="color:var(--muted);font-size:12px;">😠 مؤشر الغضب</span>
+            <span style="color:var(--muted);font-size:12px;"><span data-mp-icon="warning" aria-hidden="true"></span> مؤشر الغضب</span>
             <span id="hudAnger" style="color:#ef4444;font-weight:700;font-size:12px;">0%</span>
           </div>
           <div class="anger-bar-bg">
@@ -317,7 +324,7 @@
       <canvas id="gameCanvas"></canvas>
 
       <div class="overlay" id="startScreen">
-        <div style="font-size:56px;margin-bottom:10px;">🏛️</div>
+        <div class="traffic-start-icon" style="margin-bottom:10px"><span data-mp-icon="library-building" aria-hidden="true"></span></div>
         <h2>موجّه المستفيدين</h2>
         <p>
           مستفيدون يدخلون المكتبة — كل واحد محتاج قسماً مختلفاً.<br>
@@ -325,15 +332,15 @@
             الصح</strong>.<br>
           لو تأخرت يرتفع <span style="color:#ef4444">مؤشر الغضب</span> وتخسر!
         </p>
-        <button class="btn-start" onclick="startGame()">▶ ابدأ اللعبة</button>
+        <button class="btn-start" onclick="startGame()">ابدأ اللعبة</button>
       </div>
 
       <div class="overlay hidden" id="gameOverScreen">
-        <div id="gameOverEmoji" style="font-size:60px;margin-bottom:10px;">😤</div>
+        <div id="gameOverEmoji" style="font-size:60px;margin-bottom:10px;"><span data-mp-icon="trophy" aria-hidden="true"></span></div>
         <h2 id="gameOverTitle">انتهت اللعبة!</h2>
         <p id="gameOverMsg"></p>
         <div style="font-size:44px;font-weight:800;color:var(--brand);margin-bottom:22px;" id="gameOverScore">0</div>
-        <button class="btn-start" onclick="resetGame()">🔄 العب مرة أخرى</button>
+        <button class="btn-start" onclick="resetGame()"><span data-mp-icon="next" aria-hidden="true"></span> العب مرة أخرى</button>
       </div>
     </div>
 
@@ -350,7 +357,7 @@
       <div class="legend-item">
         <div class="legend-dot" style="background:#5e3a1a"></div> إدارة الإعارة
       </div>
-      <div class="legend-item" style="color:#f59e0b">💡 اقرأ ما يقوله المستفيد وخمّن القسم الصح!</div>
+      <div class="legend-item" style="color:#f59e0b"><span data-mp-icon="info" aria-hidden="true"></span> اقرأ ما يقوله المستفيد وخمّن القسم الصح!</div>
     </div>
   </div>
 
@@ -366,6 +373,7 @@
   <script src="assets/learning.js"></script>
   <script src="assets/js/game-settings.js"></script>
   <script src="assets/js/game-modal.js"></script>
+  <script src="assets/js/icons.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
   <script src="assets/js/mp-experience.js"></script>
@@ -404,20 +412,20 @@
     /* ── Section zones (world coords) ── */
     const ZONES = [
       {
-        id: 'reading', label: 'قاعة الاطلاع', emoji: '📖', color: '#8B5E3C', glow: '#f59e0b',
-        x: 30, y: 70, w: 200, h: 210, accepts: ['book'], signIcon: '📚'
+        id: 'reading', label: 'قاعة الاطلاع', color: '#8B5E3C', glow: '#f59e0b',
+        x: 30, y: 70, w: 200, h: 210, accepts: ['book']
       },
       {
-        id: 'reference', label: 'قسم المراجع', emoji: '🔍', color: '#2d5a8e', glow: '#06b6d4',
-        x: 30, y: 330, w: 200, h: 210, accepts: ['search'], signIcon: '🗂️'
+        id: 'reference', label: 'قسم المراجع', color: '#2d5a8e', glow: '#06b6d4',
+        x: 30, y: 330, w: 200, h: 210, accepts: ['search']
       },
       {
-        id: 'digital', label: 'المعمل الرقمي', emoji: '💻', color: '#3d2a5e', glow: '#a855f7',
-        x: 730, y: 70, w: 200, h: 210, accepts: ['internet'], signIcon: '🖥️'
+        id: 'digital', label: 'المعمل الرقمي', color: '#3d2a5e', glow: '#a855f7',
+        x: 730, y: 70, w: 200, h: 210, accepts: ['internet']
       },
       {
-        id: 'lending', label: 'إدارة الإعارة', emoji: '🔄', color: '#5e3a1a', glow: '#f97316',
-        x: 730, y: 330, w: 200, h: 210, accepts: ['return'], signIcon: '🪪'
+        id: 'lending', label: 'إدارة الإعارة', color: '#5e3a1a', glow: '#f97316',
+        x: 730, y: 330, w: 200, h: 210, accepts: ['return']
       }
     ];
 
@@ -775,7 +783,8 @@
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.font = 'bold 11px Tajawal';
       ctx.textAlign = 'center';
-      ctx.fillText('ℹ️ الاستعلامات', cx, cy + 6);
+      drawServiceIcon(ctx, 'reference', cx - 31, cy - 5, 14);
+      ctx.fillText('الاستعلامات', cx + 7, cy + 6);
     }
 
     function drawCarpet(cx, cy, w, h) {
@@ -830,9 +839,12 @@
       // Arrow indicator
       const arrowBounce = Math.sin(tick * 0.08) * 4;
       ctx.fillStyle = 'rgba(34,197,94,0.7)';
-      ctx.font = '20px serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('⬇', CW / 2, ey - 12 + arrowBounce);
+      ctx.beginPath();
+      ctx.moveTo(CW / 2 - 7, ey - 17 + arrowBounce);
+      ctx.lineTo(CW / 2 + 7, ey - 17 + arrowBounce);
+      ctx.lineTo(CW / 2, ey - 7 + arrowBounce);
+      ctx.closePath();
+      ctx.fill();
     }
 
     /* ═══════════════════════════════════════
@@ -875,14 +887,44 @@
         ctx.beginPath(); roundRect(ctx, sx - 55, sy - 14, 110, 28, 6); ctx.stroke();
 
         ctx.fillStyle = '#fff8e7';
-        ctx.font = 'bold 13px Tajawal';
+        ctx.font = 'bold 11px Tajawal';
         ctx.textAlign = 'center';
-        ctx.fillText(z.signIcon + ' ' + z.label, sx, sy + 5);
+        drawServiceIcon(ctx, z.id, sx - 39, sy - 9, 17);
+        ctx.fillText(z.label, sx + 8, sy + 4);
 
         // (no hint ring)
 
         ctx.restore();
       });
+    }
+
+    function drawServiceIcon(context, type, x, y, size) {
+      context.save();
+      context.translate(x, y);
+      context.scale(size / 24, size / 24);
+      context.strokeStyle = '#fff8e7';
+      context.lineWidth = 2;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.beginPath();
+      if (type === 'reading') {
+        context.moveTo(12, 6); context.bezierCurveTo(9, 4, 6, 4, 3, 5); context.lineTo(3, 19);
+        context.bezierCurveTo(6, 18, 9, 18, 12, 20); context.bezierCurveTo(15, 18, 18, 18, 21, 19);
+        context.lineTo(21, 5); context.bezierCurveTo(18, 4, 15, 4, 12, 6); context.lineTo(12, 20);
+      } else if (type === 'reference') {
+        context.arc(10, 10, 6, 0, Math.PI * 2);
+        context.moveTo(14.5, 14.5); context.lineTo(21, 21);
+      } else if (type === 'digital') {
+        context.rect(3, 4, 18, 13); context.moveTo(8, 21); context.lineTo(16, 21);
+        context.moveTo(12, 17); context.lineTo(12, 21);
+      } else {
+        context.moveTo(20, 7); context.lineTo(20, 12); context.lineTo(15, 12);
+        context.moveTo(4, 17); context.lineTo(4, 12); context.lineTo(9, 12);
+        context.moveTo(6, 9); context.arc(12, 12, 7, Math.PI * 1.1, Math.PI * 1.85);
+        context.moveTo(18, 15); context.arc(12, 12, 7, Math.PI * .1, Math.PI * .85);
+      }
+      context.stroke();
+      context.restore();
     }
 
     function drawZoneDecor(z) {
@@ -936,9 +978,7 @@
         ctx.fillStyle = '#3d2a5e';
         ctx.fillRect(z.x + 145, midY - 8, 38, 22);
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.font = '9px Tajawal';
-        ctx.textAlign = 'center';
-        ctx.fillText('🗂️', z.x + 164, midY + 7);
+        drawServiceIcon(ctx, 'reference', z.x + 154, midY - 5, 19);
 
       } else if (z.id === 'digital') {
         // Computer desks
@@ -969,9 +1009,7 @@
           ctx.fillRect(cx2 + 22, cy2 + 2, 22, 3);
         });
         // WiFi sign
-        ctx.fillStyle = 'rgba(100,100,255,0.7)';
-        ctx.font = '18px serif'; ctx.textAlign = 'center';
-        ctx.fillText('📶', z.x + z.w / 2, z.y + 170);
+        drawServiceIcon(ctx, 'digital', z.x + z.w / 2 - 12, z.y + 154, 24);
 
       } else if (z.id === 'lending') {
         // Counter
@@ -997,9 +1035,7 @@
         ctx.fillStyle = '#1d6f42';
         ctx.fillRect(z.x + 80, midY - 28, 20, 16);
         // Barcode sign
-        ctx.fillStyle = 'rgba(255,200,100,0.7)';
-        ctx.font = '10px Tajawal'; ctx.textAlign = 'center';
-        ctx.fillText('🪪 فحص الإعارة', z.x + z.w / 2, z.y + 170);
+        drawServiceIcon(ctx, 'lending', z.x + z.w / 2 - 12, z.y + 154, 24);
       }
     }
 
@@ -1121,8 +1157,9 @@
         ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(0, -sz * 0.28, sz * 0.22, Math.PI + 0.3, -0.3); ctx.stroke();
         // Anger marks
-        ctx.font = `${sz}px serif`; ctx.textAlign = 'center';
-        ctx.fillText('💢', sz, -sz * 1.1);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sz * .58, -sz * 1.22); ctx.lineTo(sz * .68, -sz * 1.05); ctx.lineTo(sz * .82, -sz * 1.2);
+        ctx.moveTo(sz * .9, -sz * 1.18); ctx.lineTo(sz, -sz); ctx.lineTo(sz * 1.12, -sz * 1.16); ctx.stroke();
       }
 
       ctx.restore();

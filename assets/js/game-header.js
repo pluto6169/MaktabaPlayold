@@ -17,6 +17,10 @@
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
+  function icon(name, className) {
+    return window.MPIcons ? window.MPIcons.svg(name, { className: className || 'mp-icon' }) : '';
+  }
+
   function render(config) {
     const cfg = config || {};
     const root = location.pathname.includes('/games/') ? '../../' : '';
@@ -33,7 +37,6 @@
     host.setAttribute('role', 'banner');
 
     const title = esc(cfg.title || 'لعبة مكتبية');
-    const icon = esc(cfg.icon || '🎮');
     const tagline = esc(cfg.tagline || '');
     const levelText = esc(cfg.levelLabel || 'مستوى مبتدئ');
     const level = cfg.level || 1;
@@ -61,15 +64,15 @@
 
         <div class="mp-header__actions">
           <div id="authLinks"></div>
-          <button class="mp-icon-btn mp-menu-btn" id="mpMenuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+          <button class="mp-icon-btn mp-menu-btn" id="mpMenuBtn" aria-label="فتح القائمة" aria-expanded="false">${icon('menu')}</button>
           <a class="mp-back" href="${home}" title="العودة إلى مكتبة الألعاب">
-            <img class="mpx-iconimg" src="${root}pics/UI Illustrations/back.png" alt="" width="20" height="20" loading="lazy"><b>رجوع</b>
+            ${icon('back')}<b>رجوع</b>
           </a>
         </div>
       </div>
 
       <div class="mp-game-strip">
-        <div class="mp-game-strip__icon" aria-hidden="true">${cfg.art ? `<img src="${esc(cfg.art)}" alt="" loading="lazy" decoding="async">` : icon}</div>
+        <div class="mp-game-strip__icon" aria-hidden="true">${cfg.art ? `<img src="${esc(cfg.art)}" alt="" loading="lazy" decoding="async">` : icon('library-building')}</div>
         <div class="mp-game-strip__text">
           <div class="mp-game-strip__title">${title}
             <span class="mp-badge-level" data-level="${level}" id="mpLevelBadge">${levelText}</span>
@@ -78,11 +81,11 @@
         </div>
         <div class="mp-game-strip__spacer"></div>
         <div class="mp-game-strip__meta">
-          ${cfg.field ? `<span class="mp-chip mp-chip--violet">🏷️ ${esc(cfg.field)}</span>` : ''}
+          ${cfg.field ? `<span class="mp-chip mp-chip--violet">${icon('catalog-record')} ${esc(cfg.field)}</span>` : ''}
           <a class="mp-chip mp-chip--gold mp-xp-chip" id="mpXpChip" href="${learning}" hidden title="نقاط الخبرة على المنصة — تعلّمي">
-            ⚡ <b id="mpXpValue">0</b> XP · <span id="mpXpLevel">مستكشف مبتدئ</span>
+            ${icon('xp')} <b id="mpXpValue">0</b> XP · <span id="mpXpLevel">مستكشف مبتدئ</span>
           </a>
-          <span class="mp-chip mp-chip--cyan" id="mpBestChip" hidden>🏆 أفضل نتيجة: <b id="mpBestValue">0</b></span>
+          <span class="mp-chip mp-chip--cyan" id="mpBestChip" hidden>${icon('trophy')} أفضل نتيجة: <b id="mpBestValue">0</b></span>
         </div>
       </div>`;
 
@@ -92,7 +95,7 @@
       menu.addEventListener('click', () => {
         const open = nav.classList.toggle('is-open');
         menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-        menu.textContent = open ? '✕' : '☰';
+        menu.innerHTML = icon(open ? 'close' : 'menu');
       });
     }
 

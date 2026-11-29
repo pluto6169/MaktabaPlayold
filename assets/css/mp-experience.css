@@ -329,6 +329,44 @@
 }
 [data-mp-motion="reduced"] .mpx-music.is-playing .mpx-music-eq i { animation: none; height: 9px; }
 
+/* ── تحميل الصور وهياكل التحميل (Skeleton) ── */
+.mp-media {
+  position: relative;
+  background: linear-gradient(100deg, var(--mp-surface-2) 30%, var(--mp-surface-3) 50%, var(--mp-surface-2) 70%);
+  background-size: 220% 100%;
+  animation: mp-shimmer 1.4s linear infinite;
+}
+.mp-media > img {
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+.mp-media.is-ready {
+  background: none;
+  animation: none;
+}
+.mp-media.is-ready > img { opacity: 1; }
+@keyframes mp-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.mp-skel {
+  border-radius: var(--mp-r, 16px);
+  border: 1px solid var(--mp-line-soft);
+  background: linear-gradient(100deg, var(--mp-surface-2) 30%, var(--mp-surface-3) 50%, var(--mp-surface-2) 70%);
+  background-size: 220% 100%;
+  animation: mp-shimmer 1.4s linear infinite;
+}
+.mp-skel--card { min-height: 128px; }
+.mp-skel--stats { min-height: 96px; }
+.mp-skel+.mp-skel { margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-media, .mp-skel { animation: none; }
+}
+[data-mp-motion="reduced"] .mp-media,
+[data-mp-motion="reduced"] .mp-skel { animation: none; }
+
 /* ── زر بأيقونة أصلية ── */.mpx-iconimg {
   width: 20px;
   height: 20px;

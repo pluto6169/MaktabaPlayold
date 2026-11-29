@@ -131,6 +131,24 @@
       position: relative;
       flex-shrink: 0;
     }
+    .dice-face > .mp-icon {
+      width: 42px;
+      height: 42px;
+      color: var(--mp-yellow)
+    }
+    .dice-face .dice-result {
+      position: absolute;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--mp-text);
+      background: var(--mp-bg-2);
+      border: 1px solid var(--mp-line);
+      border-radius: 50%;
+      min-width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center
+    }
 
     #gameBoard {
       display: block;
@@ -228,6 +246,7 @@
     }
 
     .dice-face {
+      position: relative;
       width: 70px;
       height: 70px;
       background: linear-gradient(135deg, #1a2540, #0f1a30);
@@ -674,14 +693,14 @@
     <!-- BOARD -->
     <div class="board-container" id="boardContainer">
       <canvas id="gameBoard"></canvas>
-      <div class="player-token" id="playerToken"><span>🎓</span></div>
+      <div class="player-token" id="playerToken"><span data-mp-icon="level" aria-hidden="true"></span></div>
     </div>
 
     <!-- CONTROLS -->
     <aside class="controls">
       <!-- STATUS -->
       <div class="panel">
-        <div class="panel-title">📊 حالة اللعبة</div>
+        <div class="panel-title"><span data-mp-icon="analytics" aria-hidden="true"></span> حالة اللعبة</div>
         <div class="status-row">
           <div class="stat-box">
             <div class="stat-lbl">المربع الحالي</div>
@@ -704,21 +723,21 @@
 
       <!-- DICE -->
       <div class="panel">
-        <div class="panel-title">🎲 النرد</div>
+        <div class="panel-title"><span data-mp-icon="dice" aria-hidden="true"></span> النرد</div>
         <div class="dice-area">
-          <div class="dice-face" id="diceFace">🎲</div>
+          <div class="dice-face" id="diceFace"><span data-mp-icon="dice" aria-hidden="true"></span></div>
           <div class="dice-info" id="diceInfo">اضغط "رمية النرد" للبدء</div>
         </div>
         <div style="margin-top:12px;" class="btn-row">
-          <button class="btn btn-primary" id="rollBtn">🎲 رمية النرد</button>
-          <button class="btn btn-secondary" id="resetBtn">🔄 إعادة</button>
-          <button class="btn btn-secondary" id="modeToggle">📖 تدريب بلا مؤقت</button>
+          <button class="btn btn-primary" id="rollBtn"><span data-mp-icon="dice" aria-hidden="true"></span> رمية النرد</button>
+          <button class="btn btn-secondary" id="resetBtn"><span data-mp-icon="next" aria-hidden="true"></span> إعادة</button>
+          <button class="btn btn-secondary" id="modeToggle"><span data-mp-icon="open-book" aria-hidden="true"></span> تدريب بلا مؤقت</button>
         </div>
       </div>
 
       <!-- QUESTION -->
       <div class="panel q-panel" id="qPanel">
-        <div class="panel-title">❓ سؤال</div>
+        <div class="panel-title"><span data-mp-icon="help" aria-hidden="true"></span> سؤال</div>
         <span class="q-diff" id="qDiff"></span>
         <span class="q-cat" id="qCat"></span>
         <div class="q-text" id="qText"></div>
@@ -737,7 +756,7 @@
 
       <!-- LOG -->
       <div class="panel">
-        <div class="panel-title">📋 سجل الأحداث</div>
+        <div class="panel-title"><span data-mp-icon="catalog-record" aria-hidden="true"></span> سجل الأحداث</div>
         <div class="log-area" id="logArea"></div>
       </div>
     </aside>
@@ -757,14 +776,27 @@
   <script src="assets/ladder-questions.js"></script>
   <script src="assets/js/game-settings.js"></script>
   <script src="assets/js/game-modal.js"></script>
+  <script src="assets/js/icons.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/data/classification-index.js"></script>
+  <script src="assets/js/data/data-loader.js"></script>
+  <script src="assets/js/learning/anti-repeat.js"></script>
+  <script src="assets/js/learning/progress-engine.js"></script>
+  <script src="assets/js/learning/challenge-engine.js"></script>
+  <script src="assets/js/learning/challenge-templates.js"></script>
+  <script src="assets/js/game-adapters/classification-adapters.js"></script>
   <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="assets/js/background-music.js"></script>
   <script src="data/howto.js"></script>
   <script src="shared/js/howto.js"></script>
   <script>
+    const uiIcon = (name) => window.MPIcons ? window.MPIcons.svg(name) : '';
+    function renderDiceFace(value) {
+      const face = document.getElementById('diceFace');
+      face.innerHTML = `${uiIcon('dice')}<span class="dice-result">${value || '–'}</span>`;
+    }
     // =====================================================
     //  BOARD DATA — matching the real snake.jpg layout
     // =====================================================
@@ -807,9 +839,37 @@
       ['#fff', '#d32f2f', '#388e3c', '#1565c0', '#fbc02d', '#d32f2f', '#388e3c', '#fff', '#1565c0', '#388e3c']
     ];
 
-    // بنك الأسئلة المصنّف والمفسَّر (assets/ladder-questions.js)
-    const QUESTIONS = window.LADDER_BANK;
+    // الأسئلة تُولَّد عند الجلسة من طبقة البيانات (لا بنك ثابت وقت التشغيل)
+    const QUESTIONS = { easy: [], medium: [], hard: [] };
     const CAT_NAMES = window.LADDER_CATS || {};
+    let hydrating = null;
+    let contentError = '';
+
+    function questionCount() {
+      return QUESTIONS.easy.length + QUESTIONS.medium.length + QUESTIONS.hard.length;
+    }
+
+    function hydrateQuestions(force) {
+      if (hydrating) return hydrating;
+      if (!force && questionCount() > 0) return Promise.resolve(QUESTIONS);
+      if (!window.MPChallenge || !window.MPGameAdapters || !window.MPGameAdapters.ladder) {
+        contentError = 'طبقة توليد الأسئلة غير محمّلة';
+        return Promise.resolve(QUESTIONS);
+      }
+      hydrating = window.MPGameAdapters.ladder.build(24).then(buckets => {
+        QUESTIONS.easy = buckets.easy;
+        QUESTIONS.medium = buckets.medium;
+        QUESTIONS.hard = buckets.hard;
+        contentError = questionCount() ? '' : 'لا توجد بيانات تصنيف مؤهلة للتوليد بعد';
+        return QUESTIONS;
+      }).catch(err => {
+        contentError = err && (err.code === 'NO_CANDIDATES' || err.code === 'NO_TEMPLATES')
+          ? 'لا توجد بيانات تصنيف مؤهلة للتوليد بعد'
+          : 'تعذّر تحميل بيانات التصنيف';
+        return QUESTIONS;
+      }).then(result => { hydrating = null; return result; });
+      return hydrating;
+    }
 
     // =====================================================
     //  CANVAS BOARD RENDERER
@@ -1152,6 +1212,7 @@
     function pickQ(dice) {
       let bucket = dice <= 2 ? 'easy' : dice <= 4 ? 'medium' : 'hard';
       const arr = QUESTIONS[bucket];
+      if (!arr || !arr.length) return { q: null, bucket: bucket };
       const recent = recentQ[bucket] || [];
       const avail = arr.map((_, i) => i).filter(i => !recent.includes(i));
       let idx;
@@ -1169,6 +1230,11 @@
     let currentQ = null;
     let currentCorrect = 0;
     let trainMode = false;
+    function renderModeToggle() {
+      const button = document.getElementById('modeToggle');
+      if (!button) return;
+      button.innerHTML = `${uiIcon(trainMode ? 'classification' : 'open-book')} ${trainMode ? 'وضع المنافسة' : 'تدريب بلا مؤقت'}`;
+    }
 
     function shuffleOpts(a) {
       const b = a.slice();
@@ -1181,11 +1247,15 @@
 
     function showQuestion(dice) {
       const { q, bucket } = pickQ(dice);
+      if (!q) {
+        showToast(contentError || 'جارٍ تجهيز الأسئلة…');
+        return false;
+      }
       const diffText = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' }[bucket];
       const diffEl = document.getElementById('qDiff');
       diffEl.textContent = diffText;
       diffEl.className = 'q-diff ' + bucket;
-      document.getElementById('qCat').textContent = '📚 ' + (CAT_NAMES[q.cat] || '');
+      document.getElementById('qCat').innerHTML = `${uiIcon('book')} ${CAT_NAMES[q.cat] || ''}`;
       document.getElementById('qText').textContent = q.q;
       currentQ = q;
       currentCorrect = 0;
@@ -1249,6 +1319,14 @@
       else if (idx < 0) qTimeout++;
       else qWrong++;
       recordCategory(q.cat, isCorrect);
+      if (window.MPProgressEngine) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            gameId: 'ladder', challengeId: q.id || q.q, conceptIds: q.conceptIds || [],
+            correct: isCorrect, timeout: idx < 0, difficulty: 2
+          });
+        } catch (e) { }
+      }
       document.querySelectorAll('.ans-btn').forEach((b, i) => {
         b.disabled = true;
         if (i === correct) b.classList.add('correct');
@@ -1256,9 +1334,9 @@
       });
       const box = document.getElementById('qExplain');
       box.className = 'q-explain show ' + (isCorrect ? 'ok' : 'no');
-      box.innerHTML = `<div class="qe-verdict">${isCorrect ? '✅ إجابة صحيحة' : (idx < 0 ? '⏰ انتهى الوقت' : '❌ إجابة خاطئة')}</div>
+      box.innerHTML = `<div class="qe-verdict">${uiIcon(isCorrect ? 'success' : idx < 0 ? 'timer' : 'error')} ${isCorrect ? 'إجابة صحيحة' : (idx < 0 ? 'انتهى الوقت' : 'إجابة خاطئة')}</div>
         <div>${q.exp}</div>
-        <div class="qe-src">📚 ${q.src} · الإجابة الصحيحة: <strong style="color:#e2e8f0">${q.ans}</strong></div>`;
+        <div class="qe-src">${uiIcon('book')} ${q.src} · الإجابة الصحيحة: <strong style="color:#e2e8f0">${q.ans}</strong></div>`;
       addLog(isCorrect ? '✅ إجابة صحيحة' : '❌ ' + (idx < 0 ? 'انتهى الوقت' : 'إجابة خاطئة'), isCorrect ? 'good' : 'bad');
       if (!isCorrect && window.ML) {
         ML.review.add('ladder', { key: q.q, concept: (CAT_NAMES[q.cat] || '') + ' — ' + q.q, why: 'الصواب: ' + q.ans });
@@ -1322,10 +1400,16 @@
     // =====================================================
     //  DICE FACES
     // =====================================================
-    const DICE_EMOJI = ['🎲', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
     function rollDice() {
       if (gameOver) { showToast('اللعبة انتهت! أعد البدء'); return; }
       if (document.getElementById('qPanel').classList.contains('show')) return;
+      if (!questionCount()) {
+        addLog('⏳ جارٍ توليد أسئلة من بيانات التصنيف…', 'info');
+        hydrateQuestions(true).then(() => {
+          showToast(questionCount() ? 'الأسئلة جاهزة — ارمِ النرد' : (contentError || 'لا توجد أسئلة متاحة'));
+        });
+        return;
+      }
       if (skipTurn) { addLog('⚡ خسارة الدور', 'event'); skipTurn = false; showToast('⚡ خسارة الدور هذا!'); return; }
       turns++;
       updateStats();
@@ -1338,12 +1422,12 @@
       let count = 0;
       const anim = setInterval(() => {
         const r = Math.floor(Math.random() * 6) + 1;
-        face.textContent = DICE_EMOJI[r];
+        renderDiceFace(r);
         count++;
         if (count >= 8) {
           clearInterval(anim);
           currentDice = r;
-          face.textContent = DICE_EMOJI[r];
+          renderDiceFace(r);
           document.getElementById('diceInfo').textContent = `رميت ${r} — أجب على السؤال`;
           addLog(`🎲 نتيجة النرد: ${r}`, 'info');
           showQuestion(currentDice);
@@ -1375,9 +1459,10 @@
       qAsked = 0; qCorrect = 0; qWrong = 0; qTimeout = 0; conceptMap = {};
       currentDice = 0; gameOver = false; skipTurn = false;
       recentQ = { easy: [], medium: [], hard: [] };
+      hydrateQuestions();
       document.getElementById('rollBtn').disabled = false;
       document.getElementById('qPanel').classList.remove('show');
-      document.getElementById('diceFace').textContent = '🎲';
+      renderDiceFace('');
       document.getElementById('diceInfo').textContent = 'اضغط "رمية النرد" للبدء';
       updateTokenPosition();
       updateStats();
@@ -1391,7 +1476,7 @@
     document.getElementById('resetBtn').addEventListener('click', resetGame);
     document.getElementById('modeToggle').addEventListener('click', function () {
       trainMode = !trainMode;
-      this.textContent = trainMode ? '⚔️ وضع المنافسة' : '📖 تدريب بلا مؤقت';
+      renderModeToggle();
       if (window.ML) ML.toast(trainMode ? 'وضع التدريب: بلا مؤقت وبلا رجوع للخلف' : 'وضع المنافسة: مؤقت ورجوع عند الخطأ');
     });
     window.addEventListener('resize', () => { resizeBoard(); });
@@ -1402,7 +1487,7 @@
     MPGame.init({
       id: 'ladder',
       title: 'السلم والتصنيف',
-      icon: '🪜',
+      icon: 'classification',
       art: 'pics/Game Identity/Classification Ladder.png',
       field: 'التصنيف والخدمات',
       tagline: 'ارمِ النرد، أجب، واصعد السلم قبل أن يبتلعك ثعبان.',
@@ -1419,7 +1504,7 @@
       ],
       onPlay: function (opts) {
         trainMode = !!(opts && (opts.noTimer || opts.level === 1));
-        document.getElementById('modeToggle').textContent = trainMode ? '⚔️ وضع المنافسة' : '📖 تدريب بلا مؤقت';
+        renderModeToggle();
         resetGame();
       },
       onRestart: function () { resetGame(); }
@@ -1428,7 +1513,7 @@
     if (window.ML) {
       ML.tutorial({
         game: 'ladder',
-        title: '🎲 السلم والثعبان — تصنيف ومعرفة مكتبية',
+        title: 'السلم والثعبان — تصنيف ومعرفة مكتبية',
         subtitle: 'كل سؤال مصنّف بمجاله ومفسَّر بمرجعه العلمي',
         goal: 'الوصول إلى المربع 100 عبر الإجابة عن أسئلة في التصنيف والفهرسة والتكشيف والمخطوطات وخدمات المكتبات.',
         rules: [
@@ -1442,11 +1527,11 @@
         concepts: Object.values(window.LADDER_CATS || {}),
         onStart: function (opts) {
           trainMode = !!(opts && opts.noTimer);
-          document.getElementById('modeToggle').textContent = trainMode ? '⚔️ وضع المنافسة' : '📖 تدريب بلا مؤقت';
+          renderModeToggle();
         }
       });
       trainMode = ML.prefersNoTimer();
-      document.getElementById('modeToggle').textContent = trainMode ? '⚔️ وضع المنافسة' : '📖 تدريب بلا مؤقت';
+      renderModeToggle();
     }
   </script>
   <script>MPHowTo.init('ladder');</script>

@@ -40,3 +40,7 @@ temp/
 *.tmp
 
 .freebuff/
+
+# بيانات تصنيف ديوي الخاصة — حقوق المصدر غير محسومة، لا تُنشر
+data/private-classification/
+*.zip

@@ -1,0 +1,60 @@
+:root {
+  --mp-bg: #070c15;
+  --mp-bg-2: #0b1220;
+  --mp-surface: #0e1729;
+  --mp-surface-2: #121e33;
+  --mp-surface-3: #17253d;
+  --mp-line: #1e2b42;
+  --mp-line-soft: rgba(148, 163, 184, .16);
+
+  --mp-text: #e7eef9;
+  --mp-text-dim: #a8b8ce;
+  --mp-muted: #8496b0;
+
+  --mp-rose: #810d39;
+  --mp-rose-soft: rgba(129, 13, 57, .16);
+  --mp-yellow: #fbe4ae;
+  --mp-cyan: #06b6d4;
+  --mp-purple: #8b5cf6;
+  --mp-green: #22c55e;
+  --mp-red: #ef4444;
+  --mp-gold: var(--mp-yellow);
+  --mp-violet: var(--mp-purple);
+  --mp-danger: var(--mp-red);
+  --mp-success: var(--mp-green);
+  --mp-warn: #f59e0b;
+
+  --mp-grad: linear-gradient(135deg, var(--mp-cyan), var(--mp-purple));
+  --mp-grad-soft: linear-gradient(135deg, rgba(6, 182, 212, .12), rgba(139, 92, 246, .12));
+  --mp-grad-gold: linear-gradient(135deg, #fbe4ae, #d6aa54);
+
+  --mp-r-sm: 10px;
+  --mp-r: 16px;
+  --mp-r-lg: 22px;
+  --mp-r-xl: 28px;
+  --mp-r-pill: 999px;
+
+  --mp-shadow-sm: 0 6px 18px rgba(2, 6, 16, .35);
+  --mp-shadow: 0 18px 44px rgba(2, 6, 16, .5);
+  --mp-shadow-lg: 0 34px 90px rgba(2, 6, 16, .65);
+  --mp-glow: 0 0 0 1px rgba(6, 182, 212, .28), 0 0 24px rgba(6, 182, 212, .12);
+
+  --mp-header-h: 64px;
+  --mp-max: 1320px;
+  --mp-gap: 16px;
+  --mp-font: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  --mp-font-mono: 'Courier New', ui-monospace, monospace;
+}
+
+.mp-icon {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  flex: 0 0 auto;
+  vertical-align: -.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -184,7 +184,7 @@
     }
     levelEl.innerHTML = `<div class="mpx-levelup__card">
       <img class="mpx-levelup__art" src="${ART.ui.reward}" alt="" width="96" height="96" decoding="async">
-      <b>⭐ المستوى ${nf(info.level)}</b><span>${info.name || ''}</span>
+      <b>${window.MPIcons ? window.MPIcons.svg('level') : ''} المستوى ${nf(info.level)}</b><span>${info.name || ''}</span>
     </div>`;
     levelEl.classList.add('is-in');
     setTimeout(() => levelEl.classList.remove('is-in'), 1000);
@@ -310,7 +310,7 @@
     btn.className = 'mpx-sound';
     const sync = () => {
       const on = window.MPSettings.get().sound !== false;
-      btn.innerHTML = `<span aria-hidden="true">${on ? '🔊' : '🔇'}</span><b class="mpx-sound__txt">${on ? 'الصوت' : 'مكتوم'}</b>`;
+      btn.innerHTML = `<span aria-hidden="true">${window.MPIcons ? window.MPIcons.svg(on ? 'volume' : 'volume-muted') : ''}</span><b class="mpx-sound__txt">${on ? 'الصوت' : 'مكتوم'}</b>`;
       btn.title = on ? 'كتم المؤثرات الصوتية' : 'تشغيل المؤثرات الصوتية';
       btn.setAttribute('aria-label', btn.title);
       btn.setAttribute('aria-pressed', on ? 'false' : 'true');
@@ -526,9 +526,35 @@
     window.addEventListener('resize', () => { if (window.innerWidth > 780) set(false); });
   }
 
+  /* ── الصور: تحميل مؤجّل + هيكل تحميل حتى الجاهزية ── */
+  function initMedia(scope) {
+    const rootEl = scope || document;
+    const vh = window.innerHeight || 800;
+    rootEl.querySelectorAll('img').forEach(img => {
+      if (!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
+      if (!img.getAttribute('loading')) {
+        const top = img.getBoundingClientRect().top;
+        if (top > vh * 0.85) img.setAttribute('loading', 'lazy');
+      }
+    });
+    /* أغلفة الألعاب: خلفية Shimmer ثم ظهور ناعم عند اكتمال الصورة */
+    rootEl.querySelectorAll('.game-icon').forEach(box => {
+      const img = box.querySelector('img');
+      if (!img || box.classList.contains('mp-media')) return;
+      box.classList.add('mp-media');
+      const done = () => box.classList.add('is-ready');
+      if (img.complete && img.naturalWidth) done();
+      else {
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      }
+    });
+  }
+
   /* ── التهيئة ── */
   function boot() {
     initNavToggle();
+    initMedia(document);
     mountSoundButton();
     mountMusicButton();
     /* الواجهة تتبع حالة المحرّك الفعلية، لا نيّة التشغيل */
@@ -554,6 +580,7 @@
   else boot();
 
   window.MPX = {
+    initMedia: initMedia,
     ART: ART,
     art: art,
     badgeArt: badgeArt,

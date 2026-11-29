@@ -3,23 +3,24 @@
 
 /* استيراد الخط */
 @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap');
+@import url('./css/brand-tokens.css');
 
 /* ===== المتغيرات العامة ===== */
 :root {
-    --bg: #0b0f17;
-    --card-bg: #111827;
-    --muted: #6b7280;
-    --text: #e5e7eb;
-    --brand: #22c55e;
-    --brand-2: #06b6d4;
+    --bg: var(--mp-bg);
+    --card-bg: var(--mp-surface);
+    --muted: var(--mp-muted);
+    --text: var(--mp-text);
+    --brand: var(--mp-rose);
+    --brand-2: var(--mp-cyan);
     /* نداء أساسي من هوية العلامة (سماوي ↔ بنفسجي) — والأخضر يبقى لحالات النجاح */
     --cta-1: #67e8f9;
     --cta-2: #c4b5fd;
     --border: #1f2937;
-    --danger: #ef4444;
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --accent: #a78bfa;
+    --danger: var(--mp-red);
+    --success: var(--mp-green);
+    --warning: var(--mp-warn);
+    --accent: var(--mp-purple);
 
     --glass: rgba(255, 255, 255, 0.03);
     --glass-border: rgba(255, 255, 255, 0.06);
@@ -72,7 +73,7 @@ body {
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-weight: 800;
     letter-spacing: .3px;
     font-size: 1.4rem;

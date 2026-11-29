@@ -5,6 +5,10 @@
     const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const fmt = n => Math.round(n).toLocaleString('ar-EG');
+    const uiIcon = (value, className) => window.MPIcons ? window.MPIcons.resolve(value, className || 'mp-icon') : value;
+    const uiText = value => String(value)
+      .replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char])
+      .replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu, emoji => uiIcon(emoji));
 
     // ═══════════════════════════════════════════════════
     //  GAME STATE
@@ -193,12 +197,12 @@
     function renderLog() {
       const el = document.getElementById('live-log');
       const filtered = G.currentFilter === 'all' ? allLogs : allLogs.filter(l => l.type === G.currentFilter);
-      const typeIcon = { success: '✅', warning: '⚠️', danger: '🚨', info: '💡', purple: '🏅' };
+      const typeIcon = { success: 'check', warning: 'warning', danger: 'alert', info: 'bulb', purple: 'badge' };
       el.innerHTML = filtered.slice(0, 35).map(l => {
-        const icon = l.important ? '⚡' : typeIcon[l.type] || '•';
+        const icon = uiIcon(l.important ? 'xp' : typeIcon[l.type] || 'info');
         return `<div class="log-entry ${l.type}${l.important ? ' log-important' : ''}">
-      <span style="margin-left:5px;font-size:.75rem">${icon}</span>${l.msg}
-      <span class="log-time">🕐 ${l.time}</span>
+      <span style="margin-left:5px;font-size:.75rem">${icon}</span>${uiText(l.msg)}
+      <span class="log-time">${uiIcon('timer')} ${l.time}</span>
     </div>`;
       }).join('');
     }
@@ -210,10 +214,13 @@
       else G.monthlyExpense += amount;
     }
 
+    const TOAST_ICON = { success: 'check', warning: 'warning', error: 'alert', danger: 'alert', info: 'bulb' };
     function showToast(msg, type = 'info', dur = 3000) {
       const el = document.createElement('div');
       el.className = `toast ${type}`;
-      el.textContent = msg;
+      /* رمز الحالة صار أيقونة، والemoji المكرّر في أول النص يُزال */
+      const text = String(msg).replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+      el.innerHTML = `<span class="toast-ico">${uiIcon(TOAST_ICON[type] || 'info')}</span><span>${uiText(text)}</span>`;
       document.getElementById('toast-container').appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 320); }, dur);
     }
@@ -270,7 +277,7 @@
         if (netStatEl) netStatEl.style.borderColor = net > 0 ? 'rgba(34,197,94,.3)' : net < 0 ? 'rgba(239,68,68,.3)' : 'var(--border2)';
       }
       const tb = document.getElementById('map-time-badge');
-      if (tb) tb.textContent = `📅 يوم ${G.day} / شهر ${G.month}`;
+      if (tb) tb.innerHTML = `${uiIcon('📅')} يوم ${G.day} / شهر ${G.month}`;
       // Dynamic max: scales with level so bar stays meaningful throughout the game
       const budgetMax = G.level === 1 ? 20000 : G.level === 2 ? 80000 : G.level === 3 ? 200000 : 400000;
       const budgetPct = clamp(G.budget / budgetMax * 100, 0, 100);
@@ -345,22 +352,22 @@
           div.classList.add('map-occupied', 'room-corridor');
         } else if (placed === 'entrance' || fixed === 'entrance') {
           div.classList.add('map-occupied', 'room-entrance');
-          div.innerHTML = `<span class="room-icon">🚪</span><span class="room-label" style="color:#86efac">مدخل</span>`;
+          div.innerHTML = `<span class="room-icon">${uiIcon('🚪')}</span><span class="room-label" style="color:#86efac">مدخل</span>`;
         } else if (placed && SECTIONS[placed]) {
           const s = SECTIONS[placed];
           div.classList.add('map-occupied', `room-${placed}`);
           // Check if this section contributes to an adjacency bonus
           const hasBonus = bonuses.some(b => b.sections && b.sections.includes(placed));
           if (hasBonus) div.style.outline = '2px solid rgba(34,197,94,.55)';
-          const staffHere = STAFF_DEF.filter(st => G.staff[st.id] && st.desk === placed).map(st => `<span style="font-size:.65rem;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))">${st.emoji}</span>`).join('');
+          const staffHere = STAFF_DEF.filter(st => G.staff[st.id] && st.desk === placed).map(st => `<span style="font-size:.65rem;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))">${uiIcon(st.emoji)}</span>`).join('');
           const deco = ROOM_DECO[placed] || '';
           const bonusTag = hasBonus ? `<span style="position:absolute;top:1px;left:1px;font-size:.42rem;background:rgba(34,197,94,.25);border-radius:3px;padding:0 2px;z-index:4;color:#86efac">✨</span>` : '';
-          div.innerHTML = `${deco}${bonusTag}<span class="room-icon" style="position:relative;z-index:3">${s.icon}</span><span class="room-label" style="color:${s.color};font-size:.36rem;position:relative;z-index:3">${s.name}</span>${staffHere ? `<span style="display:flex;gap:1px;position:relative;z-index:3;margin-top:1px">${staffHere}</span>` : ''}`;
+          div.innerHTML = `${deco}${bonusTag}<span class="room-icon" style="position:relative;z-index:3">${uiIcon(s.icon)}</span><span class="room-label" style="color:${s.color};font-size:.36rem;position:relative;z-index:3">${s.name}</span>${staffHere ? `<span style="display:flex;gap:1px;position:relative;z-index:3;margin-top:1px">${staffHere}</span>` : ''}`;
           const tip = document.createElement('div');
           tip.className = 'map-tooltip';
           const staffPresent = STAFF_DEF.filter(st => G.staff[st.id] && st.desk === placed);
           const bonusDetail = bonuses.filter(b => b.sections && b.sections.includes(placed)).map(b => `✨ ${b.msg}`).join('<br>');
-          tip.innerHTML = `<b>${s.icon} ${s.name}</b><br>${s.desc}${staffPresent.length ? '<br>' + staffPresent.map(st => st.icon + ' ' + st.name).join(', ') : ''}${bonusDetail ? '<br><span style="color:#86efac">' + bonusDetail + '</span>' : ''}`;
+          tip.innerHTML = `<b>${uiIcon(s.icon)} ${s.name}</b><br>${s.desc}${staffPresent.length ? '<br>' + staffPresent.map(st => uiIcon(st.icon) + ' ' + st.name).join(', ') : ''}${bonusDetail ? '<br><span style="color:#86efac">' + bonusDetail + '</span>' : ''}`;
           div.appendChild(tip);
         } else {
           if (G.selectedSection) div.classList.add('build-target');
@@ -406,7 +413,7 @@
       document.getElementById('mib-sec').textContent = sections.size;
       document.getElementById('mib-staff').textContent = hiredCount;
       document.getElementById('mib-manu').innerHTML = G.mapCells.includes('manuscript')
-        ? (manuOk ? '<span style="color:var(--brand)">✅ فعّالة</span>' : '<span style="color:var(--danger)">⚠️ بلا أمين</span>')
+        ? (manuOk ? `<span style="color:var(--brand)">${uiIcon('✅')} فعّالة</span>` : `<span style="color:var(--danger)">${uiIcon('⚠️')} بلا أمين</span>`)
         : '<span style="color:var(--muted)">–</span>';
     }
 
@@ -423,7 +430,7 @@
         { color: '#5c2d0a', label: '🗄️ أرشيف' },
         { color: '#5c1010', label: '🏢 إدارة' },
       ];
-      el.innerHTML = items.map(it => `<div class="leg-item"><div class="leg-dot" style="background:${it.color};border-radius:1px;border:1px solid rgba(255,255,255,.15)"></div>${it.label}</div>`).join('');
+      el.innerHTML = items.map(it => `<div class="leg-item"><div class="leg-dot" style="background:${it.color};border-radius:1px;border:1px solid rgba(255,255,255,.15)"></div>${uiText(it.label)}</div>`).join('');
     }
 
     function renderMSBSidebar() {
@@ -438,9 +445,9 @@
         else if (!canAfford) div.classList.add('msb-locked');
         if (G.selectedSection === key) div.classList.add('msb-selected');
         let tag = '';
-        if (placed && key !== 'study') tag = `<span class="msb-tag msb-tag-placed">✅ مركّب</span>`;
-        else if (s.requires) tag = `<span class="msb-tag msb-tag-lock">🔒 يتطلب أمين</span>`;
-        div.innerHTML = `<div class="msb-icon">${s.icon}</div><div class="msb-name">${s.name}</div><div class="msb-cost">${s.cost > 0 ? fmt(s.cost) + ' ج' : 'مجاناً'}</div>${tag}`;
+        if (placed && key !== 'study') tag = `<span class="msb-tag msb-tag-placed">${uiIcon('✅')} مركّب</span>`;
+        else if (s.requires) tag = `<span class="msb-tag msb-tag-lock">${uiIcon('🔒')} يتطلب أمين</span>`;
+        div.innerHTML = `<div class="msb-icon">${uiIcon(s.icon)}</div><div class="msb-name">${s.name}</div><div class="msb-cost">${s.cost > 0 ? fmt(s.cost) + ' ج' : 'مجاناً'}</div>${tag}`;
         if ((!placed || key === 'study') && canAfford) {
           div.addEventListener('click', () => {
             G.selectedSection = (G.selectedSection === key) ? null : key;
@@ -457,8 +464,8 @@
 
     function renderPenaltyBox(penalties, bonuses) {
       const box = document.getElementById('penalty-box');
-      box.innerHTML = bonuses.map(b => `<div class="bonus-line">✅ ${b.msg}</div>`).join('') +
-        penalties.map(p => `<div class="penalty-line">⚠️ ${p.msg}</div>`).join('');
+      box.innerHTML = bonuses.map(b => `<div class="bonus-line">${uiIcon('✅')} ${b.msg}</div>`).join('') +
+        penalties.map(p => `<div class="penalty-line">${uiIcon('⚠️')} ${p.msg}</div>`).join('');
     }
 
     function calcPenaltiesAndBonuses() {
@@ -656,7 +663,7 @@
         const morale = G.staffMorale[s.id];
         const loc = hired ? (G.mapCells.includes(s.desk) ? SECTIONS[s.desk]?.name : G.mapCells.includes(s.deskFallback) ? SECTIONS[s.deskFallback]?.name : 'جوّال') : null;
         return `<div style="background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:10px;display:flex;align-items:center;gap:8px">
-      <div style="font-size:1.4rem">${s.icon}</div>
+      <div style="font-size:1.4rem">${uiIcon(s.icon)}</div>
       <div style="flex:1">
         <div style="font-size:.72rem;font-weight:700">${s.name}</div>
         ${hired && loc ? `<div class="sc-location"><span class="loc-dot"></span>${loc}</div>` : ''}
@@ -679,18 +686,18 @@
         const deskLabel = SECTIONS[s.desk]?.name || 'جوّال';
         card.innerHTML = `
       <div class="sc-badge ${hired ? 'hired' : 'avail'}">${hired ? 'موظف حالياً' : 'متاح'}</div>
-      <div class="sc-icon">${s.icon}</div>
+      <div class="sc-icon">${uiIcon(s.icon)}</div>
       <div class="sc-name">${s.name}</div>
-      <div class="sc-role">🏛️ ${s.role}</div>
+      <div class="sc-role">${uiIcon('library-building')} ${s.role}</div>
       ${hired ? `<div class="sc-location"><span class="loc-dot"></span>مكتبه في: ${deskLabel}</div>` : ''}
       <div class="sc-skills">${s.skills.map(sk => `<span class="skill-tag">${sk}</span>`).join('')}</div>
-      <div class="sc-salary">💰 الراتب: ${fmt(effSal)} ج/شهر${G.level > 1 ? ` (×${salMult.toFixed(2)})` : ''}</div>
-      <div class="sc-effect">📈 ${s.effect}</div>
+      <div class="sc-salary">${uiIcon('budget')} الراتب: ${fmt(effSal)} ج/شهر${G.level > 1 ? ` (×${salMult.toFixed(2)})` : ''}</div>
+      <div class="sc-effect">${uiIcon('analytics')} ${s.effect}</div>
       <div class="sc-morale">
         <div style="display:flex;justify-content:space-between;font-size:.65rem"><span style="color:var(--muted)">المعنوية</span><span style="color:${morale > 60 ? 'var(--brand)' : morale > 35 ? 'var(--warn)' : 'var(--danger)'}">${morale}%</span></div>
         <div class="sc-morale-bar"><div class="sc-morale-fill" style="width:${morale}%;background:${morale > 60 ? 'var(--brand)' : morale > 35 ? 'var(--warn)' : 'var(--danger)'}"></div></div>
       </div>
-      <button class="sc-btn ${hired ? 'fire' : 'hire'}" data-id="${s.id}">${hired ? '🚫 إنهاء الخدمة' : '✅ توظيف الآن'}</button>
+      <button class="sc-btn ${hired ? 'fire' : 'hire'}" data-id="${s.id}">${hired ? uiIcon('lock') + ' إنهاء الخدمة' : uiIcon('check') + ' توظيف الآن'}</button>
     `;
         card.querySelector('button').addEventListener('click', () => {
           if (!hired) {
@@ -730,24 +737,24 @@
         const card = document.createElement('div');
         card.className = 'acq-card';
         let reqHTML = '';
-        if (!levelOk) reqHTML += `<div class="acq-req unmet">🔒 يتطلب المستوى ${item.reqLevel}</div>`;
-        else if (!sectionOk) reqHTML += `<div class="acq-req unmet">⚠️ يتطلب: ${SECTIONS[item.reqSection]?.name}</div>`;
-        else if (!staffOk) reqHTML += `<div class="acq-req unmet">👤 يتطلب: ${STAFF_DEF.find(d => d.id === item.reqStaff)?.name}</div>`;
-        else reqHTML += `<div class="acq-req met">✅ متاح للاقتناء</div>`;
+        if (!levelOk) reqHTML += `<div class="acq-req unmet">${uiIcon('lock')} يتطلب المستوى ${item.reqLevel}</div>`;
+        else if (!sectionOk) reqHTML += `<div class="acq-req unmet">${uiIcon('warning')} يتطلب: ${SECTIONS[item.reqSection]?.name}</div>`;
+        else if (!staffOk) reqHTML += `<div class="acq-req unmet">${uiIcon('visitor')} يتطلب: ${STAFF_DEF.find(d => d.id === item.reqStaff)?.name}</div>`;
+        else reqHTML += `<div class="acq-req met">${uiIcon('check')} متاح للاقتناء</div>`;
         if (!levelOk) card.innerHTML = `<div class="acq-level-lock">المستوى ${item.reqLevel}+</div>`;
         card.innerHTML += `
-      <div class="acq-icon">${item.icon}</div>
+      <div class="acq-icon">${uiIcon(item.icon)}</div>
       <div class="acq-name">${item.name}</div>
       <div class="acq-desc">${item.desc}</div>
       <div class="acq-stats">
-        ${item.collAdd > 0 ? `<span class="acq-stat cyan">📦 +${item.collAdd} وعاء</span>` : ''}
-        ${item.qualAdd > 0 ? `<span class="acq-stat green">🎯 +${item.qualAdd}% جودة</span>` : ''}
-        ${item.satAdd > 0 ? `<span class="acq-stat gold">😊 +${item.satAdd}% رضا</span>` : ''}
+        ${item.collAdd > 0 ? `<span class="acq-stat cyan">${uiIcon('collection')} +${item.collAdd} وعاء</span>` : ''}
+        ${item.qualAdd > 0 ? `<span class="acq-stat green">${uiIcon('target')} +${item.qualAdd}% جودة</span>` : ''}
+        ${item.satAdd > 0 ? `<span class="acq-stat gold">${uiIcon('smile')} +${item.satAdd}% رضا</span>` : ''}
       </div>
       ${reqHTML}
-      <div class="acq-price">💰 ${fmt(item.cost)} جنيه</div>
+      <div class="acq-price">${uiIcon('coin')} ${fmt(item.cost)} جنيه</div>
       <div class="acq-count">اقتُني ${count} ${count === 0 ? 'مرة' : count < 3 ? 'مرات' : 'مرات'}</div>
-      <button class="acq-btn" ${!canBuy ? 'disabled' : ''} data-id="${item.id}">${canBuy ? 'اقتناء الآن ✅' : (!canAfford ? 'لا تكفي الميزانية' : 'غير متاح حالياً')}</button>
+      <button class="acq-btn" ${!canBuy ? 'disabled' : ''} data-id="${item.id}">${canBuy ? uiIcon('check') + ' اقتناء الآن' : (!canAfford ? 'لا تكفي الميزانية' : 'غير متاح حالياً')}</button>
     `;
         card.querySelector('button').addEventListener('click', () => {
           if (!canBuy) { if (window.MPSfx) window.MPSfx.feedback('wrong'); return; }
@@ -806,7 +813,7 @@
       else if (avg >= 40) { stars = 2; label = 'مقبول – أداء دون المأمول'; color = '#f97316'; }
       else { stars = 1; label = 'ضعيف – خطر إغلاق وشيك'; color = 'var(--danger)'; }
       document.getElementById('analytics-rating').innerHTML = `
-    <div style="font-size:1.5rem;margin-bottom:5px">${'⭐'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+    <div class="rating-stars" aria-label="${stars} من 5">${uiIcon('star-filled').repeat(stars)}${uiIcon('star-outline').repeat(5 - stars)}</div>
     <div style="font-size:.78rem;font-weight:800;color:${color}">${label}</div>
     <div style="font-size:.65rem;color:var(--muted);margin-top:3px">متوسط رضا + جودة: ${Math.round(avg)}%</div>`;
 
@@ -866,7 +873,7 @@
       if (pool.length === 0) pool = CRISES;
       const c = pool[rand(0, pool.length - 1)];
       G.crisisActive = true;
-      document.getElementById('modal-icon').textContent = c.icon;
+      document.getElementById('modal-icon').innerHTML = uiIcon(c.icon);
       document.getElementById('modal-severity').className = `modal-severity ${c.severity}`;
       document.getElementById('modal-severity').textContent = c.severityLabel;
       document.getElementById('modal-title').textContent = c.title;
@@ -983,34 +990,34 @@
       ov.style.opacity = '1'; ov.style.pointerEvents = 'all';
 
       const lname = G.libraryName || 'مكتبتك';
-      document.getElementById('win-title').textContent = `🏆 مبروك! "${lname}" وصلت لأعلى مستوى!`;
+      document.getElementById('win-title').innerHTML = `${uiIcon('🏆')} مبروك! "${uiText(lname)}" وصلت لأعلى مستوى!`;
       document.getElementById('win-subtitle').textContent =
         `أتممت بناء المكتبة الوطنية الضخمة في ${G.month - 1} شهراً · ${G.year}`;
 
       document.getElementById('win-stats').innerHTML = `
     <div style="background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center">
       <div style="font-size:1.4rem;font-weight:800;color:var(--warn)">${fmt(G.score)}</div>
-      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">⭐ النقاط النهائية</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">${uiIcon('⭐')} النقاط النهائية</div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center">
       <div style="font-size:1.4rem;font-weight:800;color:var(--brand)">${G.totalServiced}</div>
-      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">👣 مستفيد خُدم</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">${uiIcon('👣')} مستفيد خُدم</div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center">
       <div style="font-size:1.4rem;font-weight:800;color:var(--accent)">${fmt(G.collections)}</div>
-      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">📚 وعاء في المجموعات</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">${uiIcon('📚')} وعاء في المجموعات</div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center">
       <div style="font-size:1.4rem;font-weight:800;color:var(--accent)">${Math.round(G.satisfaction)}%</div>
-      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">😊 رضا المستفيدين</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">${uiIcon('😊')} رضا المستفيدين</div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center">
       <div style="font-size:1.4rem;font-weight:800;color:var(--brand)">${Math.round(G.quality)}%</div>
-      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">📋 جودة الفهرسة</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">${uiIcon('📋')} جودة الفهرسة</div>
     </div>
     <div style="background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;text-align:center">
       <div style="font-size:1.4rem;font-weight:800;color:var(--purple)">${Object.values(G.achievements).filter(Boolean).length}</div>
-      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">🏅 إنجاز محقق</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:2px">${uiIcon('🏅')} إنجاز محقق</div>
     </div>`;
 
       // Rating based on score
@@ -1024,15 +1031,15 @@
     <div style="font-size:2.5rem;font-weight:800;color:${ratingColor};margin-bottom:4px">تقييم: ${rating}</div>
     <div>${ratingDesc}</div>
     <div style="margin-top:8px;font-size:.72rem">
-      ${G.score >= 15000 ? '' : '💡 لتحقيق S: ارفع النقاط فوق 15,000 بالاقتناء المبكر وإدارة الأزمات بالخيار الأفضل'}
+      ${G.score >= 15000 ? '' : `${uiIcon('💡')} لتحقيق S: ارفع النقاط فوق 15,000 بالاقتناء المبكر وإدارة الأزمات بالخيار الأفضل`}
     </div>`;
 
       // Confetti-like emoji burst
       const emojis = ['🎉', '⭐', '🏆', '📚', '✨', '🎊', '📖', '🌟'];
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 12); i++) {
         setTimeout(() => {
           const el = document.createElement('div');
-          el.textContent = emojis[rand(0, emojis.length - 1)];
+          el.innerHTML = uiIcon(emojis[rand(0, emojis.length - 1)]);
           el.style.cssText = `position:fixed;font-size:${rand(16, 28)}px;left:${rand(5, 95)}vw;top:-30px;z-index:600;pointer-events:none;transition:top 2.5s ease,opacity 2s ease;opacity:1`;
           document.body.appendChild(el);
           setTimeout(() => { el.style.top = '110vh'; el.style.opacity = '0'; }, 50);
@@ -1060,9 +1067,9 @@
       if (!req || G.level >= 4) return;
       if (G.budget >= req.budget && G.satisfaction >= req.satisfaction && G.quality >= req.quality) {
         G.level++;
-        document.getElementById('lu-title').textContent = '🎓 ترقية للمستوى ' + G.level + '!';
+        document.getElementById('lu-title').innerHTML = `${uiIcon('🎓')} ترقية للمستوى ${G.level}!`;
         document.getElementById('lu-sub').textContent = G.levelNames[G.level - 1];
-        document.getElementById('lu-perks').innerHTML = G.levelPerks[G.level - 1].map(p => `<div class="lu-perk">✅ ${p}</div>`).join('');
+        document.getElementById('lu-perks').innerHTML = G.levelPerks[G.level - 1].map(p => `<div class="lu-perk">${uiIcon('✅')} ${p}</div>`).join('');
         document.getElementById('levelup-overlay').classList.add('active');
         if (G.level === 2) { G.budget += 5000; G.achievements.level2 = true; unlockAchievement('🎓', 'المستوى 2'); }
         if (G.level === 3) { G.achievements.level3 = true; unlockAchievement('🏛️', 'المستوى 3'); }
@@ -1188,7 +1195,7 @@
       // Build post-mortem: what led to this loss
       const postMortem = [];
       if (reason === 'bankrupt') {
-        document.getElementById('go-title').textContent = '💔 إفلاس المكتبة!';
+        document.getElementById('go-title').innerHTML = `${uiIcon('💔')} إفلاس المكتبة!`;
         document.getElementById('go-sub').textContent = 'الميزانية وصلت للصفر';
         if (!G.mapCells.includes('loan')) postMortem.push('❌ لم تُركّب قسم الإعارة — مصدر الدخل الرئيسي');
         if (Object.values(G.staff).filter(Boolean).length === 0) postMortem.push('❌ لا موظفين — الرواتب مش الأزمة، بل غياب الإيراد');
@@ -1196,7 +1203,7 @@
         if (totalSalary > G.monthlyIncome) postMortem.push(`⚠️ الرواتب (${fmt(totalSalary)} ج) أكبر من إيراد الشهر (${fmt(G.monthlyIncome)} ج)`);
         postMortem.push('💡 في المرة الجاية: ابدأ بقسم الإعارة فوراً قبل أي إنفاق آخر');
       } else {
-        document.getElementById('go-title').textContent = '😞 انهيار الخدمة!';
+        document.getElementById('go-title').innerHTML = `${uiIcon('😞')} انهيار الخدمة!`;
         document.getElementById('go-sub').textContent = 'رضا المستفيدين انهار تحت 10%';
         if (G.mapCells.includes('manuscript') && !G.staff.archivist) postMortem.push('❌ قاعة مخطوطات بدون أمين خصمت رضا كل شهر');
         if (!G.staff.reference) postMortem.push('⚠️ لا أخصائي مرجعي — الرضا لم يرتفع تلقائياً');
@@ -1260,7 +1267,7 @@
     }
     function renderAchievements() {
       document.getElementById('achievements-bar').innerHTML = ACHIEVEMENTS.map(a => `
-    <div class="ach-badge ${G.achievements[a.id] ? 'earned' : ''}">${a.icon} ${a.label}</div>`).join('');
+    <div class="ach-badge ${G.achievements[a.id] ? 'earned' : ''}">${uiIcon(a.icon)} ${a.label}</div>`).join('');
     }
 
     // ═══════════════════════════════════════════════════
@@ -1295,14 +1302,14 @@
       const pending = QUESTS.filter(q => !q.done);
       const done = QUESTS.filter(q => q.done).length;
       el.innerHTML = `<div style="font-size:.68rem;font-weight:700;color:var(--accent);margin-bottom:6px;display:flex;justify-content:space-between">
-    <span>🎯 المهام الجارية</span><span style="color:var(--brand)">${done}/${QUESTS.length}</span></div>
+    <span>${uiIcon('🎯')} المهام الجارية</span><span style="color:var(--brand)">${done}/${QUESTS.length}</span></div>
   ${pending.slice(0, 3).map(q => `
     <div style="background:var(--card2);border:1px solid var(--border2);border-radius:6px;padding:7px 9px;margin-bottom:5px">
-      <div style="font-size:.68rem;font-weight:700">${q.icon} ${q.title}</div>
+      <div style="font-size:.68rem;font-weight:700">${uiIcon(q.icon)} ${q.title}</div>
       <div style="font-size:.62rem;color:var(--muted);margin-top:1px">${q.desc}</div>
-      <div style="font-size:.58rem;color:var(--warn);margin-top:2px">${q.reward.budget ? '💰 +' + fmt(q.reward.budget) + ' ج ' : ''} ${q.reward.score ? '⭐ +' + q.reward.score + ' نقطة' : ''}</div>
+      <div style="font-size:.58rem;color:var(--warn);margin-top:2px">${q.reward.budget ? uiIcon('💰') + ' +' + fmt(q.reward.budget) + ' ج ' : ''} ${q.reward.score ? uiIcon('⭐') + ' +' + q.reward.score + ' نقطة' : ''}</div>
     </div>`).join('')}
-  ${!pending.length ? '<div style="color:var(--brand);font-size:.72rem;text-align:center">🏆 جميع المهام مكتملة!</div>' : ''}`;
+  ${!pending.length ? `<div style="color:var(--brand);font-size:.72rem;text-align:center">${uiIcon('🏆')} جميع المهام مكتملة!</div>` : ''}`;
       renderNowTask();
       updateQuestsBadge();
     }
@@ -1317,19 +1324,19 @@
       if (!pending.length) {
         banner.style.background = 'rgba(34,197,94,.06)';
         banner.style.borderColor = 'rgba(34,197,94,.25)';
-        textEl.textContent = '🏆 أحسنت! جميع المهام مكتملة';
+        textEl.innerHTML = `${uiIcon('🏆')} أحسنت! جميع المهام مكتملة`;
         rewardEl.textContent = '';
         badgeEl.textContent = 'مكتمل';
         return;
       }
       const q = pending[0];
-      textEl.textContent = q.icon + ' ' + q.title + ' — ' + q.desc;
+      textEl.innerHTML = uiIcon(q.icon) + ' ' + q.title + ' — ' + q.desc;
       const rew = [];
-      if (q.reward.budget) rew.push('💰 +' + fmt(q.reward.budget) + ' ج');
-      if (q.reward.quality) rew.push('📈 +' + q.reward.quality + '% جودة');
-      if (q.reward.satisfaction) rew.push('😊 +' + q.reward.satisfaction + '% رضا');
-      if (q.reward.score) rew.push('⭐ +' + q.reward.score);
-      rewardEl.textContent = 'المكافأة: ' + rew.join(' · ');
+      if (q.reward.budget) rew.push(uiIcon('💰') + ' +' + fmt(q.reward.budget) + ' ج');
+      if (q.reward.quality) rew.push(uiIcon('📈') + ' +' + q.reward.quality + '% جودة');
+      if (q.reward.satisfaction) rew.push(uiIcon('😊') + ' +' + q.reward.satisfaction + '% رضا');
+      if (q.reward.score) rew.push(uiIcon('⭐') + ' +' + q.reward.score);
+      rewardEl.innerHTML = 'المكافأة: ' + rew.join(' · ');
       const done = QUESTS.filter(q => q.done).length;
       badgeEl.textContent = done + '/' + QUESTS.length + ' مهمة';
     }
@@ -1351,10 +1358,10 @@
         { icon: '📚', label: 'إدارة المجموعة', value: fmt(G.collections), color: 'var(--purple)' },
         { icon: '👣', label: 'مستفيدون خُدموا', value: fmt(G.totalServiced), color: 'var(--text)' }
       ];
-      el.innerHTML = `<div style="font-size:.68rem;font-weight:700;color:var(--warn);margin-bottom:6px">📈 مؤشرات أداء المكتبة</div>` +
+      el.innerHTML = `<div style="font-size:.68rem;font-weight:700;color:var(--warn);margin-bottom:6px">${uiIcon('📈')} مؤشرات أداء المكتبة</div>` +
         rows.map(r => `
     <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px;margin-bottom:3px;background:rgba(255,255,255,.015);border:1px solid var(--border2)">
-      <span style="font-size:.75rem">${r.icon}</span>
+      <span style="font-size:.75rem">${uiIcon(r.icon)}</span>
       <div style="flex:1;font-size:.66rem;font-weight:700;color:var(--text)">${r.label}</div>
       <span style="font-size:.68rem;font-weight:800;color:${r.color}">${r.value}</span>
     </div>`).join('');
@@ -1380,7 +1387,7 @@
       const el = document.getElementById('tip-text');
       if (!el) return;
       el.style.opacity = '0';
-      setTimeout(() => { el.textContent = TIPS[tipIdx % TIPS.length]; el.style.opacity = '1'; tipIdx++; }, 300);
+      setTimeout(() => { el.innerHTML = uiText(TIPS[tipIdx % TIPS.length]); el.style.opacity = '1'; tipIdx++; }, 300);
     }
 
     // Footer ticker
@@ -1396,7 +1403,7 @@
       ];
       const el = document.getElementById('footer-ticker');
       el.style.opacity = '0';
-      setTimeout(() => { el.textContent = footerMsgs[footerIdx % footerMsgs.length]; el.style.opacity = '1'; el.style.transition = 'opacity .4s'; footerIdx++; }, 250);
+      setTimeout(() => { el.innerHTML = uiText(footerMsgs[footerIdx % footerMsgs.length]); el.style.opacity = '1'; el.style.transition = 'opacity .4s'; footerIdx++; }, 250);
     }
 
     // ═══════════════════════════════════════════════════
@@ -1481,11 +1488,11 @@
       const body = document.getElementById('mr-body');
       const title = document.getElementById('mr-title');
       if (!ov || !body) return;
-      title.textContent = `📅 تقرير شهر ${data.month} / ${data.year}`;
+      title.innerHTML = `${uiIcon('📅')} تقرير شهر ${data.month} / ${data.year}`;
       const arrow = (v) => v > 0 ? `<span style="color:var(--brand)">▲ +${Math.abs(Math.round(v))}</span>` : v < 0 ? `<span style="color:var(--danger)">▼ ${Math.round(v)}</span>` : `<span style="color:var(--muted)">─</span>`;
       const statRow = (icon, label, val, delta) => `
     <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:1rem;flex-shrink:0">${icon}</span>
+      <span style="font-size:1rem;flex-shrink:0">${uiIcon(icon)}</span>
       <span style="font-size:.74rem;color:var(--muted);flex:1">${label}</span>
       <span style="font-size:.82rem;font-weight:700;color:var(--text)">${val}</span>
       <span style="font-size:.72rem;min-width:52px;text-align:left">${arrow(delta)}</span>
@@ -1495,11 +1502,11 @@
       body.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
       <div style="background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:10px;text-align:center">
-        <div style="font-size:.6rem;color:var(--muted);font-weight:600;margin-bottom:2px">📥 إيراد الشهر</div>
+        <div style="font-size:.6rem;color:var(--muted);font-weight:600;margin-bottom:2px">${uiIcon('📥')} إيراد الشهر</div>
         <div style="font-size:1.05rem;font-weight:800;color:var(--brand)">+${fmt(data.income)} ج</div>
       </div>
       <div style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px;text-align:center">
-        <div style="font-size:.6rem;color:var(--muted);font-weight:600;margin-bottom:2px">📤 مصروف الشهر</div>
+        <div style="font-size:.6rem;color:var(--muted);font-weight:600;margin-bottom:2px">${uiIcon('📤')} مصروف الشهر</div>
         <div style="font-size:1.05rem;font-weight:800;color:var(--danger)">-${fmt(data.expense)} ج</div>
       </div>
     </div>
@@ -1618,7 +1625,7 @@
     // ─── PAUSE ───
     document.getElementById('pause-btn').addEventListener('click', () => {
       paused = !paused;
-      document.getElementById('pause-btn').textContent = paused ? '▶ استمرار' : '⏸ إيقاف';
+      document.getElementById('pause-btn').innerHTML = paused ? `${uiIcon('▶')} استمرار` : `${uiIcon('⏸')} إيقاف`;
       if (paused) { clearInterval(gameLoop); showToast('⏸ اللعبة متوقفة', 'info', 2000); }
       else { gameLoop = setInterval(gameTick, 1000 / G.gameSpeed); showToast('▶ اللعبة مستمرة', 'success', 1500); }
     });
@@ -1689,19 +1696,19 @@
       ov.style.cssText = `position:fixed;inset:0;z-index:1000;background:rgba(8,15,26,.97);display:flex;align-items:center;justify-content:center;flex-direction:column;backdrop-filter:blur(20px);animation:fadeIn .5s ease`;
       ov.innerHTML = `
     <div style="text-align:center;max-width:540px;padding:20px">
-      <div style="font-size:3.5rem;margin-bottom:14px">📖</div>
+      <div style="font-size:3.5rem;margin-bottom:14px">${uiIcon('open-book')}</div>
       <div style="font-size:1.5rem;font-weight:800;color:var(--brand);margin-bottom:7px">مهندس المكتبة</div>
       <div style="font-size:.9rem;color:var(--accent);font-weight:600;margin-bottom:18px">بناء مكتبة المستقبل | Library Tycoon v2</div>
       <div style="font-size:.78rem;color:var(--muted);line-height:1.9;margin-bottom:20px;background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px;text-align:right">
-        🗺️ الجديد في النسخة الثانية: خريطة مسقط حقيقية للمكتبة مع غرف يمكنك بناؤها في أماكن محددة.<br>
-        👥 زوار حقيقيون يتجولون في المكتبة ويدخلون الغرف ويتفاعلون مع خدماتها.<br>
-        🗂️ موظفوك يجلسون في مكاتبهم الفعلية ويظهرون على الخريطة بشكل مرئي.<br>
-        ⚡ كل قرار له ثمن وأثر – فكّر قبل أن تُنفق!
+        ${uiIcon('map')} الجديد في النسخة الثانية: خريطة مسقط حقيقية للمكتبة مع غرف يمكنك بناؤها في أماكن محددة.<br>
+        ${uiIcon('visitor')} زوار حقيقيون يتجولون في المكتبة ويدخلون الغرف ويتفاعلون مع خدماتها.<br>
+        ${uiIcon('catalog-record')} موظفوك يجلسون في مكاتبهم الفعلية ويظهرون على الخريطة بشكل مرئي.<br>
+        ${uiIcon('xp')} كل قرار له ثمن وأثر – فكّر قبل أن تُنفق!
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px">
-        ${[['🗺️', 'خريطة حية', 'تصميم أقسام المكتبة'], ['👣', 'زوار متحركون', 'تفاعل حقيقي'], ['👤', 'موظفون فاعلون', 'يجلسون في أماكنهم'], ['⚡', 'أزمات مفاجئة', 'قرارات صعبة']].map(([i, t, d]) => `
+        ${[['map', 'خريطة حية', 'تصميم أقسام المكتبة'], ['visitor', 'زوار متحركون', 'تفاعل حقيقي'], ['staff', 'موظفون فاعلون', 'يجلسون في أماكنهم'], ['warning', 'أزمات مفاجئة', 'قرارات صعبة']].map(([i, t, d]) => `
         <div style="background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:10px;text-align:center">
-          <div style="font-size:1.3rem">${i}</div>
+          <div class="welcome-feature-ico">${uiIcon(i)}</div>
           <div style="font-size:.65rem;color:var(--accent);font-weight:700;margin-top:3px">${t}</div>
           <div style="font-size:.58rem;color:var(--muted);margin-top:1px">${d}</div>
         </div>`).join('')}
@@ -1719,8 +1726,8 @@
     // ─── TUTORIAL TOOLTIP ───
     let tutorialStep = 0;
     const TUTORIAL_STEPS = [
-      { target: '#tab-map', msg: '👈 ابدأ هنا — تبويب "خريطة المكتبة"', delay: 1500 },
-      { target: '#msb-list', msg: '١. اختر "قسم الإعارة 📤" من هنا', delay: 3500 },
+      { target: '#tab-map', msg: 'ابدأ هنا — تبويب "خريطة المكتبة"', delay: 1500 },
+      { target: '#msb-list', msg: '١. اختر "قسم الإعارة" من هنا', delay: 3500 },
       { target: '#lib-map-canvas', msg: '٢. ثم انقر على أي خلية بالخريطة لتركيبه', delay: 6000 },
       { target: '#tab-hr', msg: '٣. بعدها اذهب لـ "الموارد البشرية" ووظّف مفهرساً', delay: 9000 },
     ];

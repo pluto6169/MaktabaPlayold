@@ -1,16 +1,16 @@
 /* ========== الأنماط الأساسية للعبة (كما هي) ========== */
 :root {
-  --bg: #0b0f17;
-  --card-bg: #111827;
-  --muted: #6b7280;
-  --text: #e5e7eb;
-  --brand: #22c55e;
-  --brand-2: #06b6d4;
-  --border: #1f2937;
-  --danger: #ef4444;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --accent: #a78bfa;
+  --bg: var(--mp-bg);
+  --card-bg: var(--mp-surface);
+  --muted: var(--mp-muted);
+  --text: var(--mp-text);
+  --brand: var(--mp-rose);
+  --brand-2: var(--mp-cyan);
+  --border: var(--mp-line);
+  --danger: var(--mp-red);
+  --success: var(--mp-green);
+  --warning: var(--mp-warn);
+  --accent: var(--mp-purple);
   --glass: rgba(255,255,255,0.03);
   --glass-border: rgba(255,255,255,0.06);
   --shadow: 0 10px 30px rgba(2,6,23,0.6);
@@ -35,7 +35,7 @@ footer a{color:var(--brand-2);text-decoration:none;}
 .hangman-grid{display:grid;grid-template-columns:280px 1fr;gap:24px;}
 .hangman-sidebar{background:linear-gradient(180deg,#0e1626,#0b1220);border:1px solid var(--border);border-radius:24px;padding:20px;height:fit-content;}
 .hangman-logo{display:flex;align-items:center;gap:12px;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid var(--border);}
-.hangman-logo-icon{font-size:40px;}
+.hangman-logo-icon{width:42px;height:42px;object-fit:contain;flex:0 0 auto;}
 .hangman-logo-text{font-size:20px;font-weight:800;color:white;}
 .hangman-nav{list-style:none;}
 .hangman-nav-item{padding:14px 16px;margin-bottom:8px;background:rgba(255,255,255,0.02);border:1px solid transparent;border-radius:16px;color:var(--text);cursor:pointer;font-weight:600;transition:0.2s;display:flex;align-items:center;gap:12px;}
@@ -74,6 +74,8 @@ footer a{color:var(--brand-2);text-decoration:none;}
 .hint-box{background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(245,158,11,0.03));border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:16px 20px;margin:15px 0;display:none;animation:fadeIn 0.4s ease;}
 .hint-box.show{display:flex;align-items:flex-start;gap:12px;}
 .hint-icon{font-size:24px;flex-shrink:0;}
+.hint-icon .mp-icon,.mp-content-icon .mp-icon{width:1em;height:1em;}
+.mp-content-icon{display:inline-flex;vertical-align:middle;margin-inline-end:6px;color:var(--mp-cyan);}
 .hint-text{color:#fcd34d;font-size:15px;font-weight:600;line-height:1.7;}
 
 .progressive-hints{margin:15px 0;}
