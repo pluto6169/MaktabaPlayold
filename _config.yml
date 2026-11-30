@@ -1,0 +1,10 @@
+# استبعاد أدوات التحرير الداخلية من بناء GitHub Pages (Jekyll).
+# الاستوديو أداة محلية: لا يُنشر ولا يُربط من الموقع العام.
+exclude:
+  - tools/
+  - data/studio/
+  - data/private-classification/
+  - docs/
+  - server/
+  - node_modules/
+  - maktaba.db

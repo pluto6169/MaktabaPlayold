@@ -75,3 +75,25 @@ node tools/test-dynamic-content.js
 4. غيّر `contentStatus` إلى `approved`، وحُدّث `rightsStatus` بقرار مستقل.
 5. شغّل الأدوات الأربع؛ لا يُعتمد سجل يفشل في أحدها.
 6. لا تُنشر بيانات من الأرشيف الخاص قبل حسم الحقوق كتابيًا.
+
+## 8. التنفيذ الفعلي في الاستوديو (المرحلة 2)
+
+الخطوات 1–6 أعلاه تبقى هي السياسة؛ الاستوديو يضيف تنفيذًا يسجّل كل قرار:
+
+```bash
+node tools/content-studio/init.js                     # نسخة عمل من الحزم الحالية
+node tools/content-studio/new.js --type fact --file r.json --actor "سارة"       # أو import.js
+node tools/content-studio/validate.js                 # بنية + قائمة أسباب الحجب
+node tools/content-studio/review.js <id> --gate academic --decision approve --note "…" --actor "د. خالد" --role academic
+node tools/content-studio/review.js <id> --gate rights   --decision approve --rights licensed --note "…" --actor "لمى" --role rights
+node tools/content-studio/provenance.js               # تقرير الإسناد والحقوق
+node tools/content-studio/build.js --dry-run          # من سيدخل الحزمة ومن سيُستبعد ولماذا
+```
+
+- الحالات والمخطط لم يتغيّرا؛ الاستوديو لا يعرّف `contentStatus` بديلًا.
+- كل قرار يُسجَّل في `data/studio/audit.jsonl` مع المراجع والتاريخ والتبرير وبصمة النسخة والأدلة.
+- `approved` بلا قرار مطابق للبصمة يبقى محجوبًا (`APPROVAL_UNAUDITED`/`APPROVAL_STALE`).
+- المراجعة الذاتية تُسجَّل `self_review_blocked` ويبقى السجل غير منشور.
+- لا اعتماد جماعي؛ كل سجل يحتاج قرارًا مُبرَّرًا، والاكتشاف الآلي يرشّح فقط.
+
+التفاصيل: `docs/CONTENT_STUDIO_GUIDE.md`، `docs/EDITORIAL_REVIEW_POLICY.md`، `docs/RIGHTS_CLEARANCE_WORKFLOW.md`.

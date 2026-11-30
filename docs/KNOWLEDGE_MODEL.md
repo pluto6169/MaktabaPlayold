@@ -146,3 +146,57 @@ MPContent.getIndex() / getDiagnostics() / isEligible(record)
 - **لا تعريفات في اللعب**: 64 تعريفًا مصاغًا أصلًا بانتظار مراجعة بشرية.
 - **لا علاقات ديوي موثّقة**: الأرشيف المصدر غير مصرّح بنشره، والعلاقات المتاحة كلها من تداخل الأرقام.
 - **لا `scenario`**: الموجّه والمهندس يبنيان وقت التشغيل بلا عقد سيناريو معرفي بعد.
+
+## 10. طبقة الاستوديو — لا مخطط ثانٍ
+
+المرحلة 2 تضيف **طبقة عمل** حول السجل نفسه، لا نوعًا جديدًا ولا حقل حالة جديدًا:
+
+| الطبقة | المكان | تُصدَّر؟ |
+|---|---|---|
+| نسخة العمل القابلة للتحرير | `data/studio/records.json` | لا |
+| أرشيف النسخ قبل كل تعديل | `data/studio/versions/<id>/vN.json` | لا |
+| السجل التدقيقي (القرارات) | `data/studio/audit.jsonl` | لا |
+| لقطات الاستيراد الخام | `data/studio/intake/` | لا |
+| حزم التشغيل | `data/knowledge/*.json`, `data/concepts.json`, `data/fixtures/` | هي المخرجات |
+
+### 10.1 الحقل `_studio` (محلي فقط)
+
+```json
+"_studio": {
+  "author": "سارة",
+  "createdAt": "2026-11-30T08:00:00.000Z",
+  "lastEditor": "سارة",
+  "lastEditedAt": "2026-11-30T09:00:00.000Z",
+  "importedFrom": null,
+  "importRow": null,
+  "intakeFile": null,
+  "intakeSha256": null,
+  "ocr": false,
+  "ocrVerified": false,
+  "selfReview": false,
+  "academicReviewer": "د. خالد",
+  "rightsReviewer": "لمى",
+  "approvalInvalidatedAt": null,
+  "dataset": "private"
+}
+```
+
+- `_studio` **يُزال عند التصدير** (`exporter.runtimeRecord`) ولا يصل إلى أي حزمة تشغيل.
+- لا يُحتسب في بصمة السجل (`recordHash` يتجاهل `_studio`, `review`, `updatedAt`).
+- `dataset: "private"` وسوم حجب: السجل لا يُصدَّر حتى لو حمل حالة اعتماد.
+- `selfReview: true` سبب حجب (`SELF_REVIEW`).
+- `ocr: true` مع `ocrVerified: false` سبب حجب (`OCR_UNVERIFIED`).
+
+### 10.2 الحالة تُقرأ من السجل والسجل التدقيقي
+
+- `contentStatus` و`rightsStatus` و`usagePolicy` تبقى الحقول الوحيدة للأهلية.
+- `approved` يُقبل فقط إذا كان آخر قرار أكاديمي في `audit.jsonl` لبصمة النسخة الحالية؛ وإلا `APPROVAL_UNAUDITED` / `APPROVAL_STALE` / `APPROVAL_DENIED`.
+- `demo-approved` لا يشترط قرارًا مسجّلًا (محتوى اصطناعي موسوم)، لكنه يخضع لكل بوابات الحقوق والاستخدام والخصوصية.
+
+### 10.3 المعرّفات والإصدارات
+
+- `id` ثابت لا يتغيّر بالتعديل؛ `version` يتزايد مع كل حفظ.
+- تعديل `approved` ⇒ `version + 1` و`contentStatus: draft` وإبطال `review`.
+- `rejected`/`retired` لا تُحذف؛ تبقى للسجل التدقيقي وللمراجع.
+
+مثال اصطناعي كامل في `docs/CONTENT_STUDIO_GUIDE.md` القسم 10.

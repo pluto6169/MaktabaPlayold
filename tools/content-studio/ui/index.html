@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content Studio — MaktabaPlay (محلي)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#listPane">تخطَّ إلى قائمة السجلات</a>
+  <header class="top">
+    <div class="brand">
+      <strong>MaktabaPlay — Content Studio</strong>
+      <span class="tag">أداة محلية</span>
+    </div>
+    <div class="actor">
+      <label for="actor">المستخدم</label>
+      <input id="actor" type="text" autocomplete="off" placeholder="اسم أو معرّف محلي" value="local-editor">
+      <label for="role">الدور</label>
+      <select id="role">
+        <option value="author">مؤلف</option>
+        <option value="academic">مراجع أكاديمي</option>
+        <option value="rights">مراجع حقوق</option>
+        <option value="publisher">ناشر/محرر</option>
+      </select>
+      <button id="refresh" type="button" class="btn ghost">تحديث</button>
+    </div>
+  </header>
+
+  <p class="warn" role="note">
+    هذه أداة تحرير داخلية محلية: لا مصادقة حقيقية ولا صلاحيات متعددة المستخدمين. الأدوار تصنيف سير عمل يُسجَّل في السجل التدقيقي، وليست هوية آمنة.
+  </p>
+
+  <nav class="tabs" aria-label="أقسام الاستوديو">
+    <button type="button" class="tab is-active" data-tab="records">السجلات</button>
+    <button type="button" class="tab" data-tab="duplicates">التكرار والتعارض</button>
+    <button type="button" class="tab" data-tab="build">التصدير</button>
+    <button type="button" class="tab" data-tab="audit">السجل التدقيقي</button>
+  </nav>
+
+  <main class="layout">
+    <aside class="filters" aria-label="المرشّحات">
+      <label for="search">بحث</label>
+      <input id="search" type="search" placeholder="معرّف، نص، مصدر، مجال…">
+      <label for="typeFilter">النوع</label>
+      <select id="typeFilter"><option value="">الكل</option></select>
+      <label for="statusFilter">الحالة الأكاديمية</label>
+      <select id="statusFilter">
+        <option value="">الكل</option>
+        <option value="draft">draft</option>
+        <option value="review">review</option>
+        <option value="approved">approved</option>
+        <option value="demo-approved">demo-approved</option>
+        <option value="candidate">candidate</option>
+        <option value="rejected">rejected</option>
+        <option value="retired">retired</option>
+      </select>
+      <label for="rightsFilter">الحقوق</label>
+      <select id="rightsFilter">
+        <option value="">الكل</option>
+        <option value="unknown">unknown</option>
+        <option value="original">original</option>
+        <option value="licensed">licensed</option>
+        <option value="public_domain">public_domain</option>
+        <option value="restricted">restricted</option>
+        <option value="permission_required">permission_required</option>
+        <option value="synthetic_public_domain">synthetic_public_domain</option>
+      </select>
+      <label for="queueFilter">الطابور</label>
+      <select id="queueFilter">
+        <option value="">الكل</option>
+        <option value="incomplete">ناقصة الحقول</option>
+        <option value="structural">فشل بنيوي</option>
+        <option value="academic">بانتظار المراجعة الأكاديمية</option>
+        <option value="rights">بانتظار مراجعة الحقوق</option>
+        <option value="approvedNotEligible">معتمدة غير مؤهلة</option>
+        <option value="ready">جاهزة للتصدير</option>
+        <option value="rejected">مرفوضة/متقاعدة</option>
+      </select>
+      <div class="counts" id="counts" aria-live="polite"></div>
+      <button type="button" id="newRecord" class="btn primary">سجل جديد</button>
+    </aside>
+
+    <section id="listPane" class="listPane" aria-label="السجلات">
+      <div id="listMeta" class="listMeta"></div>
+      <ul id="recordList" class="recordList" role="list"></ul>
+      <p id="emptyState" class="empty" hidden>لا سجلات تطابق المرشّحات الحالية.</p>
+    </section>
+
+    <section id="detailPane" class="detailPane" aria-label="تفاصيل السجل" aria-live="polite">
+      <p class="empty">اختر سجلًا من القائمة لعرض تفاصيله.</p>
+    </section>
+  </main>
+
+  <section id="extraPane" class="extraPane" hidden aria-live="polite"></section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
