@@ -2,7 +2,23 @@
     // ═══════════════════════════════════════════════════
     //  HELPERS
     // ═══════════════════════════════════════════════════
-    const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    /* مولّد حتمي للأحداث: نفس الـseed + نفس قرارات اللاعب = نفس التطور.
+       يمكن إعادة الإنتاج بـ ?seed=... في رابط اللعبة. */
+    const TYCOON_SEED = (new URLSearchParams(location.search).get('seed') || ('session-' + Date.now())).toString();
+    let tycoonState = (function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      return h >>> 0;
+    })(TYCOON_SEED);
+    function nextRandom() {
+      tycoonState = (tycoonState + 0x6D2B79F5) >>> 0;
+      let t = tycoonState;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    const rand = (a, b) => Math.floor(nextRandom() * (b - a + 1)) + a;
+    window.MPTycoon = { seed: TYCOON_SEED, nextRandom: nextRandom };
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const fmt = n => Math.round(n).toLocaleString('ar-EG');
     const uiIcon = (value, className) => window.MPIcons ? window.MPIcons.resolve(value, className || 'mp-icon') : value;

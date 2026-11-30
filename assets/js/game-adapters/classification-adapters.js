@@ -49,16 +49,44 @@
     };
   }
 
-  /* عند استنفاد غير المشاهد نعيد دورة محسوبة بدل التوقف أو الابتكار */
+  /* نطلب ما يكفي اللعبة: إن استنفد «غير المشاهد» نكمل بجولة أخرى بدل
+     إرجاع دفعة ناقصة أو تكرار سؤال من درجة أخرى. */
   function generateFor(gameId, count, extra) {
     const base = Object.assign({ count: count, difficulty: 2 }, extra || {});
-    return window.MPChallenge.generate(gameId, Object.assign({}, base, {
-      seed: sessionSeed(),
-      excludeRecent: true
-    })).then(list => {
-      if (list.length) return list;
+    const want = Math.max(1, Number(count) || 1);
+    const out = [];
+    const seen = new Set();
+
+    function take(list) {
+      (list || []).forEach(ch => {
+        const key = ch.signature || ch.id;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(ch);
+      });
+    }
+
+    function round(excludeRecent) {
+      return window.MPChallenge.generate(gameId, Object.assign({}, base, {
+        count: Math.max(want, 8),
+        seed: sessionSeed(),
+        excludeRecent: excludeRecent
+      })).catch(err => {
+        if (err && (err.code === 'NO_CANDIDATES' || err.code === 'NO_TEMPLATES')) return [];
+        throw err;
+      });
+    }
+
+    return round(true).then(list => {
+      take(list);
+      if (out.length >= want) return out.slice(0, want);
+      /* دورة إضافية: التوليد حتمي داخل الجولة، والتفريد على البصمة لا المعرّف */
       if (window.MPAntiRepeat) window.MPAntiRepeat.clear(gameId);
-      return window.MPChallenge.generate(gameId, Object.assign({}, base, { seed: sessionSeed() }));
+      return round(false).then(more => {
+        take(more);
+        if (out.length >= want) return out.slice(0, want);
+        return round(false).then(last => { take(last); return out.slice(0, want); });
+      });
     });
   }
 
@@ -66,23 +94,29 @@
 
   window.MPGameAdapters.ladder = {
     build(count) {
-      return generateFor('ladder', count || 24).then(list => {
+      /* سقف مفيد لكل صعوبة؛ لا يُعاد استخدام سؤال من صعوبة أخرى لسدّ النقص */
+      const perLevel = 6;
+      return generateFor('ladder', Math.max(24, (count || 18) * 3)).then(list => {
         const buckets = { easy: [], medium: [], hard: [] };
+        const seen = new Set();
         list.forEach(ch => {
           const q = asLadderQuestion(ch);
           if (!q) return;
+          /* تفرد على مستوى الجلسة كلها، لا داخل الدرجة وحدها */
+          const sig = String(ch.signature || ch.id);
+          if (seen.has(sig) || seen.has(q.id)) return;
+          seen.add(sig);
+          seen.add(q.id);
           const bucket = ch.difficulty <= 2 ? 'easy' : ch.difficulty === 3 ? 'medium' : 'hard';
+          if (buckets[bucket].length >= perLevel) return;
           buckets[bucket].push(q);
         });
-        /* كل صعوبة تحتاج أسئلة كافية؛ نوزّع الفائض بدل تركها فارغة */
-        const all = buckets.easy.concat(buckets.medium, buckets.hard);
-        ['easy', 'medium', 'hard'].forEach(b => {
-          if (buckets[b].length >= 6) return;
-          all.forEach(q => {
-            if (buckets[b].length >= 6) return;
-            if (buckets[b].indexOf(q) < 0) buckets[b].push(q);
-          });
-        });
+        /* النقص يُترك مكشوفًا للواجهة (counts) بدل تزويره بالتكرار */
+        buckets.counts = {
+          easy: buckets.easy.length,
+          medium: buckets.medium.length,
+          hard: buckets.hard.length
+        };
         return buckets;
       });
     }
@@ -148,7 +182,8 @@
   window.MPGameAdapters.tree = {
     build(count, options) {
       const depth = Math.max(2, Math.min(3, (options && options.depth) || 2));
-      return Promise.all([generateFor('tree', count || 8), window.MPData.ensureCore()]).then(([list, index]) => {
+      /* الفهرس المقيد بالسجلات المؤهلة فقط: لا أبناء غير معتمدين في السلسلة أو البدائل */
+      return Promise.all([generateFor('tree', count || 8), window.MPChallenge.eligibleIndex()]).then(([list, index]) => {
         const topicOf = code => {
           const rec = (index.byCode.get(String(code)) || [])[0];
           return rec ? String(rec.topic || '') : '';

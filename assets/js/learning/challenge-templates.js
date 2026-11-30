@@ -27,8 +27,18 @@
     return record && record.source_id ? [{ sourceId: record.source_id, recordId: record.id }] : [];
   }
 
+  /* كود ↔ موضوع: لا يُستخدم إلا إذا كان الكود يحمل موضوعًا واحدًا غير ملتبس */
+  function topicOf(ctx, code) {
+    return ctx.index && typeof ctx.index.topicOf === 'function' ? ctx.index.topicOf(code) : null;
+  }
+
   function mainClassPool(ctx) {
-    return uniqBy(ctx.records.filter(r => /^\d00$/.test(String(r.classification)) && r.topic),
+    return uniqBy(ctx.records.filter(r => /^\d00$/.test(String(r.classification)) && topicOf(ctx, r.classification)),
+      r => r.classification);
+  }
+
+  function codeTopicPool(ctx, re) {
+    return uniqBy(ctx.records.filter(r => re.test(String(r.classification)) && topicOf(ctx, r.classification)),
       r => r.classification);
   }
 
@@ -48,12 +58,12 @@
       return {
         prompt: 'أي فئة رئيسية في تصنيف ديوي يخصها هذا الموضوع؟',
         payload: {
-          topic: correct.topic,
-          options: options.map(r => ({ id: r.id, label: r.classification + ' — ' + r.topic })),
+          topic: topicOf(ctx, correct.classification),
+          options: options.map(r => ({ id: r.id, label: r.classification + ' — ' + topicOf(ctx, r.classification) })),
           kind: 'select'
         },
         answerKey: correct.id,
-        explanation: 'الفئة ' + correct.classification + ' هي «' + correct.topic + '» في تقسيم ديوي العشري.',
+        explanation: 'الفئة ' + correct.classification + ' هي «' + topicOf(ctx, correct.classification) + '» في تقسيم ديوي العشري.',
         conceptIds: [correct.id],
         sourceRefs: refsOf(correct),
         signature: ['main-class', correct.classification]
@@ -75,18 +85,18 @@
     difficulties: [1, 3],
     learningObjective: 'اختيار رقم التصنيف الموافق لموضوع معطى.',
     supports(ctx) {
-      return uniqBy(ctx.records.filter(r => /^\d{3}$/.test(String(r.classification)) && r.topic), r => r.classification).length >= 4;
+      return codeTopicPool(ctx, /^\d{3}$/).length >= 4;
     },
     build(ctx) {
-      const pool = uniqBy(ctx.records.filter(r => /^\d{3}$/.test(String(r.classification)) && r.topic), r => r.classification);
+      const pool = codeTopicPool(ctx, /^\d{3}$/);
       const correct = ctx.rng.pick(pool);
       const others = ctx.rng.sample(pool.filter(r => r.classification !== correct.classification), 3);
       const codes = ctx.rng.shuffle([correct.classification].concat(others.map(r => r.classification)));
       return {
         prompt: 'أي رقم تصنيف يوافق هذا الموضوع؟',
-        payload: { topic: correct.topic, options: codes, kind: 'select' },
+        payload: { topic: topicOf(ctx, correct.classification), options: codes, kind: 'select' },
         answerKey: correct.classification,
-        explanation: '«' + correct.topic + '» مرتبط بالرقم ' + correct.classification + ' في بيانات التصنيف المتاحة.',
+        explanation: '«' + topicOf(ctx, correct.classification) + '» مرتبط بالرقم ' + correct.classification + ' في بيانات التصنيف المتاحة.',
         conceptIds: [correct.id],
         sourceRefs: refsOf(correct),
         signature: ['topic-code', correct.topic, correct.classification]
@@ -114,7 +124,7 @@
       return {
         prompt: 'رتّب أرقام التصنيف من الأصغر إلى الأكبر كما تُرتَّب على الرف.',
         payload: {
-          items: picked.map(r => ({ code: r.classification, topic: r.topic })),
+          items: picked.map(r => ({ code: r.classification, topic: topicOf(ctx, r.classification) })),
           kind: 'order'
         },
         answerKey: sorted,
@@ -140,22 +150,22 @@
     difficulties: [2, 4],
     learningObjective: 'مطابقة موضوعات بأرقام تصنيفها.',
     supports(ctx) {
-      return uniqBy(ctx.records.filter(r => /^\d{3}$/.test(String(r.classification)) && r.topic), r => r.classification).length >= 4;
+      return codeTopicPool(ctx, /^\d{3}$/).length >= 4;
     },
     build(ctx) {
-      const pool = uniqBy(ctx.records.filter(r => /^\d{3}$/.test(String(r.classification)) && r.topic), r => r.classification);
+      const pool = codeTopicPool(ctx, /^\d{3}$/);
       const picked = ctx.rng.sample(pool, 4);
       const answerKey = {};
       picked.forEach(r => { answerKey[r.id] = r.classification; });
       return {
         prompt: 'طابق كل موضوع برقم تصنيفه.',
         payload: {
-          left: picked.map(r => ({ id: r.id, label: r.topic })),
+          left: picked.map(r => ({ id: r.id, label: topicOf(ctx, r.classification) })),
           right: ctx.rng.shuffle(picked.map(r => r.classification)),
           kind: 'match'
         },
         answerKey: answerKey,
-        explanation: 'المطابقة الصحيحة: ' + picked.map(r => r.topic + ' = ' + r.classification).join('، ') + '.',
+        explanation: 'المطابقة الصحيحة: ' + picked.map(r => topicOf(ctx, r.classification) + ' = ' + r.classification).join('، ') + '.',
         conceptIds: picked.map(r => r.id),
         sourceRefs: picked.flatMap ? picked.flatMap(refsOf) : [],
         signature: ['match', picked.map(r => r.id).sort().join(',')]
@@ -200,11 +210,23 @@
       });
       const others = ctx.rng.sample(uniqBy(pool, r => r.classification).map(r => r.classification), 3);
       const options = Array.from(new Set([childCode].concat(others)));
+      /* العلاقة هنا مستنتجة من تداخل الرقم لا موثقة في المصدر:
+         يُصرّح بذلك في التفسير وفي relations كي لا تُعرض كحقيقة ديوي. */
+      const relation = ctx.index.parentOf(childCode);
       return {
         prompt: 'أي رقم يمثل نطاقًا أضيق داخل ' + parent + '؟',
         payload: { parent, options, kind: 'select' },
         answerKey: childCode,
-        explanation: 'الرقم ' + childCode + ' يبدأ بالرقم ' + parent + '، أي إنه أضيق نطاقًا منه.',
+        explanation: 'الرقم ' + childCode + ' يبدأ بالرقم ' + parent + '، أي إنه أضيق نطاقًا منه '
+          + '(نمط أرقام مستنتج — تدريب على بنية الرقم لا حكم على العلاقة العلمية).',
+        relations: [{
+          child: childCode,
+          parent: parent,
+          relationType: 'broader-term',
+          inferenceMethod: relation && relation.inferenceMethod ? relation.inferenceMethod : 'digit-prefix',
+          confidence: relation && relation.confidence !== undefined ? relation.confidence : 0.75,
+          documented: false
+        }],
         conceptIds: child.records.map(r => r.id),
         sourceRefs: child.records.length ? refsOf(child.records[0]) : [],
         signature: ['navigate', parent, childCode]
@@ -259,7 +281,7 @@
     },
     build(ctx) {
       const mains = mainClassPool(ctx);
-      const candidates = ctx.records.filter(r => /^\d{3}$/.test(String(r.classification)) && !/^\d00$/.test(String(r.classification)) && r.topic);
+      const candidates = codeTopicPool(ctx, /^\d{3}$/).filter(r => !/^\d00$/.test(String(r.classification)));
       const rec = ctx.rng.pick(candidates);
       const prefix = String(rec.classification).charAt(0) + '00';
       const main = mains.find(m => String(m.classification) === prefix);
@@ -267,13 +289,13 @@
       const others = ctx.rng.sample(mains.filter(m => String(m.classification) !== prefix), 3);
       const options = ctx.rng.shuffle([main].concat(others)).map(m => ({
         code: String(m.classification),
-        label: String(m.classification) + ' — ' + m.topic
+        label: String(m.classification) + ' — ' + topicOf(ctx, m.classification)
       }));
       return {
         prompt: 'إلى أي فئة رئيسية ينتمي هذا الموضوع؟',
-        payload: { topic: rec.topic, options, kind: 'select' },
+        payload: { topic: topicOf(ctx, rec.classification), options, kind: 'select' },
         answerKey: prefix,
-        explanation: 'الرقم ' + rec.classification + ' يقع داخل الفئة ' + prefix + ' (' + main.topic + ') لأن أول رقم منه يحدد الفئة الرئيسية.',
+        explanation: 'الرقم ' + rec.classification + ' يقع داخل الفئة ' + prefix + ' (' + topicOf(ctx, main.classification) + ') لأن أول رقم منه يحدد الفئة الرئيسية.',
         conceptIds: [rec.id, main.id],
         sourceRefs: refsOf(rec),
         signature: ['main-class-of', rec.classification]
@@ -285,5 +307,5 @@
     }
   });
 
-  window.MPTemplatesVersion = '1.1.0';
+  window.MPTemplatesVersion = '1.2.0';
 })();

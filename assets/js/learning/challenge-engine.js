@@ -64,16 +64,22 @@
     return window.MPData.ensureCore();
   }
 
-  function buildContext(gameId, opts, index, rng) {
+  /* فهرس محدود بالسجلات المؤهلة فقط: لا يتسرّب candidate/unreviewed إلى الأبناء أو البدائل */
+  function scopedIndex(index, allowed) {
+    const eligible = index.records.filter(r => statusAllowed(r, allowed));
+    if (eligible.length === index.records.length) return { index, records: eligible };
+    return { index: window.MPClassIndex.build(eligible), records: eligible };
+  }
+
+  function buildContext(gameId, opts, scoped, rng) {
     const difficulty = Math.max(1, Math.min(5, Number(opts.difficulty) || 2));
     const allowed = opts.allowStatuses || ['approved', 'demo-approved'];
-    const records = index.records.filter(r => statusAllowed(r, allowed));
     return {
       gameId,
       difficulty,
       rng,
-      index,
-      records,
+      index: scoped.index,
+      records: scoped.records,
       topic: opts.topic || null,
       allowedStatuses: allowed,
       rightsStatus: (window.MPData && window.MPData.source === 'private')
@@ -102,6 +108,7 @@
       payload: built.payload || {},
       answerKey: built.answerKey,
       explanation: built.explanation || '',
+      relations: built.relations || [],
       sourceRefs: built.sourceRefs || [],
       contentStatus: built.contentStatus || 'demo-approved',
       rightsStatus: ctx.rightsStatus,
@@ -133,6 +140,8 @@
       /* التوليد حتمي بالكامل: لا يتأثر بحالة منع التكرار. */
       const rng = makeRng(gameId + '|' + options.seed + '|' + options.difficulty);
       const seed = String(options.seed);
+      /* الفهرس المقيّد يُبنى مرة واحدة لكل توليد، لا لكل مستوى */
+      const scoped = scopedIndex(index, options.allowStatuses || ['approved', 'demo-approved']);
       const requested = Math.max(1, Math.min(5, Number(options.difficulty) || 2));
       const out = [];
       const usedSignatures = new Set();
@@ -148,7 +157,7 @@
         let progressed = false;
         for (const level of ladder) {
           if (out.length >= options.count) break;
-          const ctx = buildContext(gameId, Object.assign({}, options, { difficulty: level }), index, rng);
+          const ctx = buildContext(gameId, Object.assign({}, options, { difficulty: level }), scoped, rng);
           ctx.seed = seed;
           const pool = pickTemplates(gameId, ctx, options);
           for (const tpl of rng.shuffle(pool)) {
@@ -217,8 +226,14 @@
     };
   }
 
+  /* فهرس مؤهل للاستهلاك الخارجي (المحوّلات) بدل الفهرس الخام */
+  function eligibleIndex(allowedStatuses) {
+    return ensureIndex().then(index => scopedIndex(index, allowedStatuses || ['approved', 'demo-approved']).index);
+  }
+
   window.MPChallenge = {
     version: VERSION,
+    eligibleIndex,
     register,
     listTemplates,
     generate,

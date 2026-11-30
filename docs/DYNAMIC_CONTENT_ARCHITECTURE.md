@@ -63,11 +63,21 @@ UI قائم بلا تغيير + MPProgressEngine + MPProgress
 - قياسات متاحة: `MPData.getStatus()` → `{source, loads:[{pkg, bytes, ms}], bytes, errors}`.
 - لا يُخزَّن JSON في `localStorage`؛ المخزّن المحلي محصور في التقدم والبصمات (حدود 400 و220 مدخلًا).
 
-## 6. ما لم يُكتمل (حتى هذه المرحلة)
+## 6. الفهرس المقيّد والخرائط الملتبسة
+
+- `challenge-engine.js` يبني **فهرسًا مقيّدًا** (`scopedIndex`) من السجلات المؤهلة فقط داخل `generate()`: كل قالب يرى `ctx.index` مقيّدًا، فلا يمكن أن يظهر ابن غير معتمد في `childrenOf` أو في الخيارات أو في التفسير.
+- `MPChallenge.eligibleIndex()` يعطي المحوّلات نفس الفهرس المقيّد (يستخدمه محوّل الشجرة).
+- `MPClassIndex` يعرض `topicOf(code)` الذي يعيد الموضوع فقط إذا اتفقت كل سجلات الكود عليه، و`isAmbiguous(code)` و`ambiguousCodes`. الأكواد الملتبسة تُستبعد من أي سؤال موضوع ↔ رقم.
+- العلاقات: `parentOf()` يرجع `relationType` و`inferenceMethod` و`confidence`. تحديات الشجرة تحمل `relations: [{ child, parent, inferenceMethod, confidence, documented: false }]` وتصرّح في التفسير أن النمط مستنتج من تداخل الأرقام لا حكم على العلاقة العلمية.
+
+## 7. ما لم يُكتمل (حتى هذه المرحلة)
 
 | البند | الحالة |
 |---|---|
 | Ladder / Race / Sorter / Minigames / Tree | موصولة بمحرك التوليد ومختبرة |
-| Hangman / Detective / Traffic / Tycoon | ما زالت على مصادرها الثابتة أو محاكياتها المحلية — لم تُوصَل بعد |
+| Hangman (`MPTerms`) | يولّد من بنك المصطلحات الموثّق؛ لا كلمات ثابتة في اللعبة |
+| Detective (`MPMarc`) | يولّد تسجيلة اصطناعية + خطأ واحد يثبته مدقق، 6 قواعد |
+| Traffic (`MPPatrons`) | يركّب سيناريوهات من أبعاد + `rubric` توجيه |
+| Tycoon (`MPTycoon`) | محاكاة بمولّد حتمي ببذرة `?seed=` (لا `Math.random`) |
 | المراجعة البشرية للأرشيف الخاص | لم تبدأ؛ لذلك عدد السجلات المؤهلة للتوليد من الأرشيف = 0 |
 | Content Studio | ما زال مدقق الأسئلة القديم |
