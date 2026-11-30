@@ -7,8 +7,11 @@
 - `fromEmoji(value)` — **Emoji فقط**. أي نص عادي (`'book'`, `'كتاب'`) يعود كما هو. تُستخدم حيث تمرّر بيانات المحتوى أو نصوص المستخدم.
 - `resolve(value)` — اسم رمز (`'check'`) أو Emoji (`'✅'`)؛ وإلا يبقى النص. تُستخدم لبيانات الألعاب التي تحمل أسماء الرموز.
 
-- كل الرموز بلا استثناء: `viewBox="0 0 24 24"`، Stroke موحّد `1.9`، `stroke-linecap/linejoin="round"`، `fill:none`، و`currentColor`.
-- الحجم يُضبط بالخط: `.mp-icon { width:1.2em; height:1.2em }`، أي 16/20/24/32px حسب سياق النص.
+- كل الرموز بلا استثناء تُعرّف رسمها **داخل الرمز نفسه** في `sprite.svg`: `viewBox="0 0 24 24"`، `fill="none"`، `stroke="currentColor"`، `stroke-width="1.9"`، `stroke-linecap/linejoin="round"`. السبب: `<use href="...sprite.svg#name">` يشير إلى ملف خارجي، فقواعد CSS في الصفحة لا تصل إلي داخله، ولذلك كانت الرموز تُرسم بملء أسود افتراضي. الرموز المعبّأة (`star-filled`) وحدها تستخدم `fill="currentColor" stroke="none"` على مسارها.
+- الحجم: `.mp-icon { width:1em; height:1em }` (حسب حجم الخط في السياق)، ويُضبط صراحةً في: عنوان القسم `26px`، رابط مسار التعلم `14px`، الشارة `13px`، زر اللعب `15px`. لا سقف عام (`max-width`) حتى لا تُخنق الأيقونات الكبيرة المقصودة (52px في شاشة بداية اللعبة).
+- `MPIcons.svg()` يُخرج `width="1em" height="1em" viewBox="0 0 24 24"` صراحةً، فلا يعتمد على CSS وحده.
+- لوحة الألوان للأيقونات: `.mp-icon--cyan` / `--purple` / `--burgundy` / `--rose` / `--yellow` من توكنز `brand-tokens.css` فقط. الأسود خلفية لا لون أيقونة.
+- **التبديل المركزي:** `MPIcons.setMode('svg' | 'emoji')` يعيد تركيب كل عناصر `data-mp-icon` بالإيموجي الأصلي (map عكسي مبني من `emojiAliases`). للعودة إلى SVG: `MPIcons.setMode('svg')` من الكونسول أو من إعداد واحد في الصفحة — لا حاجة لتعديل أي صفحة.
 - لا مكتبة خارجية ولا CDN؛ الأصول محلية وتعمل على GitHub Pages.
 - الحمولة الديناميكية: `data-mp-icon="name"` على عنصر فارغ، ثم `MPIcons.mount()` يستبدل محتواه بـ SVG.
 

@@ -44,3 +44,7 @@ temp/
 # بيانات تصنيف ديوي الخاصة — حقوق المصدر غير محسومة، لا تُنشر
 data/private-classification/
 *.zip
+
+# مساحة عمل Content Studio المحلية (نسخ العمل، السجل التدقيقي، اللقطات الخام)
+data/studio/*
+!data/studio/README.md

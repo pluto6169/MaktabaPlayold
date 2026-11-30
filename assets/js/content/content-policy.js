@@ -1,0 +1,86 @@
+/* ============================================================
+   MaktabaPlay — Content Policy
+   الحالات المسموحة وقواعد الأهلية للنشر والتشغيل.
+   الاعتماد الأكاديمي (contentStatus) والحقوق (rightsStatus) بُعدان
+   مستقلان، وسياسة الاستخدام (usagePolicy) بُعد ثالث.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const CONTENT_STATUS = ['candidate', 'draft', 'review', 'approved', 'rejected', 'retired', 'demo-approved'];
+  const RIGHTS_STATUS = ['unknown', 'original', 'licensed', 'public_domain', 'restricted', 'permission_required', 'synthetic_public_domain'];
+  const USAGE_POLICY = ['public_runtime', 'private_review', 'local_only', 'blocked'];
+  const RELATION_STATUS = ['documented', 'inferred', 'unverified'];
+  const RECORD_TYPE = ['concept', 'term', 'definition', 'fact', 'rule', 'example', 'scenario', 'relation', 'objective', 'skill', 'classification'];
+  const DEFINITION_TYPE = ['original', 'paraphrase', 'quotation'];
+  const BLOOM = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+  const RELATION_TYPE = ['broader', 'narrower', 'related', 'see_also', 'add_instruction'];
+
+  /* الحالات الأكاديمية التي يجوز أن تظهر في لعبة عامة */
+  const PUBLIC_STATUS = ['approved', 'demo-approved'];
+  /* الحقوق التي تُحجب عن التشغيل العام */
+  const BLOCKED_RIGHTS = ['unknown', 'restricted', 'permission_required'];
+
+  function inList(value, list) {
+    return list.indexOf(String(value)) > -1;
+  }
+
+  /* قيمة غائبة أو نصية «غير محسومة» */
+  function isUnresolved(value) {
+    if (value === null || value === undefined) return true;
+    const s = String(value).trim();
+    return s === '' || s === 'TBD' || s === 'TODO' || s === 'unknown' || s === 'N/A' || s === '؟';
+  }
+
+  /* أهلية التشغيل العام: الاعتماد والحقوق والسياسة معًا */
+  function isPublicEligible(record) {
+    if (!record) return false;
+    const status = record.contentStatus || record.content_status || record.review_status;
+    const rights = record.rightsStatus || record.rights_status;
+    const usage = record.usagePolicy || record.usage_policy || 'public_runtime';
+    if (!inList(status, PUBLIC_STATUS)) return false;
+    if (usage !== 'public_runtime') return false;
+    if (inList(rights, BLOCKED_RIGHTS) || isUnresolved(rights)) return false;
+    return true;
+  }
+
+  /* سجل «معتمد» بلا مراجع أو بمراجع وهمية غير مقبول */
+  function hasFinalApprovalPlaceholder(record) {
+    if (!record || record.contentStatus !== 'approved') return false;
+    const review = record.review || {};
+    return isUnresolved(review.reviewer) || isUnresolved(review.reviewedAt);
+  }
+
+  function reason(record) {
+    if (!record) return 'سجل غير موجود';
+    const status = record.contentStatus || record.content_status || record.review_status;
+    const rights = record.rightsStatus || record.rights_status;
+    const usage = record.usagePolicy || record.usage_policy || 'public_runtime';
+    if (usage !== 'public_runtime') return 'سياسة الاستخدام: ' + usage;
+    if (!inList(status, PUBLIC_STATUS)) return 'حالة المحتوى: ' + (status || 'غير محددة');
+    if (isUnresolved(rights)) return 'حقوق غير محسومة';
+    if (inList(rights, BLOCKED_RIGHTS)) return 'حقوق محجوبة: ' + rights;
+    return 'مؤهل';
+  }
+
+  const policy = {
+    CONTENT_STATUS,
+    RIGHTS_STATUS,
+    USAGE_POLICY,
+    RELATION_STATUS,
+    RELATION_TYPE,
+    RECORD_TYPE,
+    DEFINITION_TYPE,
+    BLOOM,
+    PUBLIC_STATUS,
+    BLOCKED_RIGHTS,
+    inList,
+    isUnresolved,
+    isPublicEligible,
+    hasFinalApprovalPlaceholder,
+    reason
+  };
+
+  if (typeof window !== 'undefined') window.MPContentPolicy = policy;
+  if (typeof module !== 'undefined' && module.exports) module.exports = policy;
+})();

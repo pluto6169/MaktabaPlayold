@@ -161,6 +161,7 @@
                 <div>النقاط: <span id="scoreSpan" style="color: var(--accent2); font-weight: bold;">0</span></div>
                 <div style="font-size: 20px; font-weight: bold; color: var(--brand-2);">⏱️ <span id="timeSpan">60</span></div>
             </div>
+            <div id="boardInfo" style="text-align:center;color:#cbd5e1;font-size:13px;margin:4px 0 2px;"></div>
 
             <div class="columns-container" id="columnsContainer">
                 <canvas id="linesCanvas"></canvas>
@@ -175,7 +176,8 @@
 
         <div id="resultScreen" class="result-screen">
             <h2 style="color: white; font-size: 32px; margin-bottom: 20px;" id="resultTitle">انتهت اللعبة!</h2>
-            <div style="font-size: 64px; font-weight: 800; color: var(--brand); margin-bottom: 30px;" id="finalScore">0</div>
+            <div style="font-size: 64px; font-weight: 800; color: var(--brand); margin-bottom: 10px;" id="finalScore">0</div>
+            <p id="finalExplain" style="color:#cbd5e1;font-size:14px;max-width:520px;margin:0 auto 20px;line-height:1.8;"></p>
             <button class="btn btn-primary" onclick="initGame()">🔄 العب مرة أخرى</button>
         </div>
     </div>
@@ -184,33 +186,22 @@
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/background-music.js"></script>
+    <script src="data/library-terms.js"></script>
+    <script src="assets/learning.js"></script>
+    <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/learning/learner-state.js"></script>
+    <script src="assets/js/learning/review-scheduler.js"></script>
+    <script src="assets/js/learning/progress-engine.js"></script>
+    <script src="assets/js/learning/matching-generator.js"></script>
     <script>
-        const allConcepts = [
-            // Level 1
-            [
-                { id: 1, term: "تصنيف ديوي العشري", def: "نظام لترتيب الكتب حسب الموضوع" },
-                { id: 2, term: "الفهرس", def: "قائمة بالمواد المكتبية المتوفرة" },
-                { id: 3, term: "ISBN", def: "الرقم الدولي المعياري للكتاب" },
-                { id: 4, term: "الإعارة", def: "إتاحة الكتب للمستفيدين مؤقتاً" }
-            ],
-            // Level 2
-            [
-                { id: 5, term: "MARC", def: "الفهرسة المقروءة آلياً" },
-                { id: 6, term: "الببليوغرافيا", def: "قائمة بالمصادر والمراجع حول موضوع" },
-                { id: 7, term: "التكشيف", def: "استخراج المصطلحات الدالة من الوثيقة" },
-                { id: 8, term: "الكشاف", def: "دليل يرشد للمواضع الواردة في الوثيقة" },
-                { id: 9, term: "الاستخلاص", def: "إعداد ملخص موجز للوثيقة" }
-            ],
-            // Level 3
-            [
-                { id: 10, term: "OPAC", def: "فهرس الاتصال المباشر للجمهور" },
-                { id: 11, term: "الثيسوروس", def: "أداة ضبط استخدام المصطلحات" },
-                { id: 12, term: "المخطوط", def: "كتاب مكتوب بخط اليد قبل الطباعة" },
-                { id: 13, term: "الكولوفون", def: "معلومات في نهاية المخطوط عن الناسخ" },
-                { id: 14, term: "الوراقة", def: "حرفة النسخ والتصحيح قديماً" },
-                { id: 15, term: "الرقمنة", def: "تحويل المواد الورقية لصيغة إلكترونية" }
-            ]
-        ];
+        /* الألواح تُولَّد من بنك المصطلحات الموثّق وقت التشغيل — لا أزواج ثابتة. */
+        const sessionSeed = (new URLSearchParams(location.search).get('seed')) || ('s-' + (Date.now() % 1000000));
+        let activeSeed = sessionSeed;
+        let currentBoard = null;
+        let attempts = 0;
+        let wrongAttempts = 0;
+        let matchedTotal = 0;
+        let ended = false;
 
         let currentLevel = 0;
         let score = 0;
@@ -242,6 +233,11 @@
         function initGame() {
             currentLevel = 0;
             score = 0;
+            attempts = 0;
+            wrongAttempts = 0;
+            matchedTotal = 0;
+            ended = false;
+            activeSeed = sessionSeed + '-' + (Date.now() % 1000000);
             document.getElementById('scoreSpan').innerText = score;
             document.getElementById('gameScreen').style.display = 'block';
             document.getElementById('resultScreen').style.display = 'none';
@@ -249,18 +245,33 @@
         }
 
         function loadLevel() {
-            if (currentLevel >= allConcepts.length) {
+            if (currentLevel >= 3) {
                 endGame(true);
+                return;
+            }
+
+            const board = window.MPMatch.buildBoard({ level: currentLevel + 1, seed: activeSeed });
+            currentBoard = board;
+            if (board.insufficient) {
+                clearInterval(timer);
+                document.getElementById('gameScreen').style.display = 'none';
+                document.getElementById('resultScreen').style.display = 'block';
+                document.getElementById('resultTitle').innerText = 'لا يوجد محتوى كافٍ لهذا النمط';
+                document.getElementById('resultTitle').style.color = 'var(--warning, #fbbf24)';
+                document.getElementById('finalScore').innerText = score;
+                document.getElementById('finalExplain').innerText = board.reason + ' (المتاح: ' + board.available + ' زوجًا موثّقًا)';
+                ended = true;
                 return;
             }
 
             document.getElementById('levelSpan').innerText = currentLevel + 1;
             timeLeft = 60 + (currentLevel * 20);
             document.getElementById('timeSpan').innerText = timeLeft;
+            document.getElementById('boardInfo').innerText = board.relationLabel
+                + (board.adjustedForSupply ? ' · وُسّع نطاق المستويات لتغطية نقص الأزواج' : '');
             clearInterval(timer);
             startTimer();
 
-            const concepts = allConcepts[currentLevel];
             matchedPairs = 0;
             selectedTerm = null;
             selectedDef = null;
@@ -269,11 +280,8 @@
             termsCol.innerHTML = '';
             defsCol.innerHTML = '';
 
-            let terms = concepts.map(c => ({ id: c.id, text: c.term }));
-            let defs = concepts.map(c => ({ id: c.id, text: c.def }));
-
-            terms = shuffle(terms);
-            defs = shuffle(defs);
+            const terms = board.left.slice();
+            const defs = board.right.slice();
 
             terms.forEach(t => {
                 const el = document.createElement('div');
@@ -319,6 +327,7 @@
         function checkMatch() {
             const id1 = selectedTerm.dataset.id;
             const id2 = selectedDef.dataset.id;
+            attempts++;
 
             if (id1 === id2) {
                 // Correct match
@@ -334,18 +343,40 @@
                 score += 100;
                 document.getElementById('scoreSpan').innerText = score;
                 matchedPairs++;
+                matchedTotal++;
+                if (window.MPProgressEngine) {
+                    try {
+                        window.MPProgressEngine.recordAttempt({
+                            attemptId: 'match|' + id1 + '|' + Date.now(),
+                            gameId: 'match', challengeId: id1, conceptIds: [id1],
+                            correct: true, difficulty: currentLevel + 1, sessionId: 'match'
+                        });
+                    } catch (e) { }
+                }
 
                 selectedTerm = null;
                 selectedDef = null;
 
-                if (matchedPairs === allConcepts[currentLevel].length) {
+                if (currentBoard && matchedPairs === currentBoard.pairs.length) {
                     clearInterval(timer);
                     score += timeLeft * 5; // Time bonus
+                    document.getElementById('boardInfo').innerText = currentBoard.explanation
+                        + ' المصادر: ' + (currentBoard.sourceSummary || []).join(' · ');
                     currentLevel++;
-                    setTimeout(loadLevel, 1500);
+                    setTimeout(loadLevel, 1800);
                 }
             } else {
                 // Wrong match
+                wrongAttempts++;
+                if (window.MPProgressEngine) {
+                    try {
+                        window.MPProgressEngine.recordAttempt({
+                            attemptId: 'match|' + id1 + '|wrong|' + Date.now(),
+                            gameId: 'match', challengeId: id1, conceptIds: [id1],
+                            correct: false, difficulty: currentLevel + 1, sessionId: 'match'
+                        });
+                    } catch (e) { }
+                }
                 selectedTerm.classList.add('wrong');
                 selectedDef.classList.add('wrong');
                 
@@ -402,6 +433,9 @@
         }
 
         function endGame(completed) {
+            if (ended) return;
+            ended = true;
+            clearInterval(timer);
             document.getElementById('gameScreen').style.display = 'none';
             document.getElementById('resultScreen').style.display = 'block';
             document.getElementById('finalScore').innerText = score;
@@ -413,6 +447,23 @@
                 document.getElementById('resultTitle').innerText = '⏰ انتهى الوقت!';
                 document.getElementById('resultTitle').style.color = 'var(--danger)';
             }
+
+            const explain = currentBoard
+                ? currentBoard.explanation + ' المصادر: ' + (currentBoard.sourceSummary || []).join(' · ')
+                : '';
+            document.getElementById('finalExplain').innerText = explain;
+
+            const total = Math.max(1, matchedTotal + wrongAttempts);
+            try {
+                if (window.ML && ML.progress && typeof ML.progress.record === 'function') {
+                    ML.progress.record('match', { score: score, correct: matchedTotal, total: total, level: currentLevel + 1 });
+                }
+            } catch (e) { /* التخزين لا يكسر اللعبة */ }
+            try {
+                if (window.MPProgress && typeof MPProgress.recordResult === 'function') {
+                    MPProgress.recordResult({ game: 'match', score: score, correct: matchedTotal, total: total, level: currentLevel + 1 });
+                }
+            } catch (e) { /* التخزين لا يكسر اللعبة */ }
 
             window.maktabaAuth.updateScore('match', score);
         }

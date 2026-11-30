@@ -709,11 +709,18 @@
     <script src="assets/js/game-progress.js"></script>
     <script src="assets/js/data/classification-index.js"></script>
     <script src="assets/js/data/data-loader.js"></script>
+    <script src="assets/js/content/content-policy.js"></script>
+    <script src="assets/js/content/content-index.js"></script>
+    <script src="assets/js/content/content-registry.js"></script>
     <script src="assets/js/learning/anti-repeat.js"></script>
-    <script src="assets/js/learning/progress-engine.js"></script>
-    <script src="assets/js/learning/challenge-engine.js"></script>
-    <script src="assets/js/learning/challenge-templates.js"></script>
-    <script src="assets/js/game-adapters/classification-adapters.js"></script>
+    <script src="assets/js/learning/review-scheduler.js"></script>
+    <script src="assets/js/learning/learner-state.js"></script>
+    <script src="assets/js/learning/progress-engine.js?v=1.1.0"></script>
+    <script src="assets/js/learning/challenge-engine.js?v=1.1.0"></script>
+    <script src="assets/js/learning/challenge-templates.js?v=1.1.0"></script>
+    <script src="assets/js/learning/adaptive-selector.js"></script>
+    <script src="assets/js/game-adapters/classification-adapters.js?v=1.1.0"></script>
+    <script src="assets/js/learning/notation-order.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/game-shell.js"></script>
     <script src="assets/js/background-music.js"></script>
@@ -981,7 +988,7 @@
 
             const bookTitle = draggedBookData.title;
             const bookDewey = draggedBookData.dewey;
-            const dewey = parseFloat(draggedBookData.dewey);
+            const dewey = window.MPNotation ? window.MPNotation.value(draggedBookData.dewey) : parseFloat(draggedBookData.dewey);
             const isCorrect = dewey >= shelfData.min && dewey <= shelfData.max;
             totalCount++;
             explainShelf(isCorrect, bookTitle, bookDewey, shelfData);
@@ -1033,8 +1040,7 @@
         function explainShelf(ok, title, dewey, shelf) {
             const el = document.getElementById('shelfFeedback');
             if (!el) return;
-            const num = parseFloat(String(dewey).replace(/[^0-9.]/g, ''));
-            const main = Math.floor(num / 100) * 100;
+            const main = window.MPNotation ? window.MPNotation.mainClass(dewey) : Math.floor(parseFloat(String(dewey).replace(/[^0-9.]/g, '')) / 100) * 100;
             const right = SHELVES.find(s => main >= s.min && main <= s.max);
             el.className = 'shelf-feedback show ' + (ok ? 'ok' : 'no');
             el.innerHTML = ok

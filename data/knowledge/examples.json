@@ -1,0 +1,83 @@
+{
+  "note": "أمثلة مرشحة من fixtures. لا تُعرض كإجابة صحيحة قبل المراجعة. توضح القاعدة/المفهوم الذي تمثله صراحةً.",
+  "records": [
+    {
+      "id": "example-fx-1",
+      "recordType": "example",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "كتاب عن فهرسة المخطوطات يمكن أن يكون في 020 أو 090 بحسب تركيزه.",
+        "aliases": []
+      },
+      "demonstrates": {
+        "type": "rule",
+        "id": "rule-fx-1"
+      },
+      "evidenceRefs": [],
+      "contentStatus": "candidate",
+      "rightsStatus": "synthetic_public_domain",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "example-fx-2",
+      "recordType": "example",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الرقم 025.4 امتداد عشري للرقم 025، ويُرتَّب بعده على الرف.",
+        "aliases": []
+      },
+      "demonstrates": {
+        "type": "rule",
+        "id": "rule-fx-3"
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "title": "Dewey Decimal Classification — OCLC",
+          "locator": {
+            "section": "ترتيب الأرقام في التسلسل",
+            "field": null
+          },
+          "locatorKnown": false,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "Dewey Decimal Classification — OCLC"
+        }
+      ],
+      "contentStatus": "candidate",
+      "rightsStatus": "synthetic_public_domain",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ]
+}

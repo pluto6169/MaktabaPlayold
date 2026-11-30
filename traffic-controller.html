@@ -82,7 +82,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      color: #000;
+      color: #fff;
       font-size: 14px;
     }
 
@@ -215,7 +215,7 @@
       font-family: 'Tajawal', sans-serif;
       font-size: 17px;
       font-weight: 800;
-      color: #000;
+      color: #fff;
       cursor: pointer;
       transition: transform .15s, box-shadow .15s;
       box-shadow: 0 4px 24px rgba(34, 197, 94, 0.35);
@@ -374,8 +374,12 @@
   <script src="assets/js/game-settings.js"></script>
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/icons.js"></script>
+  <script src="assets/js/learning/patron-generator.js?v=1.0.0"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/learning/learner-state.js"></script>
+  <script src="assets/js/learning/review-scheduler.js"></script>
+  <script src="assets/js/learning/progress-engine.js"></script>
   <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="assets/js/background-music.js"></script>
@@ -395,11 +399,21 @@
     let correctRoutes = 0, wrongRoutes = 0, abandonedCount = 0, ended = false;
     let conceptMap = {};
     const NEED_CONCEPT = { book: 'circulation', search: 'reference-interview', internet: 'e-resource', return: 'circulation' };
-    function recordNeed(need, ok) {
+    function recordNeed(need, ok, abandoned) {
       const cid = NEED_CONCEPT[need] || 'reference-interview';
       if (!conceptMap[cid]) conceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
       conceptMap[cid].attempts++;
       if (ok) conceptMap[cid].correct++;
+      if (window.MPProgressEngine) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            attemptId: 'traffic|' + cid + '|' + Date.now() + '|' + Math.random().toString(36).slice(2, 7),
+            gameId: 'traffic', challengeId: 'traffic-' + cid,
+            conceptIds: [cid], correct: !!ok, timeout: !!abandoned,
+            difficulty: diffLevel, sessionId: 'traffic'
+          });
+        } catch (e) { /* لا نكسر الجولة */ }
+      }
     }
     let diffLevel = 2;
     const diffTime = () => diffLevel === 1 ? 120 : diffLevel === 3 ? 70 : 90;
@@ -429,48 +443,13 @@
       }
     ];
 
-    const PATRON_TYPES = [
-      {
-        need: 'book', zone: 'reading', skin: '#f4a261', label: 'يريد كتاباً',
-        phrases: [
-          'فيه كتاب عن التاريخ؟',
-          'أنا بدور على رواية',
-          'عايز أقرأ شوية هنا',
-          'فين قسم الأدب؟',
-          'ممكن مكان أقعد وأقرأ؟'
-        ]
-      },
-      {
-        need: 'search', zone: 'reference', skin: '#74c0fc', label: 'يبحث في مرجع',
-        phrases: [
-          'فيه قاموس عربي إنجليزي؟',
-          'أنا محتاج موسوعة',
-          'فين المراجع العلمية؟',
-          'عندكم معجم اللغة؟',
-          'أبحث عن تعريف مصطلح'
-        ]
-      },
-      {
-        need: 'internet', zone: 'digital', skin: '#b197fc', label: 'يحتاج إنترنت',
-        phrases: [
-          'فيه واي فاي هنا؟',
-          'محتاج كمبيوتر للبحث',
-          'عايز أفتح إيميلي',
-          'فين المعمل الرقمي؟',
-          'محتاج أطبع ورقة'
-        ]
-      },
-      {
-        need: 'return', zone: 'lending', skin: '#ffd43b', label: 'يعيد كتاباً',
-        phrases: [
-          'جيت أرجع الكتاب ده',
-          'الإعارة فين بالظبط؟',
-          'عايز أجدد إعارتي',
-          'الكتاب عندي من أسبوع',
-          'فين أسلّم الكتاب؟'
-        ]
-      }
-    ];
+    /* المستفيدون يُركّبون من أبعاد وقت التشغيل (حاجة، وضوح، مصدر، لغة، خبرة)،
+       لا من قائمة جولات ثابتة. كل السيناريوهات تدريبية ومعلنة كذلك. */
+    /* بذرة الجلسة: ?seed= لإعادة الإنتاج، وإلا بذرة جديدة لكل جلسة */
+    const SESSION_SEED = Number(new URLSearchParams(location.search).get('seed')) || (Date.now() % 1000000);
+    const PATRON_TYPES = window.MPPatrons
+      ? window.MPPatrons.buildPool(14, { seed: SESSION_SEED })
+      : [];
 
     /* ═══════════════════════════════════════
        INIT
@@ -1275,7 +1254,7 @@
             score = Math.max(0, score - 20);
             anger = Math.min(100, anger + 8);
             abandonedCount++;
-            recordNeed(p.type.need, false);
+            recordNeed(p.type.need, false, true);
             updateHUD();
             patrons.splice(i, 1);
             if (anger >= 100) endGame(false);

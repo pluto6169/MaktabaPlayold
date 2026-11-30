@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-30",
+  "note": "مهارات المنصة التعليمية. معرّفاتها مشتقة من حقول المفاهيم في data/concepts.json، مع ربط اختياري بمهارات تقدم اللاعب في MPProgress. لا تحتوي هذه الحزمة أي ادعاء علمي خارجي.",
+  "packages": {
+    "skills": { "file": "skills.json", "records": 9 },
+    "objectives": { "file": "objectives.json", "records": 12 },
+    "terms": { "file": "terms.json", "records": 72 },
+    "definitions": { "file": "definitions.json", "records": 64 },
+    "facts": { "file": "facts.json", "records": 8 },
+    "rules": { "file": "rules.json", "records": 3 },
+    "examples": { "file": "examples.json", "records": 2 },
+    "relations": { "file": "relations.json", "records": 39 }
+  },
+  "policies": {
+    "contentStatus": ["candidate", "draft", "review", "approved", "rejected", "retired", "demo-approved"],
+    "rightsStatus": ["unknown", "original", "licensed", "public_domain", "restricted", "permission_required", "synthetic_public_domain"],
+    "usagePolicy": ["public_runtime", "private_review", "local_only", "blocked"],
+    "relationStatus": ["documented", "inferred", "unverified"]
+  },
+  "eligibility": {
+    "publicRuntime": {
+      "contentStatusAnyOf": ["approved", "demo-approved"],
+      "usagePolicy": "public_runtime",
+      "rightsStatusNoneOf": ["unknown", "restricted", "permission_required"]
+    },
+    "note": "الاعتماد الأكاديمي والحقوق قرارَان مستقلان: كلاهما شرط، ولا يكفي أحدهما. demo-approved تعني محتوى تدريبي صالح للعب، لا مرجعًا علميًا معتمدًا."
+  },
+  "privateArchive": {
+    "path": "data/private-classification/",
+    "deployed": false,
+    "reason": "الأرشيف الأصلي غير مصرّح بنشره؛ enablePrivateDDC=false. لا تُشتق منه حزم معرفة عامة."
+  }
+}

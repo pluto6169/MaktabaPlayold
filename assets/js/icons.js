@@ -9,7 +9,8 @@
     'analytics', 'satisfaction', 'quality', 'calendar', 'map', 'acquisition', 'xp', 'level',
     'badge', 'streak', 'star', 'heart', 'timer', 'lock', 'trophy', 'success', 'error',
     'warning', 'check', 'alert', 'loading', 'dice',
-    'star-filled', 'star-outline', 'fire', 'ladder', 'flag', 'gamepad', 'bulb', 'hourglass', 'smile', 'frown', 'angry', 'shield', 'gift', 'trash', 'edit', 'download', 'save', 'coin', 'crown', 'target', 'point', 'bell'
+    'star-filled', 'star-outline', 'fire', 'ladder', 'flag', 'gamepad', 'bulb', 'hourglass', 'smile', 'frown', 'angry', 'shield', 'gift', 'trash', 'edit', 'download', 'save', 'coin', 'crown', 'target', 'point', 'bell',
+    'pin', 'logout'
   ]);
   const emojiAliases = new Map([
     ['📖', 'open-book'], ['📚', 'book'], ['🎮', 'gamepad'], ['🪜', 'ladder'],
@@ -47,12 +48,30 @@
   , ['☆', 'star-outline'], ['🔥', 'fire'], ['🏁', 'flag'], ['⌛', 'hourglass'], ['🗑️', 'trash'], ['✏️', 'edit'], ['💾', 'save'], ['👑', 'crown'], ['👈', 'point'], ['🔔', 'bell'], ['🧩', 'collection'], ['📕', 'book'], ['🌿', 'tree'], ['🥇', 'trophy'], ['🎨', 'quality'], ['📝', 'edit'], ['📢', 'alert'], ['📧', 'mail'], ['📞', 'phone']]);
   const root = location.pathname.includes('/games/') ? '../../' : '';
 
+  /* اسم الرمز ← الإيموجي الأصلي قبل استبداله، ليعمل وضع Emoji المركزي */
+  const emojiFor = new Map();
+  emojiAliases.forEach((name, emoji) => { if (!emojiFor.has(name)) emojiFor.set(name, emoji); });
+
+  let mode = 'svg';
+
   function svg(name, options) {
     if (!names.has(name)) throw new Error(`Unknown MaktabaPlay icon: ${name}`);
     const opts = options || {};
-    const label = opts.label ? ` role="img" aria-label="${escapeAttribute(opts.label)}"` : ' aria-hidden="true"';
     const cls = opts.className ? ` class="${escapeAttribute(opts.className)}"` : ' class="mp-icon"';
-    return `<svg${cls}${label} focusable="false"><use href="${root}assets/icons/sprite.svg#${name}"></use></svg>`;
+    if (mode === 'emoji') {
+      const char = emojiFor.get(name) || '';
+      const spanCls = opts.className ? cls : ' class="mp-emoji"';
+      return `<span${spanCls} aria-hidden="true">${char}</span>`;
+    }
+    const label = opts.label ? ` role="img" aria-label="${escapeAttribute(opts.label)}"` : ' aria-hidden="true"';
+    return `<svg${cls}${label} focusable="false" width="1em" height="1em" viewBox="0 0 24 24"><use href="${root}assets/icons/sprite.svg#${name}"></use></svg>`;
+  }
+
+  /* تبديل مركزي: 'svg' أو 'emoji' — يعيد تركيب الأيقونات المركّبة عبر data-mp-icon */
+  function setMode(next) {
+    mode = next === 'emoji' ? 'emoji' : 'svg';
+    mount();
+    return mode;
   }
 
   function escapeAttribute(value) {
@@ -89,5 +108,9 @@
     mount();
   }
 
-  window.MPIcons = Object.freeze({ svg, mount, fromEmoji, resolve });
+  window.MPIcons = Object.freeze({
+    svg, mount, fromEmoji, resolve, setMode,
+    get mode() { return mode; },
+    names: Object.freeze([...names])
+  });
 })();

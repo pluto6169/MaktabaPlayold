@@ -81,6 +81,20 @@
       return { code: null, relationType: 'broader-term', inferenceMethod: 'none', confidence: 0, status: 'unresolved-parent' };
     }
 
+    /* الموضوع المرتبط بكود: يُعاد فقط إن كانت كل سجلات الكود تتفق على موضوع واحد.
+       الكود الذي يحمل عناوين متباينة = ambiguous-mapping ولا يصلح لسؤال بجواب واحد. */
+    function topicOf(code) {
+      const recs = byCode.get(String(code)) || [];
+      const topics = Array.from(new Set(recs.map(r => String(r.topic == null ? '' : r.topic).trim()).filter(Boolean)));
+      return topics.length === 1 ? topics[0] : null;
+    }
+
+    const ambiguousCodes = codes.filter(c => {
+      const recs = byCode.get(c) || [];
+      const topics = new Set(recs.map(r => String(r.topic == null ? '' : r.topic).trim()).filter(Boolean));
+      return topics.size > 1;
+    });
+
     function childrenOf(code) {
       const base = digitsOf(code);
       if (!base) return [];
@@ -101,9 +115,13 @@
       digitsOf,
       parentOf,
       childrenOf,
+      topicOf,
+      isAmbiguous: code => ambiguousCodes.indexOf(String(code)) > -1,
+      ambiguousCodes,
       stats: {
         records: records.length,
         codes: codes.length,
+        ambiguousMappings: ambiguousCodes.length,
         unresolvedParents: codes.filter(c => !parentOf(c).code).length
       }
     };

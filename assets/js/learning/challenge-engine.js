@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const templates = new Map();
 
   /* ── PRNG حتمي ── */
@@ -59,21 +59,56 @@
     return allowed.indexOf(s) > -1;
   }
 
+  /* الفهرس المؤهل: عبر MPContent إن كان محمّلًا (يفحص الحالة والحقوق والسياسة)،
+     وإلا عبر طبقة البيانات القديمة. النتيجة نفسها على البيانات العامة. */
   function ensureIndex() {
+    if (window.MPContent && typeof window.MPContent.ensureClassificationIndex === 'function') {
+      return window.MPContent.ensureClassificationIndex();
+    }
     if (!window.MPData) return Promise.reject(new Error('طبقة البيانات غير محمّلة'));
     return window.MPData.ensureCore();
   }
 
-  function buildContext(gameId, opts, index, rng) {
+  /* ربط القالب بهدف التعلم ومستوى بلوم (مصدره data/knowledge/objectives.json) */
+  const TEMPLATE_OBJECTIVES = {
+    'ddc-main-class': { objectiveId: 'obj-ddc-main-class', bloom: 'understand' },
+    'ddc-topic-code': { objectiveId: 'obj-ddc-topic-code', bloom: 'apply' },
+    'ddc-order': { objectiveId: 'obj-ddc-order', bloom: 'apply' },
+    'ddc-match': { objectiveId: 'obj-ddc-topic-code', bloom: 'apply' },
+    'ddc-navigate-child': { objectiveId: 'obj-ddc-hierarchy', bloom: 'analyze' },
+    'ddc-nonstandard': { objectiveId: 'obj-ddc-nonstandard', bloom: 'analyze' },
+    'ddc-main-class-of-topic': { objectiveId: 'obj-ddc-contains-code', bloom: 'apply' }
+  };
+
+  const TEMPLATE_SKILLS = {
+    'ddc-navigate-child': ['skill-classification', 'skill-indexing']
+  };
+
+  function templateMeta(templateId) {
+    const meta = TEMPLATE_OBJECTIVES[templateId] || {};
+    return {
+      objectiveIds: meta.objectiveId ? [meta.objectiveId] : [],
+      bloomLevel: meta.bloom || 'apply',
+      skillIds: TEMPLATE_SKILLS[templateId] || ['skill-classification']
+    };
+  }
+
+  /* فهرس محدود بالسجلات المؤهلة فقط: لا يتسرّب candidate/unreviewed إلى الأبناء أو البدائل */
+  function scopedIndex(index, allowed) {
+    const eligible = index.records.filter(r => statusAllowed(r, allowed));
+    if (eligible.length === index.records.length) return { index, records: eligible };
+    return { index: window.MPClassIndex.build(eligible), records: eligible };
+  }
+
+  function buildContext(gameId, opts, scoped, rng) {
     const difficulty = Math.max(1, Math.min(5, Number(opts.difficulty) || 2));
     const allowed = opts.allowStatuses || ['approved', 'demo-approved'];
-    const records = index.records.filter(r => statusAllowed(r, allowed));
     return {
       gameId,
       difficulty,
       rng,
-      index,
-      records,
+      index: scoped.index,
+      records: scoped.records,
       topic: opts.topic || null,
       allowedStatuses: allowed,
       rightsStatus: (window.MPData && window.MPData.source === 'private')
@@ -90,21 +125,29 @@
       && built.answerVisibleInPayload !== true) {
       /* منع تسريب الإجابة الجليّ في نفس الحقل: يُراجع القالب نفسه */
     }
+    const meta = templateMeta(template.id);
+    const sourceRefs = built.sourceRefs || [];
     return {
       id: 'ch-' + ctx.gameId + '-' + ctx.seed + '-' + template.id + '-' + seq,
       gameId: ctx.gameId,
       templateId: template.id,
       challengeType: built.challengeType || template.type || 'select',
       difficulty: ctx.difficulty,
+      bloomLevel: built.bloomLevel || meta.bloomLevel,
       learningObjective: built.learningObjective || template.learningObjective || '',
+      learningObjectiveIds: built.learningObjectiveIds || meta.objectiveIds,
       conceptIds: built.conceptIds || [],
+      skillIds: built.skillIds || meta.skillIds,
       prompt: built.prompt,
       payload: built.payload || {},
       answerKey: built.answerKey,
       explanation: built.explanation || '',
-      sourceRefs: built.sourceRefs || [],
+      relations: built.relations || [],
+      sourceRefs: sourceRefs,
+      evidenceRefs: built.evidenceRefs || sourceRefs,
       contentStatus: built.contentStatus || 'demo-approved',
       rightsStatus: ctx.rightsStatus,
+      usagePolicy: built.usagePolicy || 'public_runtime',
       seed: ctx.seed,
       generatorVersion: VERSION,
       hint: built.hint || ''
@@ -133,6 +176,8 @@
       /* التوليد حتمي بالكامل: لا يتأثر بحالة منع التكرار. */
       const rng = makeRng(gameId + '|' + options.seed + '|' + options.difficulty);
       const seed = String(options.seed);
+      /* الفهرس المقيّد يُبنى مرة واحدة لكل توليد، لا لكل مستوى */
+      const scoped = scopedIndex(index, options.allowStatuses || ['approved', 'demo-approved']);
       const requested = Math.max(1, Math.min(5, Number(options.difficulty) || 2));
       const out = [];
       const usedSignatures = new Set();
@@ -148,11 +193,15 @@
         let progressed = false;
         for (const level of ladder) {
           if (out.length >= options.count) break;
-          const ctx = buildContext(gameId, Object.assign({}, options, { difficulty: level }), index, rng);
+          const ctx = buildContext(gameId, Object.assign({}, options, { difficulty: level }), scoped, rng);
           ctx.seed = seed;
           const pool = pickTemplates(gameId, ctx, options);
+          /* مع دالة ترتيب (المُحدِّد التكيّفي) نجمع مرشّحي المستوى ثم نرتبهم؛
+             بدونه يبقى السلوك القديم كما هو حرفيًا. */
+          const rank = typeof options.rank === 'function' ? options.rank : null;
+          const levelBuffer = [];
           for (const tpl of rng.shuffle(pool)) {
-            if (out.length >= options.count) break;
+            if (!rank && out.length >= options.count) break;
             let built = null;
             try { built = tpl.build(Object.assign({}, ctx, { seq: pass + 1 })); }
             catch (e) { built = null; }
@@ -162,12 +211,31 @@
               : tpl.id + '|' + String(built.answerKey);
             if (usedSignatures.has(sig)) continue;
             usedSignatures.add(sig);
-            const challenge = makeChallenge(ctx, tpl, built, out.length + 1);
+            const challenge = makeChallenge(ctx, tpl, built, out.length + levelBuffer.length + 1);
             challenge.signature = sig;
             challenge.difficulty = level;
             if (level !== requested) challenge.adjustedDifficulty = true;
-            out.push(challenge);
-            progressed = true;
+            if (rank) {
+              challenge.__rank = Number(rank(challenge)) || 0;
+              levelBuffer.push(challenge);
+            } else {
+              out.push(challenge);
+              progressed = true;
+            }
+          }
+          if (rank && levelBuffer.length) {
+            levelBuffer.sort((a, b) => {
+              if (b.__rank !== a.__rank) return b.__rank - a.__rank;
+              const ka = String(a.signature), kb = String(b.signature);
+              return ka < kb ? -1 : ka > kb ? 1 : 0;
+            });
+            for (const ch of levelBuffer) {
+              if (out.length >= options.count) break;
+              delete ch.__rank;
+              out.push(ch);
+              progressed = true;
+            }
+            levelBuffer.forEach(ch => { delete ch.__rank; });
           }
         }
         if (!progressed) break;
@@ -217,8 +285,14 @@
     };
   }
 
+  /* فهرس مؤهل للاستهلاك الخارجي (المحوّلات) بدل الفهرس الخام */
+  function eligibleIndex(allowedStatuses) {
+    return ensureIndex().then(index => scopedIndex(index, allowedStatuses || ['approved', 'demo-approved']).index);
+  }
+
   window.MPChallenge = {
     version: VERSION,
+    eligibleIndex,
     register,
     listTemplates,
     generate,

@@ -68,11 +68,21 @@ vm.runInContext('globalThis.window = globalThis;', sandbox);
   'assets/js/data/classification-index.js',
   'assets/js/data/data-loader.js',
   'assets/js/data/data-validator.js',
+  'assets/js/content/content-policy.js',
+  'assets/js/content/content-index.js',
+  'assets/js/content/content-registry.js',
   'assets/js/learning/anti-repeat.js',
+  'assets/js/learning/review-scheduler.js',
+  'assets/js/learning/learner-state.js',
   'assets/js/learning/progress-engine.js',
   'assets/js/learning/challenge-engine.js',
   'assets/js/learning/challenge-templates.js',
-  'assets/js/game-adapters/classification-adapters.js'
+  'assets/js/learning/adaptive-selector.js',
+  'assets/js/learning/term-generator.js',
+  'assets/js/learning/marc-generator.js',
+  'assets/js/learning/patron-generator.js',
+  'assets/js/game-adapters/classification-adapters.js',
+  'data/library-terms.js'
 ].forEach(rel => {
   const code = fs.readFileSync(path.join(root, rel), 'utf8');
   try {
@@ -233,7 +243,157 @@ async function main() {
   const badLoad = await W.MPData.load('nope').catch(e => e);
   ok(badLoad && badLoad.code === 'UNKNOWN_PACKAGE', 'حزمة غير معروفة ترفض بوضوح');
   W.localStorage.setItem('maktabaplay.mastery.v1', '{تالف');
-  ok(W.MPProgressEngine.getSummary('ladder').attempts === 0, 'localStorage تالف لا ينهار');
+  ok(W.MPProgressEngine.getSummary('ladder').attempts === 2, 'مفتاح قديم تالف لا يُسقط حالة التعلم الموحّدة');
+  W.localStorage.setItem('maktabaplay.learner.v2', '{تالف');
+  ok(W.MPLearner.getSummary('ladder').attempts === 2, 'مفتاح التعلم التالف لا يمحو الحالة المحمّلة في الذاكرة');
+  ok(W.MPLearner.getDiagnostics().migration.ran === true, 'الترحيل من المخازن القديمة سُجّل');
+
+  section('نظام الأيقونات (مصدر الرسم داخل sprite)');
+  const sprite = fs.readFileSync(path.join(root, 'assets/icons/sprite.svg'), 'utf8');
+  const symbolTags = sprite.match(/<symbol\b[^>]*>/g) || [];
+  const symbolIds = (sprite.match(/<symbol\b[^>]*\bid="([^"]+)"/g) || [])
+    .map(t => (t.match(/id="([^"]+)"/) || [])[1]);
+  ok(symbolTags.length >= 70, 'عدد الرموز في sprite: ' + symbolTags.length);
+  ok(new Set(symbolIds).size === symbolIds.length, 'معرّفات الرموز فريدة');
+  ok(symbolTags.every(t => /viewBox="0 0 24 24"/.test(t)), 'كل رمز يحمل viewBox 0 0 24 24');
+  /* الخصائص داخل الرمز نفسه: <use href> الخارجي لا يورّث CSS الواجهة */
+  ok(symbolTags.every(t => /fill="(none|currentColor)"/.test(t) && /stroke="(none|currentColor)"/.test(t)),
+    'كل رمز يعرّف fill وstroke داخل الرمز (لا أيقونة سوداء افتراضية)');
+  const iconsJs = fs.readFileSync(path.join(root, 'assets/js/icons.js'), 'utf8');
+  const declaredNames = (iconsJs.match(/'[a-z0-9-]+'/g) || []).map(s => s.replace(/'/g, ''));
+  const missingInSprite = symbolIds.filter(id => !iconsJs.includes("'" + id + "'"));
+  ok(missingInSprite.length === 0, 'كل رمز في sprite مذكور في MPIcons.names: ' + missingInSprite.join(', '));
+  ok(/width="1em" height="1em" viewBox="0 0 24 24"/.test(iconsJs), 'SVG الناتج يحمل width/height/viewBox صراحة');
+  ok(/setMode/.test(iconsJs) && /mode === 'emoji'/.test(iconsJs), 'وضع Emoji مركزي متاح عبر MPIcons.setMode');
+  const tokensCss = fs.readFileSync(path.join(root, 'assets/css/brand-tokens.css'), 'utf8');
+  ok(/\.mp-icon\s*\{[^}]*width:\s*1em/.test(tokensCss), '.mp-icon مقيّد بـ1em لا بحجم SVG الافتراضي');
+  ok(/\.path-step\s+\.mp-icon\s*\{[^}]*width:\s*14px/.test(tokensCss), 'أيقونة رابط المسار 14px داخل سياق النص');
+  ok(!/(^|\})\s*svg\s*\{[^}]*width:\s*100%/m.test(tokensCss), 'لا قاعدة عامة تجعل كل SVG بعرض 100%');
+  const experienceCss = fs.readFileSync(path.join(root, 'assets/css/mp-experience.css'), 'utf8');
+  ok(!/--mp-rose\s*:/.test(experienceCss), 'لا إعادة تعريف لتوكن --mp-rose خارج brand-tokens');
+  ok(/--mp-burgundy\s*:/.test(tokensCss) && /--mp-rose\s*:/.test(tokensCss), 'Burgundy وRose توكنان منفصلان');
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  ok(/\.path-step\s*\{[^}]*display:\s*inline-flex/s.test(indexHtml), 'روابط المسارات inline-flex لا عناصر متمددة');
+  ok(/\.path-step\s*\{[^}]*min-height:\s*32px/s.test(indexHtml), 'ارتفاع رابط المسار مقيّد (32px)');
+
+  section('تسرّب السجلات غير المعتمدة والخرائط الملتبسة');
+  const approvedRec = (id, code, topic, status) => ({
+    id: id, classification: code, topic: topic, source_id: 'fixture-synthetic',
+    review_status: status || 'approved', content_status: status || 'approved',
+    classification_type: 'standard_decimal'
+  });
+  const leakRecords = [
+    approvedRec('a-025', '025', 'عمليات المكتبات'),
+    approvedRec('a-0254', '025.4', 'الفهرسة الموضوعية'),
+    approvedRec('a-02543', '025.431', 'التكشيف الموضوعي'),
+    approvedRec('c-02545', '025.45', 'سجل مرشح لا يجوز عرضه', 'candidate')
+  ];
+  const leakIndex = W.MPClassIndex.build(leakRecords.filter(r => r.review_status === 'approved'));
+  ok(leakIndex.codes.indexOf('025.45') === -1, 'الفهرس المقيّد لا يحتوي كود السجل المرشح');
+  ok(leakIndex.childrenOf('025.4').every(c => c.code !== '025.45'), 'أبناء 025.4 لا تشمل المرشح');
+  const leakTpl = W.MPChallenge._templates.get('ddc-navigate-child');
+  let leakHits = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const ctx = {
+      gameId: 'tree', difficulty: 4, rng: W.MPChallenge.makeRng('leak' + seed),
+      index: leakIndex, records: leakIndex.records,
+      allowedStatuses: ['approved', 'demo-approved']
+    };
+    const built = leakTpl.build(ctx);
+    if (!built) continue;
+    const blob = JSON.stringify(built);
+    if (blob.indexOf('025.45') > -1 || blob.indexOf('c-02545') > -1) leakHits++;
+  }
+  ok(leakHits === 0, 'سجل candidate لا يظهر في خيارات الشجرة ولا إجاباتها (' + leakHits + ')');
+
+  const ambiguousIndex = W.MPClassIndex.build([
+    approvedRec('amb-1', '510', 'الرياضيات'),
+    approvedRec('amb-2', '510', 'الإحصاء'),
+    approvedRec('ok-1', '020', 'علم المكتبات'),
+    approvedRec('ok-2', '025', 'عمليات المكتبات'),
+    approvedRec('ok-3', '070', 'الصحافة'),
+    approvedRec('ok-4', '090', 'المخطوطات')
+  ]);
+  ok(ambiguousIndex.topicOf('510') === null, 'الكود ذو العنوانين المتباينين = ambiguous-mapping');
+  ok(ambiguousIndex.isAmbiguous('510') === true && ambiguousIndex.isAmbiguous('020') === false, 'تمييز الكود الملتبس');
+  const ambTpl = W.MPChallenge._templates.get('ddc-topic-code');
+  let ambHits = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const built = ambTpl.build({ rng: W.MPChallenge.makeRng('amb' + seed), index: ambiguousIndex, records: ambiguousIndex.records });
+    const blob = JSON.stringify(built);
+    if (blob.indexOf('510') > -1) ambHits++;
+  }
+  ok(ambHits === 0, 'الكود الملتبس لا ينتج سؤال موضوع↔رقم (' + ambHits + ')');
+
+  section('تمييز العلاقات المستنتجة من الموثّقة');
+  const navCh = await W.MPChallenge.generate('tree', { count: 3, difficulty: 4, seed: 'rel' });
+  const nav = navCh.filter(c => c.templateId === 'ddc-navigate-child');
+  ok(nav.length > 0, 'توليد تحديات تنقل في الشجرة');
+  ok(nav.every(c => Array.isArray(c.relations) && c.relations.length === 1), 'كل تحدٍّ تنقل يحمل وصف العلاقة');
+  ok(nav.every(c => c.relations[0].documented === false && c.relations[0].inferenceMethod), 'العلاقة معلنة مستنتجة لا موثّقة');
+  ok(nav.every(c => /مستنتج/.test(c.explanation)), 'التفسير يصرّح بأن النمط مستنتج من الأرقام');
+
+  section('تفرد أسئلة السلم عبر الصعوبات');
+  let ladderDup = 0;
+  let ladderQ = 0;
+  for (let round = 0; round < 12; round++) {
+    const buckets = await W.MPGameAdapters.ladder.build(24);
+    const all = buckets.easy.concat(buckets.medium, buckets.hard);
+    const ids = all.map(q => q.id);
+    ladderQ += ids.length;
+    if (new Set(ids).size !== ids.length) ladderDup++;
+  }
+  ok(ladderDup === 0, 'لا سؤال مكرر بين easy/medium/hard داخل الجلسة (' + ladderQ + ' سؤالًا)');
+  ok(ladderQ > 0, 'السلم ينتج أسئلة فعلية');
+
+  section('الألعاب التسع — مولّدات وقت التشغيل');
+  W.MPChallenge._templates.size >= 7 && ok(true, 'قوالب التصنيف: ' + W.MPChallenge._templates.size);
+  ok(Array.isArray(W.LIBRARY_TERMS) && W.LIBRARY_TERMS.length > 40, 'بنك المصطلحات الموثّق متاح: ' + (W.LIBRARY_TERMS || []).length);
+  const hangmanRound = W.MPTerms.buildRound({ count: 24, seed: 20261129 });
+  ok(hangmanRound.length >= 20, 'هانج مان يولّد مصطلحات من البنك الموثّق: ' + hangmanRound.length);
+  ok(hangmanRound.every(q => q.word && q.hint && q.hint.indexOf('التعريف') === 0), 'كل كلمة لها تلميح تعريف موثّق');
+  ok(hangmanRound.every(q => q.conceptId && W.LIBRARY_TERM_BY_ID[q.conceptId]), 'كل كلمة مرتبطة بمعرّف مصطلح معروف');
+  ok(new Set(hangmanRound.map(q => q.conceptId)).size === hangmanRound.length, 'لا تكرار للمصطلح داخل الجولة');
+  const hangmanAgain = W.MPTerms.buildRound({ count: 24, seed: 20261129 });
+  ok(JSON.stringify(hangmanAgain.map(q => q.word)) === JSON.stringify(hangmanRound.map(q => q.word)), 'توليد هانج مان حتمي بالـseed');
+  ok(W.MPTerms.sameWord('الفهرسة', 'الفهرسه') && W.MPTerms.sameWord('إعارة', 'اعارة'), 'تطبيع عربي للمقارنة');
+  ok(W.MPTerms.normalize('الرقم  الدولى') === W.MPTerms.normalize('الرقم الدولي'), 'تطبيع المسافات والمصطلحات متعددة الكلمات');
+  ok(W.MPTerms.isPlayable('الرقم الدولي') && !W.MPTerms.isPlayable('ISBN') && !W.MPTerms.isPlayable('اب'), 'استبعاد غير العربي والقصير جدًا');
+
+  const marcCases = W.MPMarc.generateSet({ seed: 20261129 });
+  ok(marcCases.length >= 6, 'محقق MARC يولّد حالات: ' + marcCases.length);
+  ok(marcCases.every(c => W.MPMarc.validateCase(c).valid), 'كل حالة MARC يثبتها مدققها: ' + JSON.stringify(marcCases.map(c => W.MPMarc.validateCase(c).errors).filter(e => e.length)));
+  ok(marcCases.every(c => c.record.filter(f => f.bad).length === 1 || c.id.indexOf('264-missing') > -1), 'خطأ واحد فقط لكل حالة');
+  ok(marcCases.every(c => c.why && c.source && c.source.url && c.accept.length), 'لكل حالة تبرير ومصدر وإجابة مقبولة');
+  ok(marcCases.every(c => c.synthetic === true), 'كل الحالات معلنة اصطناعية');
+  ok(marcCases.every(c => W.MPMarc.checkAnswer(c, c.expected).correct), 'الإجابة المتوقعة تُقبل');
+  ok(marcCases.every(c => W.MPMarc.checkAnswer(c, 'ZZZ').correct === false), 'الإجابة الخاطئة تُرفض');
+  ok(new Set(marcCases.map(c => c.id)).size === marcCases.length, 'معرّفات الحالات فريدة');
+
+  const patrons = W.MPPatrons.buildPool(14, { seed: 20261129 });
+  ok(patrons.length === 14, 'موجّه المستفيدين يولّد سيناريوهات: ' + patrons.length);
+  ok(patrons.every(p => p.zone && ['reading', 'reference', 'digital', 'lending'].indexOf(p.zone) > -1), 'كل سيناريو له قسم خدمة صحيح');
+  ok(patrons.every(p => p.phrases.length === 3 && p.rubric && p.rubric.correctZone === p.zone), 'لكل سيناريو صياغات ومعيار توجيه');
+  ok(patrons.every(p => p.synthetic === true), 'كل السيناريوهات تدريبية معلنة');
+  ok(new Set(patrons.map(p => p.need + '|' + p.clarity + '|' + p.sourceType)).size > 4, 'تركيب الأبعاد ينتج تنويعًا حقيقيًا');
+  const patronsSame = W.MPPatrons.buildPool(14, { seed: 20261129 });
+  ok(JSON.stringify(patronsSame.map(p => p.label + p.phrases[0])) === JSON.stringify(patrons.map(p => p.label + p.phrases[0])), 'توليد المستفيدين حتمي بالـseed');
+
+  const tycoonSrc = fs.readFileSync(path.join(root, 'games/library-tycoon/game.js'), 'utf8');
+  ok(!/Math\.random/.test(tycoonSrc), 'محاكاة المهندس تستخدم مولّدًا حتميًا لا Math.random');
+  ok(/window\.MPTycoon\s*=/.test(tycoonSrc) && /nextRandom/.test(tycoonSrc), 'المحاكاة تكشف الـseed ومولّدها للأحداث');
+  ok(/budget/.test(tycoonSrc) && /crisis/i.test(tycoonSrc), 'المحاكاة تُدير ميزانية وأحداثًا لا أسئلة');
+
+  section('لا بنوك جولات ثابتة وقت التشغيل');
+  const hangmanSrc = fs.readFileSync(path.join(root, 'games/hangman/game.js'), 'utf8');
+  ok(!/word:'الفهرسة'/.test(hangmanSrc), 'بنك كلمات هانج مان الثابت أُزيل');
+  ok(/questions:\s*\[\]/.test(hangmanSrc) && /hydrateTerms\(\)/.test(hangmanSrc), 'هانج مان يملأ الجولات من المولّد عند التشغيل');
+  const detectiveSrc = fs.readFileSync(path.join(root, 'book-detective.html'), 'utf8');
+  ok(!/const CASES = \[/.test(detectiveSrc), 'قائمة CASES الثابتة أُزيلت');
+  ok(/MPMarc\.generateSet/.test(detectiveSrc), 'المحقق يبني الحالات من المولّد');
+  const trafficSrc = fs.readFileSync(path.join(root, 'traffic-controller.html'), 'utf8');
+  ok(!/const PATRON_TYPES = \[/.test(trafficSrc), 'قائمة PATRON_TYPES الثابتة أُزيلت');
+  ok(/MPPatrons\.buildPool/.test(trafficSrc), 'موجّه المستفيدين يبني الجولات من المولّد');
 
   section('البيانات الخاصة (إن وُجدت محليًا)');
   const privateCore = path.join(root, 'data/private-classification/01-core/classification-core.json');

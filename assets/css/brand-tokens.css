@@ -11,8 +11,11 @@
   --mp-text-dim: #a8b8ce;
   --mp-muted: #8496b0;
 
-  --mp-rose: #810d39;
-  --mp-rose-soft: rgba(129, 13, 57, .16);
+  /* لوحة الهوية: Burgundy / Rose توكنان منفصلان — لا يُدمجان في متغيّر واحد */
+  --mp-burgundy: #810d39;
+  --mp-burgundy-soft: rgba(129, 13, 57, .16);
+  --mp-rose: #a11d4b;
+  --mp-rose-soft: rgba(161, 29, 75, .16);
   --mp-yellow: #fbe4ae;
   --mp-cyan: #06b6d4;
   --mp-purple: #8b5cf6;
@@ -46,15 +49,42 @@
   --mp-font-mono: 'Courier New', ui-monospace, monospace;
 }
 
+/* أيقونة واحدة للواجهة: المقاس من سياق النص، والرسم يُعرَّف داخل sprite.svg
+   حتى يعمل عبر <use href> الخارجي، وتأتي الألوان من currentColor. */
 .mp-icon {
   display: inline-block;
-  width: 1.2em;
-  height: 1.2em;
+  width: 1em;
+  height: 1em;
   flex: 0 0 auto;
-  vertical-align: -.2em;
+  vertical-align: -.15em;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* وسم بديل عند تشغيل وضع Emoji المركزي (MPIcons.setMode('emoji')) */
+.mp-emoji {
+  display: inline-block;
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: -.15em;
+}
+
+/* ألوان الأيقونات الدلالية من لوحة الهوية */
+.mp-icon--cyan { color: var(--mp-cyan); }
+.mp-icon--purple { color: var(--mp-purple); }
+.mp-icon--burgundy { color: var(--mp-burgundy); }
+.mp-icon--rose { color: var(--mp-rose); }
+.mp-icon--yellow { color: var(--mp-yellow); }
+
+/* مقاسات السياقات: لا سقف عام يخنق الأيقونات المقصودة الكبيرة */
+.section-title .mp-icon,
+.leaderboard-title .mp-icon { width: 26px; height: 26px; vertical-align: -4px; color: var(--mp-cyan); }
+.path-step .mp-icon { width: 14px; height: 14px; vertical-align: 0; }
+.badge .mp-icon { width: 13px; height: 13px; vertical-align: -2px; }
+/* تخصيص دلالي داخل عنوان القسم (الألعاب = Purple) */
+.mp-icon--purple .mp-icon { color: var(--mp-purple); }
+.play-btn .mp-icon { width: 15px; height: 15px; vertical-align: -2px; }

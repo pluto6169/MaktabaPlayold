@@ -10,38 +10,26 @@ if (!window.MPUtils || !window.MPStorage || !window.MPEndScreen || !window.MPSfx
 const uiIcon = (value) => window.MPIcons ? window.MPIcons.fromEmoji(value) : value;
 
 let data = {
-  questions: [
-    { word:'الفهرسة', category:'الفهرسة', difficulty:'easy', hint:'عملية وصف الوثيقة ببياناتها الببليوغرافية', hint2:'تشمل التأليف والعنوان والناشر والسنة', hint3:'تنقسم إلى وصفية وموضوعية' },
-    { word:'مارك', category:'الفهرسة', difficulty:'medium', hint:'نظام قراءة الحاسوب للتسجيلات الببليوغرافية', hint2:'اختصار Machine-Readable Cataloging', hint3:'طورته مكتبة الكونجرس في الستينيات' },
-    { word:'الرقم الدولي', category:'الفهرسة', difficulty:'medium', hint:'معرّف فريد للكتاب مكوّن من 13 رقماً', hint2:'ISBN اختصاره الأجنبي', hint3:'يُطبع عادةً على الغلاف الخلفي للكتاب' },
-    { word:'رؤوس الموضوعات', category:'الفهرسة', difficulty:'hard', hint:'صيغ موضوعية موحدة تعتمدها مكتبة الكونجرس', hint2:'LCSH بالإنجليزية', hint3:'تستخدم لتحديد موضوعات الوثائق توحيداً' },
-    { word:'الببليوغرافيا', category:'الببليوغرافيا', difficulty:'medium', hint:'قائمة بمصادر حول موضوع ما', hint2:'تكون وطنية أو موضوعية أو شاملة', hint3:'تشمل بيانات الاستشهاد المرجعي الكامل' },
-    { word:'التصنيف', category:'التصنيف', difficulty:'easy', hint:'ترتيب الكتب في مجموعات وفق موضوعاتها', hint2:'يتيح التجاور الموضوعي على الرفوف', hint3:'أشهر نظامين: ديوي والكونجرس' },
-    { word:'ديوي', category:'التصنيف', difficulty:'easy', hint:'نظام التصنيف العشري الأشهر في العالم', hint2:'ابتكره ميلفيل ديوي عام 1876', hint3:'يقسم المعرفة إلى 10 فئات رئيسية' },
-    { word:'التصنيف العالمي', category:'التصنيف', difficulty:'hard', hint:'نظام يرمز له بـ UDC ويعتمد الأرقام والرموز', hint2:'مشتق من تصنيف ديوي مع توسعات', hint3:'يُستخدم كثيراً في المكتبات العلمية الأوروبية' },
-    { word:'الرقم التصنيفي', category:'التصنيف', difficulty:'medium', hint:'الرمز الذي يُخصص لكل كتاب في النظام', hint2:'يحدد موضع الكتاب على الرف', hint3:'يجمع بين حروف وأرقام عادةً' },
-    { word:'التكشيف', category:'التكشيف', difficulty:'medium', hint:'تحليل محتوى الوثيقة واستخراج مصطلحاتها', hint2:'يُنتج مداخل لنظم الاسترجاع', hint3:'يقسم إلى مفهومي ودلالي' },
-    { word:'الكشاف', category:'التكشيف', difficulty:'medium', hint:'دليل يرشد للمواضع الواردة في الوثيقة', hint2:'يكون في نهاية الكتاب أو مستقلاً', hint3:'يشمل المصطلحات الرئيسية وأرقام صفحاتها' },
-    { word:'المصطلح الدال', category:'التكشيف', difficulty:'hard', hint:'الكلمة التي تعبر عن مفهوم في نظام التكشيف', hint2:'يسمى Descriptor بالإنجليزية', hint3:'يُستخدم في قواعد البيانات البيبليوغرافية' },
-    { word:'الثيسوروس', category:'التكشيف', difficulty:'hard', hint:'أداة ضبط استخدام المصطلحات في التكشيف', hint2:'يُظهر علاقات التكافؤ والتراتب والترابط', hint3:'من أشهره ERIC في مجال التربية' },
-    { word:'الاستخلاص', category:'الاستخلاص', difficulty:'medium', hint:'تقليص وثيقة إلى ملخص موجز', hint2:'يُسهّل الحكم على أهمية الوثيقة', hint3:'أنواعه: إعلامي وإرشادي ونقدي' },
-    { word:'الملخص الإعلامي', category:'الاستخلاص', difficulty:'hard', hint:'نوع يعرض النتائج والمعطيات الرئيسية', hint2:'يُغني غالباً عن قراءة الوثيقة الأصل', hint3:'يُستخدم في الأبحاث العلمية والتقنية' },
-    { word:'الخلاصة التحليلية', category:'الاستخلاص', difficulty:'hard', hint:'ملخص يتضمن تقييم الوثيقة ونقدها', hint2:'أقل شيوعاً من الإعلامي والإرشادي', hint3:'يتطلب خبرة موضوعية من المُخلِّص' },
-    { word:'المخطوط', category:'المخطوطات', difficulty:'easy', hint:'كتاب مكتوب بخط اليد قبل الطباعة', hint2:'يدرسه علم الكوديكولوجيا', hint3:'تمتلك مصر مئات الآلاف منه' },
-    { word:'التحقيق', category:'المخطوطات', difficulty:'medium', hint:'دراسة النص المخطوط ونقده وإصداره', hint2:'يشمل المقارنة بين النسخ المختلفة', hint3:'ينتهي بطبعة انتقادية محققة' },
-    { word:'الكولوفون', category:'المخطوطات', difficulty:'hard', hint:'معلومات في نهاية المخطوط عن الناسخ والتاريخ', hint2:'يساعد في تأريخ المخطوط ومعرفة ناسخه', hint3:'كلمة يونانية تعني "الخاتمة أو التذييل"' },
-    { word:'الوراقة', category:'المخطوطات', difficulty:'hard', hint:'حرفة النسخ والتصحيح والتجليد عند العرب', hint2:'مزجت بين الصناعة والعلم والتجارة', hint3:'ارتبطت بازدهار الحضارة العربية الإسلامية' },
-    { word:'الترميم', category:'الحفظ والصون', difficulty:'medium', hint:'إعادة الوثيقة التالفة إلى حالتها الأصلية', hint2:'يختلف عن التجديد والتحويل الرقمي', hint3:'يتطلب مواد وكيماويات خاصة' },
-    { word:'الرقمنة', category:'الرقمنة', difficulty:'easy', hint:'تحويل المواد الورقية إلى صيغة رقمية', hint2:'تتيح الوصول البعيد للمجموعات', hint3:'تساعد في الحفظ والصون على المدى الطويل' },
-    { word:'الإعارة', category:'خدمات المعلومات', difficulty:'easy', hint:'إتاحة الكتب للمستفيدين مؤقتاً', hint2:'تكون داخلية وخارجية وبين المكتبات', hint3:'من أقدم وأهم خدمات المكتبة' },
-    { word:'الببليوجرافي', category:'الببليوغرافيا', difficulty:'medium', hint:'الشخص المتخصص في إعداد القوائم المرجعية', hint2:'يتمتع بمعرفة واسعة بأدبيات الموضوع', hint3:'يعمل في مراكز المعلومات الوطنية' },
-    { word:'الاسترجاع', category:'خدمات المعلومات', difficulty:'medium', hint:'عملية الحصول على المعلومات من مصادرها', hint2:'يرتبط بفعالية نظام التكشيف والتصنيف', hint3:'يُقاس بالدقة والشمول' },
-    { word:'الحاجة المعلوماتية', category:'خدمات المعلومات', difficulty:'hard', hint:'الفجوة بين ما يعرفه المستفيد وما يحتاجه', hint2:'تحديدها هو الخطوة الأولى في خدمة المرجع', hint3:'يصعب صياغتها في استعلام بحثي أحياناً' }
-  ],
+  questions: [],
   gameHistory:[],
   stats:{ gamesPlayed:0, gamesWon:0 },
   streak:0
 };
+
+/* الجولات تُولَّد وقت التشغيل من المصطلحات الموثّقة (ODLIS/MARC/RDA/DDC/LCSH)،
+   لا من قائمة كلمات ثابتة داخل اللعبة. */
+function hydrateTerms(){
+  if(!window.MPTerms) return 0;
+  try{
+    const list = window.MPTerms.buildRound({ count: 30, seed: 20261129 });
+    if(list && list.length) data.questions = list;
+    return data.questions.length;
+  }catch(err){
+    console.warn('تعذّر توليد مصطلحات هانج مان:', err && err.message);
+    return 0;
+  }
+}
+hydrateTerms();
 
 const SVG_PARTS = ['svg-head','svg-body','svg-larm','svg-rarm','svg-lleg','svg-rleg'];
 const arabicLetters = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ء أ إ آ ؤ ئ ة ى'.split(' ');
@@ -367,6 +355,17 @@ class HangmanGame {
     const term = this.getTermDetails(this.currentQuestion);
     if(window.ML){
       const lvl = this.currentQuestion.difficulty === 'hard' ? 3 : this.currentQuestion.difficulty === 'medium' ? 2 : 1;
+      if (window.MPProgressEngine) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            attemptId: 'hangman|' + this.word + '|' + (this.sessionId || '') + '|' + Date.now(),
+            gameId: 'hangman', challengeId: this.word,
+            conceptIds: this.currentQuestion.conceptIds || (this.currentQuestion.category ? [this.currentQuestion.category] : []),
+            correct: !!this.won, timeout: this.timeLeft === 0, difficulty: lvl,
+            sessionId: this.sessionId || 'hangman'
+          });
+        } catch (e) { }
+      }
       ML.progress.record('hangman', { score: roundScore, correct: s.correct, total: Math.max(1, attempts), level: lvl });
       if(!this.won) ML.review.add('hangman', { key: this.word, concept: this.currentQuestion.category + ' — ' + this.word, why: this.currentQuestion.hint });
     }
@@ -450,6 +449,9 @@ class HangmanGame {
   }
 
   getTermDetails(question){
+    if(question && question.conceptId && window.LIBRARY_TERM_BY_ID && window.LIBRARY_TERM_BY_ID[question.conceptId]){
+      return window.LIBRARY_TERM_BY_ID[question.conceptId];
+    }
     const map = {
       'الفهرسة':'cataloging','مارك':'marc21','الرقم الدولي':'std-isbn','رؤوس الموضوعات':'lcsh-heading',
       'الببليوغرافيا':'bibliography','التصنيف':'classification','ديوي':'ddc',

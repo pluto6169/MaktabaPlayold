@@ -370,18 +370,36 @@
         .path-steps {
             display: flex;
             flex-wrap: wrap;
+            align-items: flex-start;
             gap: 6px;
         }
 
         .path-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            width: auto;
+            height: auto;
+            min-height: 32px;
+            max-width: 100%;
             font-size: 11px;
             font-weight: 700;
+            line-height: 1.7;
             color: #a9bcd0;
             background: #142238;
             border: 1px solid #26364f;
             border-radius: 999px;
             padding: 4px 10px;
             text-decoration: none;
+        }
+
+        .path-step .mp-icon {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+            vertical-align: 0;
+            color: var(--mp-cyan);
         }
 
         .path-step.is-done {
@@ -510,7 +528,7 @@
 
     <!-- المحتوى الرئيسي -->
     <section class="container" id="games">
-        <h2 class="section-title"><span data-mp-icon="book" aria-hidden="true"></span> مكتبة الألعاب</h2>
+        <h2 class="section-title"><span class="mp-icon--purple" data-mp-icon="book" aria-hidden="true"></span> مكتبة الألعاب</h2>
 
         <div class="game-grid">
             <!-- 1. لعبة هانج مان done-->
