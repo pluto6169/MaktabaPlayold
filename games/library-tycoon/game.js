@@ -19,6 +19,8 @@
     }
     const rand = (a, b) => Math.floor(nextRandom() * (b - a + 1)) + a;
     window.MPTycoon = { seed: TYCOON_SEED, nextRandom: nextRandom };
+    /* محرك أحداث حتمي: نفس البذرة + نفس القرارات = نفس الأحداث والعواقب المؤجلة */
+    const SIM = window.MPTycoonSim ? window.MPTycoonSim.createSession(TYCOON_SEED) : null;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const fmt = n => Math.round(n).toLocaleString('ar-EG');
     const uiIcon = (value, className) => window.MPIcons ? window.MPIcons.resolve(value, className || 'mp-icon') : value;
@@ -124,38 +126,8 @@
       { id: 'rare', name: 'موسوعات نادرة', icon: '📔', cost: 12000, desc: 'موسوعات علمية نادرة ومجموعات تراثية حصرية', collAdd: 300, qualAdd: 15, satAdd: 8, reqLevel: 3 }
     ];
 
-    const CRISES = [
-      {
-        id: 'ransomware', icon: '🛡️', severity: 'sev-high', severityLabel: 'أزمة سيبرانية حرجة', title: 'هجوم فيروس فدية على نظام Koha!', desc: 'تعرّض نظام إدارة المكتبة لهجوم سيبراني متطور. المخترقون يطلبون فدية لإعادة الوصول للفهرس الرقمي.', choices: [
-          { label: 'دفع الفدية وإنقاذ الفهرس فوراً', cost: -3500, qualLoss: 0, satLoss: -4, tags: ['💸 -3,500 ج', '✅ إنقاذ الفهرس', '-4% رضا'] },
-          { label: 'رفض الفدية والاعتماد على النسخ الاحتياطية', cost: -600, qualLoss: -22, satLoss: -12, tags: ['💸 -600 ج', '📉 -22% جودة', '-12% رضا'] }]
-      },
-      {
-        id: 'flood', icon: '💧', severity: 'sev-med', severityLabel: 'أزمة بيئية', title: 'تسريب مياه في مخزن المخطوطات!', desc: 'اكتشف تسريباً في سقف مخزن البدروم. الرطوبة تهدد المخطوطات النادرة.', choices: [
-          { label: 'ترميم فوري بمواد متخصصة', cost: -2800, qualLoss: 0, satLoss: -2, tags: ['💸 -2,800 ج', '✅ صون المخطوطات'] },
-          { label: 'توثيق الأضرار فقط وتأجيل الإصلاح', cost: 0, qualLoss: -10, satLoss: -15, collLoss: 30, tags: ['🆓 لا تكلفة', '📉 -10% جودة', '-30 وعاء'] }]
-      },
-      {
-        id: 'audit', icon: '🏛️', severity: 'sev-med', severityLabel: 'تفتيش أكاديمي', title: 'زيارة مفاجئة للجنة ضمان الجودة!', desc: 'وصلت لجنة تقييم الاعتماد الأكاديمي للزيارة الميدانية. التقييم سيؤثر على التمويل.', choices: [
-          { label: 'تقرير ذاتي شفاف مع خطة تطوير', cost: -900, qualBonus: 12, satBonus: 18, tags: ['💸 -900 ج', '✅ +18% رضا', '+12% جودة'] },
-          { label: 'عرض تقديمي احترافي مُخرَج', cost: -2000, qualBonus: 3, satBonus: 7, tags: ['💸 -2,000 ج', '+7% رضا', '+3% جودة'] }]
-      },
-      {
-        id: 'donation', icon: '🎁', severity: 'sev-low', severityLabel: 'فرصة استثنائية', title: 'عرض تبرع بمجموعة أكاديمية نادرة!', desc: 'أسرة أستاذ جامعي تعرض التبرع بمكتبته الخاصة التي تحتوي مخطوطات ومراجع نادرة.', choices: [
-          { label: 'قبول التبرع والالتزام بالتوثيق الأكاديمي', cost: -600, collBonus: 320, qualBonus: 14, satBonus: 9, tags: ['💸 -600 ج', '📚 +320 وعاء', '+14% جودة'] },
-          { label: 'الاعتذار بسبب محدودية المساحة', cost: 0, qualLoss: -6, satLoss: -6, tags: ['🆓 لا تكلفة', '-6% جودة', '-6% رضا'] }]
-      },
-      {
-        id: 'electricity', icon: '⚡', severity: 'sev-high', severityLabel: 'عطل تقني طارئ', title: 'انقطاع كهربائي في المعمل الرقمي!', desc: 'توقف المعمل الرقمي كلياً بسبب عطل في الشبكة الكهربائية. الباحثون عالقون.', choices: [
-          { label: 'استدعاء فني طوارئ فوري', cost: -1500, satBonus: 5, tags: ['💸 -1,500 ج', '✅ إصلاح فوري', '+5% رضا'] },
-          { label: 'انتظار الفريق الرسمي غداً', cost: 0, satLoss: -18, qualLoss: -5, tags: ['🆓 لا تكلفة', '-18% رضا', '-5% جودة'] }]
-      },
-      {
-        id: 'conference', icon: '🎓', severity: 'sev-low', severityLabel: 'حدث أكاديمي', title: 'دعوة لاستضافة مؤتمر المعلومات الإقليمي!', desc: 'دعوة رسمية لاستضافة المؤتمر السنوي. ستضع مكتبتك في الواجهة الأكاديمية.', choices: [
-          { label: 'قبول الاستضافة والتجهيز الكامل', cost: -3000, satBonus: 22, qualBonus: 8, scoreBon: 200, tags: ['💸 -3,000 ج', '✅ +22% رضا', '+200 نقطة'] },
-          { label: 'الاعتذار والتوصية بمكتبة أخرى', cost: 0, satLoss: -8, tags: ['🆓 لا تكلفة', '-8% رضا'] }]
-      }
-    ];
+    /* مصادر الأحداث: محرك المحاكاة المهيكل. لا قائمة أزمات مكتوبة داخل اللعبة. */
+    const CRISES = window.MPTycoonSim ? window.MPTycoonSim.toCrises() : [];
 
     const VISITOR_EVENTS = [
       () => {
@@ -878,16 +850,14 @@
     let crisisTimer = null;
     function triggerCrisis() {
       if (G.crisisActive || G.gameOver) return;
-      // Context-aware crisis pool — only show relevant crises
-      let pool = CRISES.filter(c => {
-        if (c.id === 'flood') return G.mapCells.includes('manuscript') || G.mapCells.includes('storage');
-        if (c.id === 'electricity') return G.mapCells.includes('digital');
-        if (c.id === 'ransomware') return G.acqCounts.database > 0 || G.mapCells.includes('digital');
-        return true; // donation & audit & conference always possible
-      });
-      // Fallback to full pool if nothing matches
-      if (pool.length === 0) pool = CRISES;
-      const c = pool[rand(0, pool.length - 1)];
+      let c = null;
+      if (SIM) {
+        const ev = window.MPTycoonSim.pick(SIM, { mapCells: G.mapCells, staff: G.staff, database: G.acqCounts.database });
+        if (ev) c = CRISES.filter(x => x.id === ev.id)[0] || null;
+      } else if (CRISES.length) {
+        c = CRISES[rand(0, CRISES.length - 1)];
+      }
+      if (!c) { addLog('warning', '⚠️ لا حدث إداري متاح في حالة المكتبة الحالية.'); return; }
       G.crisisActive = true;
       document.getElementById('modal-icon').innerHTML = uiIcon(c.icon);
       document.getElementById('modal-severity').className = `modal-severity ${c.severity}`;
@@ -937,6 +907,17 @@
       if (ch.collBonus) G.collections += ch.collBonus;
       if (ch.collLoss) G.collections = Math.max(0, G.collections - ch.collLoss);
       if (ch.scoreBon) G.score += ch.scoreBon;
+      /* تقييم المحرك: كفاءة إدارية وتفسير القرار وأثر مؤجل مسجّل */
+      if (SIM && window.MPTycoonSim && ch.engineChoiceId) {
+        const ev = window.MPTycoonSim.EVENTS.filter(e => e.id === c.id)[0];
+        const outcome = ev ? window.MPTycoonSim.resolve(SIM, ev, ch.engineChoiceId, {
+          budget: G.budget, quality: G.quality, satisfaction: G.satisfaction, collections: G.collections, score: G.score
+        }) : null;
+        if (outcome && outcome.ok) {
+          addLog('info', `🧭 ${outcome.competencyLabel}: ${outcome.verdict}`);
+          if (outcome.delayed) addLog('info', `⏳ أثر مؤجل بعد ${outcome.delayed.months} شهر: ${outcome.note}`);
+        }
+      }
       G.score += 30;
       addLog('warning', `⚡ أزمة "${c.title}" → قرار: "${ch.label}"`);
       if (ch.cost < 0) floatNum(ch.cost + ' ج', 'neg');
@@ -1103,6 +1084,18 @@
     //  MONTHLY CYCLE
     // ═══════════════════════════════════════════════════
     function doMonthlyCycle() {
+      /* العواقب المؤجلة لقرارات الأزمات */
+      if (SIM && window.MPTycoonSim) {
+        window.MPTycoonSim.tick(SIM).forEach(p => {
+          const fx = p.effects || {};
+          if (fx.budget) G.budget = clamp(G.budget + fx.budget, 0, 1e9);
+          if (fx.quality) G.quality = clamp(G.quality + fx.quality, 0, 100);
+          if (fx.satisfaction) G.satisfaction = clamp(G.satisfaction + fx.satisfaction, 0, 100);
+          if (fx.collections) G.collections = Math.max(0, G.collections + fx.collections);
+          if (fx.score) G.score += fx.score;
+          if (p.note) addLog('warning', `⏳ أثر مؤجل (${p.eventId}): ${p.note}`);
+        });
+      }
       // Snapshot before changes for delta reporting
       const prevSat = G.satisfaction, prevQual = G.quality;
       const monthIncome = G.monthlyIncome, monthExpense = G.monthlyExpense;
@@ -1239,6 +1232,14 @@
 
       // Append post-mortem if container exists
       const pmContainer = document.getElementById('go-postmortem');
+      if (SIM && window.MPTycoonSim) {
+        const d = window.MPTycoonSim.debrief(SIM);
+        d.competencies.forEach(cp => {
+          if (!cp.total) return;
+          postMortem.push(`🧭 ${cp.label}: قرارات قوية ${cp.strong} · ضعيفة ${cp.weak} من ${cp.total}`);
+        });
+        if (d.pendingEffects) postMortem.push(`⏳ ${d.pendingEffects} أثرًا مؤجلًا لم يتحقق بعد`);
+      }
       if (pmContainer && postMortem.length) {
         pmContainer.style.display = 'block';
         pmContainer.innerHTML = `

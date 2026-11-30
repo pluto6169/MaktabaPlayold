@@ -192,6 +192,7 @@
   window.MPGameAdapters.tree = {
     build(count, options) {
       const depth = Math.max(2, Math.min(3, (options && options.depth) || 2));
+      const want = Math.max(1, Number(count) || 8);
       /* الفهرس المقيد بالسجلات المؤهلة فقط: لا أبناء غير معتمدين في السلسلة أو البدائل */
       return Promise.all([generateFor('tree', count || 8), window.MPChallenge.eligibleIndex()]).then(([list, index]) => {
         const relationsReady = (window.MPContent && typeof window.MPContent.getRelations === 'function')
@@ -253,9 +254,13 @@
             };
           }).filter(Boolean);
 
-        /* العمق يتبع المستوى: مستوى 2 أو 3 دون تلفيق؛ والرجوع للعمق المتاح فقط عند غياب المطلوب */
+        /* العمق يتبع المستوى دون تلفيق. إن قلّت عناصر العمق المطلوب عن حدّ لعب
+           معقول (4) نُكمل من بقية العمق المتاح، فلا تصبح الجولة ناقصة بلا سبب. */
         const exact = items.filter(item => item.chain.length === depth);
-        return exact.length ? exact : items;
+        const minimum = Math.min(4, items.length);
+        if (exact.length >= minimum) return exact.slice(0, want);
+        const seen = new Set(exact.map(item => item.id));
+        return exact.concat(items.filter(item => !seen.has(item.id))).slice(0, Math.max(minimum, Math.min(want, items.length)));
         });
       });
     }

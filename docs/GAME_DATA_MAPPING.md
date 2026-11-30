@@ -61,3 +61,26 @@
 - **عقد التحدي** يحمل الآن `learningObjectiveIds`، `bloomLevel`، `skillIds`، `evidenceRefs`، `usagePolicy` (إصدار المولّد `1.1.0`).
 - **هانج مان / المحقق / الموجّه / المهندس**: لم تُعدّل في هذه المرحلة (بقيت كما هي)، ومحتواها ما زال مولّدات وقت تشغيل لا بنوكًا ثابتة.
 - **ما لم يُتحقق منه بعد**: إكمال جولة كاملة آليًا في كل لعبة من التسع (تحققنا من بدء اللعب وظهور التحدي الأول في التسع، ومن تسجيل محاولة في السلم).
+
+---
+
+## المرحلة 3 — تحديث التوليد (2026)
+
+| اللعبة | مصدر التحدي الفعلي | لم يعد مصدرًا |
+|---|---|---|
+| سلّم التصنيف | قوالب `ddc-*` من `challenge-templates` + `MPAdaptive` | `ladder-questions.js` كبنك أساسي |
+| سباق التصنيف | `classification-adapters.race` (قوالب) | بطاقات مكتوبة |
+| ترتيب الرف | `classification-adapters.sorter` + `MPNotation` | `parseFloat` كحكم وحيد |
+| التدريب السريع | `matching-generator` (تعريف/مثال/مقابل) | `allConcepts` الثابتة |
+| الشجرة | `classification-adapters.tree` (علاقات موثّقة/مستنتجة) | مسارات مكتوبة |
+| هانج مان | `term-generator` من بنك المصطلحات | مصفوفة كلمات داخل `game.js` |
+| محقق MARC | `marc-generator` ببذرة جلسة | بنك `CASES` |
+| موجّه المستفيدين | `patron-generator` ببذرة جلسة | `PATRON_TYPES` المكتوبة |
+| مهندس المكتبة | `tycoon-engine` للأزمات + أحداث يومية بـPRNG مبذور | `CRISES` المكتوبة داخل اللعبة |
+
+- بذرة الجلسة: `?seed=` في رابط كل لعبة؛ غيابها يعني بذرة جديدة.
+- `data/library-terms.js` هو مصدر المصطلحات في التدريب السريع وهانج مان، وكل مصطلح يحمل `src` (ODLIS/MARC/RDA/DDC/LCSH).
+- تعريفات `data/knowledge/definitions.json` بحالة `review` ولا تُستخدم في اللعب العام.
+- معرّفات المفاهيم تبقى كما هي؛ كل تحدي جديد يحمل `conceptId` حيث ينطبق (`matching-generator`, `patron-generator`, `challenge-engine`).
+
+تفاصيل العقد والعائلات في `docs/GAME_GENERATION_ARCHITECTURE.md` و`docs/GAME_GENERATOR_CATALOG.md`.

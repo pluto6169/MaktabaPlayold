@@ -110,3 +110,33 @@ Adapters → UI (بلا تغيير بصري)
 - **المجهول يبقى مجهولًا**: لا سجل `approved` بعد، والتعريفات (64) في حالة `review` فلا تدخل تحديًا مُقيَّمًا.
 
 الوثائق المرافقة: `docs/KNOWLEDGE_MODEL.md`، `docs/PROVENANCE_AND_RIGHTS_POLICY.md`، `docs/LEARNER_MODEL_AND_ADAPTIVE_SELECTION.md`.
+
+---
+
+## تحديث المرحلة 3
+
+### مولّدات جديدة
+
+| الملف | الدور | الاختبار |
+|---|---|---|
+| `assets/js/learning/matching-generator.js` | ألواح مطابقة (تعريف/مثال/مقابل إنجليزي) من بنك المصطلحات | `tools/test-phase3.js` 2–4 |
+| `assets/js/learning/notation-order.js` | مقارنة أرقام التصنيف كنصوص، أصفار/كسور/لواحق، رفض الخلط | 1 |
+| `assets/js/learning/tycoon-engine.js` | أحداث إدارية مهيكلة، شروط، أثر مؤجل، ثوابت، ملخص كفاءات | 5–6 |
+
+### عقود إضافية
+
+- `MPMatch.buildBoard({ level, seed })` ⇒ `{ insufficient, mode, relation, left, right, pairs, explanation, sourceSummary }`؛ كل زوج: `{ id, left, right, evidence, relation, contentStatus, rightsStatus, usagePolicy }`.
+- `MPMatch.resetSession(seed)` لمنع تكرار الأزواج داخل جلسة.
+- `MPNotation.compare/sort/value/mainClass/sameScheme` — لا `parseFloat` كحكم نهائي.
+- `MPTycoonSim.createSession/pick/resolve/tick/invariants/debrief/toCrises` — الشكل `toCrises()` يطابق واجهة الأزمات الحالية.
+
+### بذور الجلسات
+
+`book-detective.html` و`traffic-controller.html` و`match-concepts.html` و`games/library-tycoon` تقرأ `?seed=`؛ غيابه = بذرة جديدة. لا تُستخدم عشوائية غير قابلة لإعادة الإنتاج في اختيار المحتوى التعليمي.
+
+### ما بقي خارج النطاق
+
+- لا استدعاءات شبكة/LLM وقت اللعب.
+- لا محتوى من `data/private-classification` أو من سجلات `review`.
+- موجّه المستفيدين: الحوار متعدد الأدوار غير منفّذ بعد (انظر `docs/REFERENCE_INTERVIEW_SCENARIOS.md`).
+- أوضاع ترتيب الجداول المساعدة/Cutter تحتاج بيانات مرخّصة.

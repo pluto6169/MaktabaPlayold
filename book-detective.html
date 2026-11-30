@@ -269,7 +269,12 @@
        ============================================================ */
     /* الحالات تُولَّد وقت التشغيل: تسجيلة اصطناعية + خطأ واحد يثبته المدقق.
        لا قائمة CASES جاهزة، ولا سجلات حقيقية. */
-    const CASES = window.MPMarc ? window.MPMarc.generateSet({ seed: 20261129 }) : [];
+    /* بذرة الجلسة: قابلة لإعادة الإنتاج عبر ?seed= وتتغيّر بين الجلسات. */
+    const SESSION_SEED = Number(new URLSearchParams(location.search).get('seed')) || (Date.now() % 1000000);
+    const CASES = window.MPMarc ? window.MPMarc.generateSet({ seed: SESSION_SEED }) : [];
+    if (!CASES.length) {
+      console.warn('MPMarc: لا قضايا مولّدة — تحقق من تحميل assets/js/learning/marc-generator.js');
+    }
 
     /* ============================================================
        أدوات التحقق

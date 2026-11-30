@@ -432,8 +432,10 @@
 
     /* المستفيدون يُركّبون من أبعاد وقت التشغيل (حاجة، وضوح، مصدر، لغة، خبرة)،
        لا من قائمة جولات ثابتة. كل السيناريوهات تدريبية ومعلنة كذلك. */
+    /* بذرة الجلسة: ?seed= لإعادة الإنتاج، وإلا بذرة جديدة لكل جلسة */
+    const SESSION_SEED = Number(new URLSearchParams(location.search).get('seed')) || (Date.now() % 1000000);
     const PATRON_TYPES = window.MPPatrons
-      ? window.MPPatrons.buildPool(14, { seed: 20261129 })
+      ? window.MPPatrons.buildPool(14, { seed: SESSION_SEED })
       : [];
 
     /* ═══════════════════════════════════════
