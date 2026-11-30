@@ -377,6 +377,9 @@
   <script src="assets/js/learning/patron-generator.js?v=1.0.0"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/learning/learner-state.js"></script>
+  <script src="assets/js/learning/review-scheduler.js"></script>
+  <script src="assets/js/learning/progress-engine.js"></script>
   <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/game-shell.js"></script>
   <script src="assets/js/background-music.js"></script>
@@ -396,11 +399,21 @@
     let correctRoutes = 0, wrongRoutes = 0, abandonedCount = 0, ended = false;
     let conceptMap = {};
     const NEED_CONCEPT = { book: 'circulation', search: 'reference-interview', internet: 'e-resource', return: 'circulation' };
-    function recordNeed(need, ok) {
+    function recordNeed(need, ok, abandoned) {
       const cid = NEED_CONCEPT[need] || 'reference-interview';
       if (!conceptMap[cid]) conceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
       conceptMap[cid].attempts++;
       if (ok) conceptMap[cid].correct++;
+      if (window.MPProgressEngine) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            attemptId: 'traffic|' + cid + '|' + Date.now() + '|' + Math.random().toString(36).slice(2, 7),
+            gameId: 'traffic', challengeId: 'traffic-' + cid,
+            conceptIds: [cid], correct: !!ok, timeout: !!abandoned,
+            difficulty: diffLevel, sessionId: 'traffic'
+          });
+        } catch (e) { /* لا نكسر الجولة */ }
+      }
     }
     let diffLevel = 2;
     const diffTime = () => diffLevel === 1 ? 120 : diffLevel === 3 ? 70 : 90;
@@ -1241,7 +1254,7 @@
             score = Math.max(0, score - 20);
             anger = Math.min(100, anger + 8);
             abandonedCount++;
-            recordNeed(p.type.need, false);
+            recordNeed(p.type.need, false, true);
             updateHUD();
             patrons.splice(i, 1);
             if (anger >= 100) endGame(false);

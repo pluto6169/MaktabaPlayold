@@ -38,6 +38,10 @@
   <script src="assets/js/game-settings.js"></script>
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/learning/learner-state.js"></script>
+  <script src="assets/js/learning/review-scheduler.js"></script>
+  <script src="assets/js/learning/progress-engine.js"></script>
+  <script src="assets/js/learning/analytics.js"></script>
   <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/background-music.js"></script>
   <script src="assets/js/icons.js"></script>
@@ -67,6 +71,84 @@
         if (window.ML && window.ML.toast) window.ML.toast(msg, 3200);
       }
 
+      const termLabel = id => {
+        const byId = window.LIBRARY_TERM_BY_ID || {};
+        const hit = byId[String(id)] || (window.LIBRARY_TERMS || []).find(t => t && String(t.id) === String(id));
+        return hit ? (hit.ar || hit.term || hit.en || id) : String(id);
+      };
+      const dateShort = at => at ? new Date(at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : '—';
+      const pctText = v => v == null ? '—' : Math.round(v * 100) + '%';
+
+      function evidenceBadge(state, label) {
+        return '<span class="mp-chip" data-evidence="' + state + '">' + esc(label) + '</span>';
+      }
+
+      function analyticsSections(A, rec, coverage, pathMastery) {
+        if (!A) return '';
+        const due = window.MPAnalytics.due(5);
+        const weak = window.MPAnalytics.weak(5);
+        const dueRows = due.length ? due.map(row => `
+          <div class="mpl-skill">
+            <div class="mpl-skill__ic">${icon('streak')}</div>
+            <div>
+              <div class="mpl-skill__name">${esc(termLabel(row.id))}</div>
+              <div class="mpl-skill__sub">${n(row.attempts)} محاولة · آخر تدريب ${dateShort(row.lastAt)} · ${esc(row.reason)}</div>
+            </div>
+            <div class="mpl-skill__val">${pctText(row.accuracy)}</div>
+          </div>`).join('') : '<p class="mpl-muted">لا مراجعات مستحقة الآن.</p>';
+        const weakRows = weak.length ? weak.map(row => `
+          <div class="mpl-skill">
+            <div class="mpl-skill__ic">${icon('analytics')}</div>
+            <div>
+              <div class="mpl-skill__name">${esc(termLabel(row.id))}</div>
+              <div class="mpl-skill__sub">${n(row.attempts)} محاولة · ${n(row.correct)} صحيحة · إتقان ${pctText(row.mastery)} · ${esc(row.label)}</div>
+              ${bar(Math.round(row.mastery * 100))}
+            </div>
+            <div class="mpl-skill__val">${pctText(row.mastery)}</div>
+          </div>`).join('') : '<p class="mpl-muted">لا توجد نقاط ضعف بدليل كافٍ بعد.</p>';
+        const coverageRows = coverage.map(row => `
+          <div class="mpl-skill">
+            <div class="mpl-skill__ic">${iconText(row.icon)}</div>
+            <div>
+              <div class="mpl-skill__name">${esc(row.name)}</div>
+              <div class="mpl-skill__sub">${n(row.attempts)} محاولة · ${n(row.correct)} صحيحة · ${esc(row.label)}${row.attempts >= 3 ? ' · إتقان ' + pctText(row.mastery) : ''}</div>
+              ${row.attempts >= 3 ? bar(Math.round(row.mastery * 100)) : bar(Math.min(100, Math.round(row.attempts / 3 * 100)))}
+            </div>
+            <div class="mpl-skill__val">${row.attempts >= 3 ? pctText(row.mastery) : '—'}</div>
+          </div>`).join('');
+        return `
+          <section class="mpl-card" aria-label="أدلة التعلم">
+            <div class="mpl-card__head">
+              <h2>${icon('analytics')} أدلة التعلم</h2>
+              <small>تُحسب من محاولاتك الفعلية، لا من XP ولا من إتمام الجولة</small>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px">
+              <div class="mpl-stat mpl-stat--green"><b>${n(A.evidence.demonstrated)}</b><span>مُثبَت بدليل</span></div>
+              <div class="mpl-stat mpl-stat--cyan"><b>${n(A.evidence.in_progress)}</b><span>قيد التقدم</span></div>
+              <div class="mpl-stat mpl-stat--gold"><b>${n(A.evidence.review_due)}</b><span>مراجعة مستحقة</span></div>
+              <div class="mpl-stat"><b>${n(A.evidence.insufficient_evidence)}</b><span>دليل غير كافٍ</span></div>
+              <div class="mpl-stat"><b>${n(A.attempts)}</b><span>محاولة · ${n(A.activeDays)} يوم نشاط</span></div>
+            </div>
+            <p class="mpl-note">لا يصبح المفهوم «مُثبَتًا» إلا بعد ${n(A.policy.masterAttempts)} محاولات و${n(A.policy.masterCorrect)} إجابات صحيحة ودقة ${Math.round(A.policy.masterMastery * 100)}% على الأقل، وبلا مراجعة مستحقة. أقل من ذلك يظهر «دليل غير كافٍ».</p>
+            <div class="mpl-grid">
+              <div>
+                <h3 style="margin:6px 0;font-size:13px">${icon('calendar')} مراجعة مستحقة</h3>
+                <div class="mpl-skills">${dueRows}</div>
+              </div>
+              <div>
+                <h3 style="margin:6px 0;font-size:13px">${icon('analytics')} نقاط تحتاج تدريبًا</h3>
+                <div class="mpl-skills">${weakRows}</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="mpl-card" aria-label="تغطية المجالات">
+            <div class="mpl-card__head"><h2>${icon('map')} تغطية المجالات</h2><small>المحاولات مقابل الحاجة إلى دليل</small></div>
+            <div class="mpl-skills">${coverageRows}</div>
+          </section>
+        `;
+      }
+
       function render() {
         let S;
         try { S = window.MPProgress.summary(); }
@@ -78,6 +160,11 @@
 
         const lv = S.level;
         const noData = !S.plays && !S.xp;
+        const A = window.MPAnalytics ? window.MPAnalytics.summary() : null;
+        const coverage = window.MPAnalytics ? window.MPAnalytics.coverage() : [];
+        const rec = window.MPAnalytics ? window.MPAnalytics.recommend({ paths: S.paths, fallbackUrl: 'index.html' }) : null;
+        const pathMastery = new Map((window.MPAnalytics ? window.MPAnalytics.pathsWithMastery(S.paths) : []).map(p => [p.id, p.mastery]));
+
         const streakImg = window.MPX && S.streak ? window.MPX.streakArt(S.streak) : '';
         /* شعارات XP تعبير عن قيمة مكافأة مكتسبة، لا عن المجموع التراكمي */
 
@@ -110,6 +197,8 @@
             <div class="mpl-stat"><b>${n(S.paths.filter(p => p.complete).length)} / ${n(S.paths.length)}</b><span>مسارات مستكشفة</span></div>
           </section>
 
+          ${analyticsSections(A, rec, coverage, pathMastery)}
+
           <section class="mpl-card" aria-label="محطات الخبرة">
             <div class="mpl-card__head">
               <h2>${icon('xp')} محطات الخبرة</h2>
@@ -134,18 +223,18 @@
             </div>
           </section>` : ''}
 
-          ${S.recommend ? `
+          ${(rec || S.recommend) ? `
           <section class="mpl-card" aria-label="ما الذي أتعلمه بعد ذلك">
             <div class="mpl-card__head"><h2>${icon('next')} ما الذي أتعلمه بعد ذلك؟</h2><small>توصية حسب تقدمك</small></div>
             <div class="mpl-next">
               <div class="mpl-next__ic">
-                ${S.recommend.type === 'done' ? icon('badge') : icon('next')}
+                ${(rec ? rec.type : S.recommend.type) === 'done' ? icon('badge') : icon('next')}
               </div>
               <div>
-                <b>${esc(S.recommend.title)}</b>
-                <small>${esc(S.recommend.desc || '')}</small>
+                <b>${esc((rec || S.recommend).title)}</b>
+                <small>${esc((rec || S.recommend).reason || (rec || S.recommend).desc || '')}</small>
               </div>
-              <a class="mpl-btn mpl-btn--primary" href="${esc(S.recommend.url || 'index.html')}">${S.recommend.type === 'done' ? 'كل الألعاب' : 'ابدأ الخطوة'}</a>
+              <a class="mpl-btn mpl-btn--primary" href="${esc((rec || S.recommend).url || 'index.html')}">${(rec ? rec.type : S.recommend.type) === 'done' ? 'كل الألعاب' : 'ابدأ الخطوة'}</a>
             </div>
           </section>` : ''}
 
@@ -196,6 +285,7 @@
                   </div>
                   <p>${esc(p.desc)}</p>
                   ${bar(p.pct)}
+                  ${pathMastery.get(p.id) ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11.5px;color:#93a7bd"><span>إتمام المسار لا يعني الإتقان:</span><b style="color:#f0d69a">${esc(pathMastery.get(p.id).label)}</b></div>` : ''}
                   <div class="mpl-steps" style="margin-top:8px">
                     ${p.steps.map(st => `
                       <a class="mpl-step ${st.done ? 'is-done' : (p.next && p.next.id === st.id ? 'is-next' : '')}" href="${esc(st.url)}">
@@ -248,7 +338,11 @@
                 <button class="mpl-btn" id="mplExport">${icon('next')} تصدير التقدم</button>
                 <button class="mpl-btn" id="mplImport">${icon('next')} استيراد نسخة</button>
                 <button class="mpl-btn mpl-btn--danger" id="mplReset">${icon('error')} مسح تقدمي</button>
+                <button class="mpl-btn" id="mplExportLearning">${icon('next')} تصدير بيانات التعلم</button>
+                <button class="mpl-btn" id="mplResetLearning">${icon('error')} مسح تحليلات التعلم</button>
+
               </div>
+              <p class="mpl-note">بيانات التعلم (المحاولات والإتقان والمراجعات) منفصلة عن XP والشارات. تصديرها لا يتضمن XP، ومسحها لا يمس XP ولا الشارات ولا أفضل النتائج.</p>
               <p class="mpl-note">تُحتسب XP من دقة الإجابات وإتمام الجولة، مع سقف يومي يمنع تكرار الجولات من تضخيم التقدم. النقاط الخاصة بكل لعبة تبقى منفصلة عن XP المنصة.</p>
             </section>
           </div>
@@ -349,6 +443,39 @@
         });
 
         document.getElementById('mplImport').addEventListener('click', () => fileInput.click());
+        const learningExport = document.getElementById('mplExportLearning');
+        if (learningExport) learningExport.addEventListener('click', () => {
+          try {
+            const data = window.MPAnalytics.exportLearning();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'maktabaplay-learning-' + window.MPProgress.todayKey() + '.json';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+            toast('⬇️ صُدّرت بيانات التعلم');
+          } catch (err) { toast('❌ ' + (err && err.message ? err.message : 'تعذّر التصدير')); }
+        });
+
+        const learningReset = document.getElementById('mplResetLearning');
+        if (learningReset) learningReset.addEventListener('click', () => {
+          const run = () => {
+            window.MPProgressEngine.reset();
+            toast('🗑️ مُسح سجل التعلم فقط');
+            render();
+          };
+          if (window.MPModal && window.MPModal.confirm) {
+            window.MPModal.confirm({
+              title: 'مسح تحليلات التعلم؟',
+              text: 'سيُحذف سجل المحاولات والإتقان والمراجعات من هذا المتصفح. يبقى XP والشارات وأفضل النتائج والمسارات كما هي. لا يمكن التراجع.',
+              ok: 'امسح التحليلات'
+            }).then(ok => { if (ok) run(); });
+          } else if (window.confirm('سيُحذف سجل التعلم فقط دون XP. هل تريد المتابعة؟')) {
+            run();
+          }
+        });
+
         document.getElementById('mplReset').addEventListener('click', () => {
           const run = () => {
             window.MPProgress.reset();
@@ -377,8 +504,13 @@
           const apply = () => {
             try {
               const obj = JSON.parse(String(reader.result || ''));
-              window.MPProgress.importData(obj);
-              toast('✅ استُعيد التقدم من النسخة الاحتياطية');
+              if (obj && obj.kind === 'learning') {
+                window.MPAnalytics.importLearning(obj);
+                toast('✅ استُعيد سجل التعلم من النسخة');
+              } else {
+                window.MPProgress.importData(obj);
+                toast('✅ استُعيد التقدم من النسخة الاحتياطية');
+              }
               render();
             } catch (err) {
               toast('❌ ' + (err && err.message ? err.message : 'ملف غير صالح'));
@@ -387,7 +519,7 @@
           if (window.MPModal && window.MPModal.confirm) {
             window.MPModal.confirm({
               title: 'استبدال التقدم الحالي؟',
-              text: 'ستُستبدل بيانات هذا المتصفح بمحتوى الملف. صدّر نسخة من تقدمك الحالي أولًا إن أردت الاحتفاظ به.',
+              text: 'ستُستبدل البيانات المحلية بمحتوى الملف. صدّر نسخة أولًا إن أردت الاحتفاظ بها.',
               ok: 'استورد'
             }).then(ok => { if (ok) apply(); });
           } else if (window.confirm('سيُستبدل تقدمك الحالي بمحتوى الملف. هل تريد المتابعة؟')) {

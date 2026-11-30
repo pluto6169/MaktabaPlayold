@@ -602,6 +602,18 @@
     return memory;
   }
 
+  /* استعادة بيانات تعلم مُصدَّرة: تُطبَّع أولًا ثم تُكتب، بمخطط الحالة الحالي */
+  function importState(input) {
+    if (!input || typeof input !== 'object') throw new Error('بيانات التعلم غير صالحة');
+    const version = Number(input.schemaVersion) || 0;
+    if (version > SCHEMA_VERSION) throw new Error('إصدار بيانات التعلم أحدث من المدعوم');
+    const state = normalize(input);
+    state.schemaVersion = SCHEMA_VERSION;
+    state.updatedAt = Date.now();
+    write(state);
+    return getSummary();
+  }
+
   function getMigrationReport() {
     return diagnostics.migration ? JSON.parse(JSON.stringify(diagnostics.migration)) : { ran: false };
   }
@@ -622,6 +634,7 @@
     snapshot,
     read,
     reset,
+    importState,
     getMigrationReport,
     getDiagnostics: () => ({ storage: diagnostics.storage, lastError: diagnostics.lastError, migration: getMigrationReport() })
   };

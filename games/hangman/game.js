@@ -355,6 +355,17 @@ class HangmanGame {
     const term = this.getTermDetails(this.currentQuestion);
     if(window.ML){
       const lvl = this.currentQuestion.difficulty === 'hard' ? 3 : this.currentQuestion.difficulty === 'medium' ? 2 : 1;
+      if (window.MPProgressEngine) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            attemptId: 'hangman|' + this.word + '|' + (this.sessionId || '') + '|' + Date.now(),
+            gameId: 'hangman', challengeId: this.word,
+            conceptIds: this.currentQuestion.conceptIds || (this.currentQuestion.category ? [this.currentQuestion.category] : []),
+            correct: !!this.won, timeout: this.timeLeft === 0, difficulty: lvl,
+            sessionId: this.sessionId || 'hangman'
+          });
+        } catch (e) { }
+      }
       ML.progress.record('hangman', { score: roundScore, correct: s.correct, total: Math.max(1, attempts), level: lvl });
       if(!this.won) ML.review.add('hangman', { key: this.word, concept: this.currentQuestion.category + ' — ' + this.word, why: this.currentQuestion.hint });
     }

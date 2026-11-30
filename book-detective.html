@@ -254,6 +254,9 @@
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
+  <script src="assets/js/learning/learner-state.js"></script>
+  <script src="assets/js/learning/review-scheduler.js"></script>
+  <script src="assets/js/learning/progress-engine.js"></script>
   <script src="assets/js/mp-experience.js"></script>
   <script src="assets/js/question-engine.js"></script>
   <script src="assets/js/learning/marc-generator.js?v=1.0.0"></script>
@@ -497,6 +500,16 @@
       const cid = c.conceptId || c.termId || 'marc21';
       if (!state.conceptMap[cid]) state.conceptMap[cid] = { conceptId: cid, attempts: 0, correct: 0 };
       state.conceptMap[cid].attempts++;
+      if (window.MPProgressEngine) {
+        try {
+          window.MPProgressEngine.recordAttempt({
+            attemptId: 'detective|' + c.id + '|' + Date.now(),
+            gameId: 'detective', challengeId: c.id, conceptIds: [cid],
+            correct: !!ok, timeout: !!isTimeout, difficulty: state.level,
+            sessionId: state.sessionId || 'detective'
+          });
+        } catch (e) { /* لا نكسر الجولة */ }
+      }
 
       if (ok) {
         state.correct++;

@@ -512,6 +512,15 @@
             memFirst.classList.add('matched');
             memSecond.classList.add('matched');
             memMatches++;
+            if (window.MPProgressEngine) {
+                try {
+                    window.MPProgressEngine.recordAttempt({
+                        attemptId: 'memory|' + memFirst.dataset.id + '|' + Date.now(),
+                        gameId: 'minigames', challengeId: memFirst.dataset.id,
+                        conceptIds: [memFirst.dataset.id], correct: true, difficulty: 1, sessionId: 'minigames'
+                    });
+                } catch (e) { }
+            }
             memScore += 100;
             if (memMoves <= memMatches * 1.5) memScore += 50;
             updateMemStats();
@@ -735,6 +744,15 @@
                 document.getElementById('matchScoreSpan').innerText = matchScore;
                 matchMatchedPairs++;
                 matchAttempts++; matchCorrect++;
+                if (window.MPProgressEngine) {
+                    try {
+                        window.MPProgressEngine.recordAttempt({
+                            attemptId: 'matchmin|' + matchSelectedTerm.dataset.id + '|' + Date.now(),
+                            gameId: 'minigames', challengeId: matchSelectedTerm.dataset.id,
+                            conceptIds: [matchSelectedTerm.dataset.id], correct: true, difficulty: Math.min(3, matchLevel + 1), sessionId: 'minigames'
+                        });
+                    } catch (e) { }
+                }
                 matchConcept(matchSelectedTerm.dataset.id, true);
                 explainMatchPair(matchSelectedTerm.dataset.id);
 

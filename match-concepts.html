@@ -189,6 +189,9 @@
     <script src="data/library-terms.js"></script>
     <script src="assets/learning.js"></script>
     <script src="assets/js/game-progress.js"></script>
+    <script src="assets/js/learning/learner-state.js"></script>
+    <script src="assets/js/learning/review-scheduler.js"></script>
+    <script src="assets/js/learning/progress-engine.js"></script>
     <script src="assets/js/learning/matching-generator.js"></script>
     <script>
         /* الألواح تُولَّد من بنك المصطلحات الموثّق وقت التشغيل — لا أزواج ثابتة. */
@@ -341,6 +344,15 @@
                 document.getElementById('scoreSpan').innerText = score;
                 matchedPairs++;
                 matchedTotal++;
+                if (window.MPProgressEngine) {
+                    try {
+                        window.MPProgressEngine.recordAttempt({
+                            attemptId: 'match|' + id1 + '|' + Date.now(),
+                            gameId: 'match', challengeId: id1, conceptIds: [id1],
+                            correct: true, difficulty: currentLevel + 1, sessionId: 'match'
+                        });
+                    } catch (e) { }
+                }
 
                 selectedTerm = null;
                 selectedDef = null;
@@ -356,6 +368,15 @@
             } else {
                 // Wrong match
                 wrongAttempts++;
+                if (window.MPProgressEngine) {
+                    try {
+                        window.MPProgressEngine.recordAttempt({
+                            attemptId: 'match|' + id1 + '|wrong|' + Date.now(),
+                            gameId: 'match', challengeId: id1, conceptIds: [id1],
+                            correct: false, difficulty: currentLevel + 1, sessionId: 'match'
+                        });
+                    } catch (e) { }
+                }
                 selectedTerm.classList.add('wrong');
                 selectedDef.classList.add('wrong');
                 
