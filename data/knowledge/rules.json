@@ -1,0 +1,109 @@
+{
+  "note": "القواعد الحالية مرشحة وغير مراجعة (candidate) ومسحوبة من data/fixtures/rules.json كما هي. لا تُستخدم في أي تحدٍّ مُقيَّم.",
+  "records": [
+    {
+      "id": "rule-fx-1",
+      "recordType": "rule",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يُصنَّف العمل في الفئة التي يغلب عليها موضوعه لا في فئة الشكل.",
+        "aliases": []
+      },
+      "scope": "أعمال تحمل أكثر من موضوع",
+      "conditions": [
+        "وجود موضوع غالب واضح"
+      ],
+      "exceptions": [],
+      "exampleRefs": [],
+      "evidenceRefs": [],
+      "contentStatus": "candidate",
+      "rightsStatus": "synthetic_public_domain",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "rule-fx-2",
+      "recordType": "rule",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يُحفظ الرقم غير القياسي كما هو ولا يُصحّح إلى صيغة قياسية دون سند.",
+        "aliases": []
+      },
+      "scope": "ملاحق محلية وأرقام غير قياسية",
+      "conditions": [
+        "وجود ملحق أو صيغة محلية"
+      ],
+      "exceptions": [],
+      "exampleRefs": [],
+      "evidenceRefs": [],
+      "contentStatus": "candidate",
+      "rightsStatus": "synthetic_public_domain",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "rule-fx-3",
+      "recordType": "rule",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يُقرأ الرقم الأضيق نطاقًا داخل نطاق الرقم الأعم، لا العكس.",
+        "aliases": []
+      },
+      "scope": "بنية الأرقام العشرية",
+      "conditions": [
+        "تداخل بادئة رقمية"
+      ],
+      "exceptions": [
+        "لا تُبنى على التداخل دعوى علاقة ديوي موثّقة"
+      ],
+      "exampleRefs": [],
+      "evidenceRefs": [],
+      "contentStatus": "candidate",
+      "rightsStatus": "synthetic_public_domain",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ]
+}

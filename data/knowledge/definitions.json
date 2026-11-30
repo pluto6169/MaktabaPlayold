@@ -1,0 +1,2820 @@
+{
+  "records": [
+    {
+      "id": "def-abstract",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "abstract"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "تمثيل موجز لمحتوى وثيقة، ويكون إعلاميًا يعرض النتائج والبيانات، أو إرشاديًا يصف المحتوى دون النتائج، أو نقديًا يتضمن تقييمًا.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ملخص إعلامي لبحث يعرض العينة والنتائج والأرقام الأساسية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-access-point",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "access-point"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "اسم أو عنوان أو مصطلح موضوعي يُنظَّم تحته مدخل في الفهرس ليتيح الوصول إلى التسجيلة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "المؤلف في الحقل 100 والعنوان في 245 والموضوع في 650."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-accessibility-services",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "accessibility-services"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "خدمات ومصادر وتجهيزات تضمن وصول ذوي الإعاقة البصرية أو السمعية أو الحركية إلى أوعية المعلومات والفضاء المكتبي بيسر واستقلالية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ALA RUSA — Guidelines for Behavioral Performance of Reference and Information Service Providers",
+      "evidenceRefs": [
+        {
+          "sourceId": "ala-reference",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "توفير كتب ناطقة وبرامج قراءة شاشة ومواد بطريقة برايل ومسارات ميسّرة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-acquisitions",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "acquisitions"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "وحدة العمل المسؤولة عن الحصول على المواد (شراء، إهداء، تبادل، إيداع) وتسجيلها مالياً وببليوغرافياً قبل فهرستها.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تسجيل فاتورة شراء ثم إنشاء سجل طلب لكل كتاب قبل وصوله."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-authority-control",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "authority-control"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "عملية توحيد صيغة الأسماء والموضوعات والعناوين في الفهرس بربطها بسجلات استنادية، لضمان اتساق نقاط الإتاحة وتمييز المتشابهات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تثبيت صيغة واحدة لاسم مؤلف له عدة صيغ إملائية، مع الإحالات من الصيغ الأخرى."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-bibliographer",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "bibliographer"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "متخصص في إعداد الببليوغرافيات وفحص المصادر وتوثيقها وصياغة قوائمها المعيارية وفق قواعد الوصف.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "إعداد ببليوغرافيا وطنية أو موضوعية محققة في أحد حقول المعرفة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-bibliographic-record",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "bibliographic-record"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "تمثيل منظم لعنصر معلوماتي في الفهرس، يتضمن بيانات الوصف (العنوان، المسؤولية، النشر، الوصف المادي) ونقاط الإتاحة ورقم التصنيف ورؤوس الموضوعات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تسجيلة MARC21 لكتاب تحتوي على الحقول 245 و264 و300 و650 و082 معًا."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-bibliography",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "bibliography"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "قائمة منظمة بمواد معلوماتية تُوصف وصفًا ببليوغرافيًا، وقد تكون شاملة أو وطنية أو موضوعية أو انتقائية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ببليوغرافيا موضوعية عن مصادر المعلومات في علوم المكتبات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-bt-nt-rt",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "bt-nt-rt"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "BT المصطلح الأوسع، NT المصطلح الأضيق، RT المصطلح المرتبط. تُستخدم لبناء هيكل هرمي وشبكي للمصطلحات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "المكتبات BT: مؤسسات المعلومات، NT: المكتبات الجامعية، RT: خدمات المعلومات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-call-number",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "call-number"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الرمز الكامل المطبوع على الكتاب والذي يحدد موضعه على الرف، ويتكوّن عادةً من رقم التصنيف ثم رقم المؤلف (Cutter) ثم سنة النشر.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "823.912 T649 1937 — رقم تصنيف + رقم كاتر + سنة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-cataloging",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "cataloging"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "عملية إعداد التسجيلات الببليوغرافية للمواد المكتبية وترتيبها في فهرس، وتشمل الفهرسة الوصفية (البيانات المادية والببليوغرافية) والفهرسة الموضوعية (التحليل الموضوعي وإسناد رؤوس الموضوعات).",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "توصيف كتاب بعنوانه ومؤلفه وناشره وسنته ثم إسناد رقم تصنيف ورؤوس موضوعات له."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-circulation",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "circulation"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "خدمة إتاحة أوعية المكتبة للمستفيدين مؤقتًا وفق سياسة الإعارة، وتشمل التسجيل والإرجاع والتجديد والحجز ومتابعة المتأخرات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "إعارة كتاب لمدة أسبوعين وتجديده إلكترونيًا عبر حساب المستفيد في نظام المكتبة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-class-number",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "class-number"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الجزء من رقم الاستدعاء الذي يمثل موضوع المادة في نظام التصنيف، دون رقم المؤلف أو السنة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "في 025.431 Dewey، الجزء 025.431 هو رقم التصنيف."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-classification",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "ترتيب أوعية المعلومات في مجموعات وفق موضوعاتها باستخدام نظام تصنيف، لإتاحة التجاور الموضوعي والاسترجاع على الرف.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "وضع كتب الفيزياء جميعها في نطاق 530 بدلًا من ترتيبها أبجديًا بالعنوان."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-codicology",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "codicology"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "علم دراسة المخطوط بوصفه وعاءً ماديًا: نوع الورق والرق، الحبر، المسطرة، التجليد، الزخرفة، وتقنيات الإنتاج للمساعدة في التأريخ والصون.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تحليل العلامات المائية في الورق لتقدير زمن نسخ المخطوط."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-collection-development",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "collection-development"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "عملية منظمة لبناء المجموعة تشمل تحليل احتياجات المستفيدين وسياسة الاقتناء والاختيار والتقييم والاستبعاد.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "إعداد سياسة اقتناء سنوية توازن بين المراجع والكتب والدوريات والمصادر الرقمية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-colophon",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "colophon"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "ما يدوّنه الناسخ في نهاية المخطوط من اسمه وتاريخ فراغه ومكان النسخ وأحيانًا مصدر النسخة، وهو مصدر أساسي للتأريخ.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "«فرغت منه يوم الجمعة… على يد العبد الفقير…» — يُستفاد منه في تأريخ النسخة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-conservation",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "conservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "المعالجة المادية للمواد التالفة لإعادة استقرارها بأقل تدخل ممكن وبمواد قابلة للعكس، بما يحفظ أصالتها.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ترميم ورقة مخطوطة ممزقة بورق ياباني ومواد لاصقة قابلة للفك."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-copy-cataloging",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "copy-cataloging"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "استخدام تسجيلة ببليوغرافية جاهزة أعدّتها مكتبة أخرى أو مركز فهرسة، بعد التحقق من مطابقتها للنسخة المقتناة وتعديلها عند الحاجة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تنزيل تسجيلة من OCLC أو مركز الفهرسة العربية وإضافة رقم الطلب المحلي."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-cutter-number",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "cutter-number"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "رمز مؤلف من حرف أول للمؤلف متبوعًا بأرقام من جدول كاتر، يُستخدم لترتيب الكتب التي تتشابه أرقام تصنيفها داخل الرف.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "Tolkien ← T649، فيصبح رقم الاستدعاء 823.912 T649."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-ddc",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "نظام تصنيف أقرب إلى الشامل ابتكره ميلفيل ديوي سنة 1876، يقسم المعرفة إلى عشر فئات رئيسية (000–900) وينقسم كل منها عشريًا إلى أقسام وتفريعات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: Dewey Decimal Classification (DDC 23)",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "020 علم المكتبات والمعلومات، و025.431 تصنيف ديوي نفسه."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-ddc-schedules",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc-schedules"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الجداول الرئيسية والمساعدة في تصنيف ديوي العشري وإرشادات التفضيل التي تحكم بناء الرقم عند تداخل الموضوعات أو تعدد الجوانب.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: Dewey Decimal Classification (DDC 23)",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "الرجوع إلى الجدول 1 (التقسيمات الموحدة) أو الجدول 2 (المناطق الجغرافية) قبل اعتماد رقم مركب."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-descriptor",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "descriptor"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "مصطلح معتمد في لغة تكشيف مضبوطة يُستخدم لتمثيل مفهوم موضوعي في قاعدة بيانات أو كشاف.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "استخدام «Information literacy» بدلًا من كل الصيغ المرادفة في قاعدة بيانات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-digital-preservation",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "digital-preservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "إجراءات ضمان بقاء الملفات الرقمية قابلة للقراءة عبر الزمن: ترحيل الصيغ، والتحقق الدوري من السلامة، والنسخ الاحتياطي الموزع.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ترحيل ملفات قديمة إلى صيغة قياسية مع فحص البصمات الرقمية كل ستة أشهر."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-digitization",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "digitization"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "تحويل المواد المادية إلى صيغة رقمية (تصوير، معالجة، OCR، وصف) لإتاحة الوصول والحفظ، مع عدم اعتبارها بديلًا عن حفظ الأصل.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "مسح مخطوط بدقة عالية وإنشاء ملف PDF مع بيانات وصفية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-e-resource",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "e-resource"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "مصدر معلوماتي يُتاح رقميًا ويحتاج جهازًا للوصول إليه، وتُدار حقوق الوصول إليه عبر التراخيص والاشتراكات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "قاعدة بيانات دوريات إلكترونية مشتركة سنويًا مع تحديد عدد المستخدمين المتزامنين."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-field-tag",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الرمز المكوّن من ثلاثة أرقام الذي يحدد وظيفة الحقل في تسجيلة مارك، مثل 100 للمؤلف الرئيسي و245 للعنوان و650 للموضوع.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "الحقل 264 مخصص لبيانات النشر والتوزيع والطباعة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-fixed-field-008",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "fixed-field-008"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "حقل ثابت الطول (40 خانة) يحمل عناصر بيانات مرمّزة: تاريخ الإدخال، نوع التاريخ، سنتَي النشر، مكان النشر، اللغة، وطبيعة المحتوى.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "الخانات 07–10 تحمل سنة النشر الأولى، ويجب أن تتفق مع $c في 264."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-grey-literature",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "grey-literature"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "مواد غير تجارية يصعب الوصول إليها عبر قنوات النشر العادية: تقارير، رسائل جامعية، أوراق مؤتمرات، وثائق حكومية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تقرير فني لمؤسسة بحثية غير منشور تجاريًا."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-ill",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "ill"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "خدمة تعاونية تُتيح لمكتبة استعارة مادة من مكتبة أخرى لصالح مستفيدها، أو إرسال نسخة منها.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "طلب رسالة جامعية غير متوفرة محليًا من المكتبة الوطنية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-indexing",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "indexing"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "تحليل محتوى الوثيقة واستخراج المصطلحات الدالة عليه وتمثيلها في مداخل منظمة تتيح استرجاعها لاحقًا.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "إسناد مصطلحات «تصنيف ديوي» و«مكتبات» لمقال ثم إدراجه في كشاف الموضوعات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-indicator",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "indicator"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "خانتان بعد رقم الحقل تحددان طريقة تفسير البيانات، وتُرمز الخانة الفارغة بالعلامة #. معاني المؤشرات تختلف من حقل لآخر.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "في الحقل 245 المؤشر الأول 1 يعني وجود مدخل إضافي، والثاني 4 يعني تجاهل أربعة أحرف في الترتيب."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-information-need",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "information-need"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "فجوة بين ما يعرفه المستفيد وما يحتاج معرفته لحل مشكلة أو اتخاذ قرار، وقد يعجز عن صياغتها استعلامًا.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "باحث يحتاج بيانات إحصائية لكنه يسأل عن «كتب عن الاقتصاد»."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-isbd",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "isbd"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مجموعة قواعد دولية للوصف الببليوغرافي الموحّد تحدد ترتيب عناصر الوصف وعلامات الترقيم الفاصلة بينها.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "العنوان الرئيسي : بيان آخر للعنوان / بيان المسؤولية. — بيان الطبعة. — مكان النشر : الناشر، السنة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-kwic",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "kwic"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "كشاف آلي يُدرج كل كلمة دالة من العنوان في مدخل مستقل محاطة بسياقها، ويُستخدم في الكشوف السريعة للدوريات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "عنوان «Digital preservation of manuscripts» ينتج ثلاثة مداخل KWIC."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-lcc",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "lcc"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "نظام تصنيف يستخدم حروفًا لاتينية وأرقامًا (مثل Z لعلوم المكتبات)، طُوّر لمكتبة الكونجرس ويشيع في المكتبات الجامعية والبحثية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "Z 665 هو نطاق علوم المكتبات والمعلومات في LCC."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-lcgft",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "lcgft"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مصطلحات تصف ما يكونه العمل من حيث النوع أو الشكل (رواية، قاموس، خريطة) لا عمّا يتحدث عنه، وتُسند في الحقل 655 مع المؤشر الثاني 7 و$2 lcgft عند استخدام قائمة LCGFT.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Bibliographic — Field 655 (Index Term-Genre/Form)",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-655",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "655 #7 $a Detective and mystery fiction. $2 lcgft"
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-lcsh-heading",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "lcsh-heading"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مصطلح أو تركيب معياري من قائمة رؤوس موضوعات مضبوطة (مثل LCSH) يُمثل موضوع المادة ويُسند في الحقل 650، مع إمكانية إضافة تقسيمات فرعية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: Library of Congress Subject Headings (LCSH)",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-lcsh",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "Library science — Handbooks, manuals, etc."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-leader",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "leader"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل الأول في تسجيلة مارك ويتكوّن من 24 خانة تحمل بيانات إدارة التسجيلة: طول التسجيلة، حالة التسجيلة، نوع السجل، المستوى الببليوغرافي، وشكل الوصف.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "الخانة 06 = a تعني مادة لغوية، والخانة 07 = m تعني مستوى monograph."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-manuscript",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "manuscript"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "مادة مكتوبة باليد قبل انتشار الطباعة، وتكون فريدة أو قليلة النسخ، وتُدرس ماديًا ونصيًا وتُفهرس بوصفها مادة خاصة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "نسخة مخطوطة من القرن التاسع الهجري مُلحقة بمجموعة المخطوطات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-manuscript-editing",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "manuscript-editing"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "منهج علمي يجمع نسخ المخطوط ويقارنها ويوثّق الفروق ويقدّم النص الأقرب إلى ما كتبه المؤلف، مع دراسة الأسناد والمصادر.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "مقارنة ثلاث نسخ من ديوان شاعر وإثبات الفروق في الحاشية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-marc21",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "معيار دولي لتمثيل البيانات الببليوغرافية في صيغة مقروءة آليًا، يعتمد على وسمات (Tags) ثلاثية الأرقام ومؤشرات (Indicators) وحقول فرعية (Subfields)، وتُصدره مكتبة الكونجرس.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "الحقل 245 $a العنوان الرئيسي / $c بيان المسؤولية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-metadata",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "metadata"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "بيانات تصف موردًا معلوماتيًا وتساعد على اكتشافه وإدارته وحفظه، وتُقسم إلى وصفية وإدارية وهيكلية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تسجيل العنوان والمؤلف والحقوق وصيغة الملف لصورة رقمية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-monograph",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "monograph"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "مؤلف أو وعاء مكتمل في جزء أو عدد محدود من الأجزاء، ويُقابل الدورية في تصنيف أوعية المعلومات.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "كتاب في 300 صفحة يُفهرس بوصفه monograph في Leader/07 = m."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-notation",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "notation"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "مجموعة الرموز المستخدمة في نظام التصنيف للتعبير عن الموضوعات، ويُفضّل أن تكون بسيطة وقابلة للتوسع والترتيب.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "اعتماد ديوي على الأرقام العربية العشرية بوصفها ترميزًا."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-ocr",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "ocr"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "تقنية تحوّل صورة النص إلى نص قابل للبحث والتحرير، وتحتاج مراجعة بشرية ودقة تصوير مناسبة خاصة مع الخطوط العربية.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "استخراج نص من صور صحف قديمة لبناء أرشيف قابل للبحث."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-opac",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "opac"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الفهرس الآلي الذي يتيح للمستفيد البحث في مقتنيات المكتبة عبر واجهة إلكترونية، ويحل محل الفهرس البطاقي.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "بحث المستفيد بالمؤلف أو العنوان أو الموضوع من داخل المكتبة أو خارجها."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-pathfinder",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "pathfinder"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "دليل إرشادي موجز يقود المستفيد إلى أهم المصادر المطبوعة والإلكترونية في موضوع محدد مع خطوات البحث.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "دليل «مقدمة في علم المكتبات» يعرض المراجع والقاموس المتخصص وقواعد البيانات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-preservation",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "preservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "كل الإجراءات الإدارية والتقنية لحماية المواد من التلف وضمان بقائها واستخدامها على المدى الطويل.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ضبط الحرارة والرطوبة في المخازن وتغليف المخطوطات بمواد خالية من الحموضة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-rda",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "rda"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "معيار وصف وإتاحة المصادر الذي خلف AACR2، ويقوم على نموذج FRBR/FRAD ويركز على المستفيد ومهامه، ويُرصد في مارك عبر الحقل 040 $e rda.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: RDA Toolkit — Resource Description and Access",
+      "evidenceRefs": [
+        {
+          "sourceId": "rda-toolkit",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "تسجيلة RDA تُظهر 040 $e rda وغالبًا 336/337/338 بدلًا من الترميز المختصر في 245 $h."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-ready-reference",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "ready-reference"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "خدمة الإجابة عن أسئلة واقعية قصيرة (رقم، تاريخ، تعريف) من مصادر مرجعية سريعة كالمعاجم والموسوعات والأدلة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "الإجابة عن عدد سكان دولة أو تاريخ صدور قانون من مصدر مرجعي."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-reference-interview",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "reference-interview"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "حوار بين المكتبي المرجعي والمستفيد لتحديد حاجته المعلوماتية الحقيقية وتحويلها إلى استعلام بحث قابل للتنفيذ.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "سؤال المستفيد عن «كتب عن الحرب» يُستوضح ليتبين أنه يريد مذكرات جنود لا تاريخًا عسكريًا."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-retrieval",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "retrieval"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "عملية الحصول على المعلومات من مصادرها أو من نظام معلوماتي استجابةً لاستعلام، وتُقاس بفعاليتها عبر الدقة والشمول.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "البحث في قاعدة بيانات بمصطلح مضبوط يعطي نتائج أدق من البحث بكلمة حرة."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-sdi",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "sdi"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "خدمة إحاطة جارية تُرسل للمستفيد إشعارات بما يُنشر حديثًا في مجال اهتمامه وفق ملف اهتمامات معدّ مسبقًا.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "إرسال تنبيه أسبوعي بعضو هيئة تدريس بما نُشر في تخصصه."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-serial",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "serial"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "مادة تُنشر على أجزاء متتابعة بلا نهاية محددة سلفًا (صحيفة، مجلة، حولية) وتُفهرس بوصفها وعاءً مستمرًا.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "مجلة علمية شهرية تُسجل لها تسجيلة دورية مع بيانات الترقيم والاشتراك."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-shelf-list",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "shelf-list"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "فهرس داخلي مرتب بترتيب الكتب على الرفوف نفسها (برقم الاستدعاء)، يُستخدم في الجرد والاستبعاد ومراجعة المجموعة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "مقارنة قائمة الرف بالمقتنيات الفعلية لاكتشاف المفقود."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-std-isbn",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "std-isbn"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "معرّف فريد عالمي يُمنح لكل كتاب أو طبعة، يتكون من 13 رقمًا (أو 10 في النظام الأقدم) تشمل بادئة المجموعة ورمز الناشر ورمز العنوان ورقم تحقق.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "978-0-8389-1234-5: بادئة 978، مجموعة 0، ناشر 8389، عنوان 1234، تحقق 5."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-std-issn",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "std-issn"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "معرّف دولي مكوّن من 8 خانات يُخصّص لتمييز الدوريات والمصادر المستمرة، ويُسجّل في الحقل 022 من تسجيلة MARC 21.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Bibliographic — Field 022 (ISSN)",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-022",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "022 ## $a 0363-0277 (لإحدى الدوريات المتخصصة)."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-subfield",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "subfield"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "جزء من الحقل يبدأ برمز دولار وحرف أو رقم ($a، $b، $c) ويحمل نوعًا محددًا من البيانات داخل الحقل.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: MARC 21 Format for Bibliographic Data",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "في 300: $a عدد الصفحات، $b التفاصيل الأخرى، $c الأبعاد."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-thesaurus",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "thesaurus"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "أداة ضبط مصطلحات تعرض المفردات المعتمدة وعلاقاتها: التكافؤ (USE/UF)، والتراتب (BT/NT)، والترابط (RT).",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ERIC Thesaurus في مجال التربية، وUNESCO Thesaurus في العلوم الاجتماعية."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-udc",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "udc"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "نظام مشتق من ديوي، يتيح التركيب بين الأرقام برموز (مثل النقطتين للعلاقة وعلامة الجمع للجمع) لوصف موضوعات مركبة.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "رقم يدمج موضوعين مثل 37:004 للتربية وتقنية المعلومات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-use-uf",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "use-uf"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "USE يشير من المصطلح غير المعتمد إلى المصطلح المعتمد، وUF يسجل المصطلحات غير المعتمدة التي يُستخدم المعتمد بدلًا منها.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "«الحاسوب USE Computers» و«Computers UF الحاسوب»."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-weeding",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "weeding"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "إخراج مواد من المجموعة وفق معايير كالتقادم الموضوعي وتلف المادة وانخفاض الاستخدام وتوفر بدائل أفضل.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "استبعاد مراجع طبية قديمة واستبدالها بأحدث الطبعات."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    },
+    {
+      "id": "def-wiraqa",
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "wiraqa"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "حرفة عربية إسلامية تجمع نسخ الكتب وتصحيحها وتجليدها والاتجار فيها، وكان الورّاق يقوم بدور الناشر والمصحح في الوقت نفسه.",
+        "aliases": []
+      },
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى: ODLIS — Online Dictionary for Library and Information Science",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "exampleRefs": [
+        {
+          "type": "inline_example",
+          "text": "ورش الوراقين في بغداد والقاهرة التي أنتجت نسخًا متقنة من كتب التراث."
+        }
+      ],
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/library-terms.js"
+    }
+  ]
+}

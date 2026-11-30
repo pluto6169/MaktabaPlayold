@@ -1,0 +1,284 @@
+{
+  "records": [
+    {
+      "id": "skill-cataloging",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الفهرسة الآلية والوصف الببليوغرافي (MARC 21 / RDA)",
+        "aliases": []
+      },
+      "progressSkillId": "cataloging",
+      "gameIds": [
+        "detective",
+        "hangman",
+        "minigames"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-classification",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "التصنيف وتنظيم المجموعات وترتيب الرفوف",
+        "aliases": []
+      },
+      "progressSkillId": "classification",
+      "gameIds": [
+        "ladder",
+        "race",
+        "sorter",
+        "tree"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-indexing",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "التكشيف والعلاقات الموضوعية",
+        "aliases": []
+      },
+      "progressSkillId": "indexing",
+      "gameIds": [
+        "tree",
+        "minigames"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-reference",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الخدمات المرجعية وخدمة المستفيدين",
+        "aliases": []
+      },
+      "progressSkillId": "reference",
+      "gameIds": [
+        "traffic",
+        "minigames"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-management",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "إدارة المكتبات والتخطيط والموارد",
+        "aliases": []
+      },
+      "progressSkillId": "management",
+      "gameIds": [
+        "tycoon",
+        "minigames"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-sources",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "مصادر المعلومات ومجموعاتها",
+        "aliases": []
+      },
+      "progressSkillId": "foundations",
+      "gameIds": [
+        "hangman",
+        "minigames"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-preservation",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الحفظ والصون والرقمنة",
+        "aliases": []
+      },
+      "progressSkillId": "manuscripts",
+      "gameIds": [
+        "hangman"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-foundations",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "libraries",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-foundations"
+      ],
+      "content": {
+        "text": "أساسيات علم المكتبات والمعلومات",
+        "aliases": []
+      },
+      "progressSkillId": "foundations",
+      "gameIds": [
+        "minigames",
+        "hangman"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "skill-manuscripts",
+      "recordType": "skill",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-manuscripts"
+      ],
+      "content": {
+        "text": "المخطوطات والحفظ",
+        "aliases": []
+      },
+      "progressSkillId": "manuscripts",
+      "gameIds": [
+        "hangman"
+      ],
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ]
+}

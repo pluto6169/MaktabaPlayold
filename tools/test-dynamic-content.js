@@ -68,10 +68,16 @@ vm.runInContext('globalThis.window = globalThis;', sandbox);
   'assets/js/data/classification-index.js',
   'assets/js/data/data-loader.js',
   'assets/js/data/data-validator.js',
+  'assets/js/content/content-policy.js',
+  'assets/js/content/content-index.js',
+  'assets/js/content/content-registry.js',
   'assets/js/learning/anti-repeat.js',
+  'assets/js/learning/review-scheduler.js',
+  'assets/js/learning/learner-state.js',
   'assets/js/learning/progress-engine.js',
   'assets/js/learning/challenge-engine.js',
   'assets/js/learning/challenge-templates.js',
+  'assets/js/learning/adaptive-selector.js',
   'assets/js/learning/term-generator.js',
   'assets/js/learning/marc-generator.js',
   'assets/js/learning/patron-generator.js',
@@ -237,7 +243,10 @@ async function main() {
   const badLoad = await W.MPData.load('nope').catch(e => e);
   ok(badLoad && badLoad.code === 'UNKNOWN_PACKAGE', 'حزمة غير معروفة ترفض بوضوح');
   W.localStorage.setItem('maktabaplay.mastery.v1', '{تالف');
-  ok(W.MPProgressEngine.getSummary('ladder').attempts === 0, 'localStorage تالف لا ينهار');
+  ok(W.MPProgressEngine.getSummary('ladder').attempts === 2, 'مفتاح قديم تالف لا يُسقط حالة التعلم الموحّدة');
+  W.localStorage.setItem('maktabaplay.learner.v2', '{تالف');
+  ok(W.MPLearner.getSummary('ladder').attempts === 2, 'مفتاح التعلم التالف لا يمحو الحالة المحمّلة في الذاكرة');
+  ok(W.MPLearner.getDiagnostics().migration.ran === true, 'الترحيل من المخازن القديمة سُجّل');
 
   section('نظام الأيقونات (مصدر الرسم داخل sprite)');
   const sprite = fs.readFileSync(path.join(root, 'assets/icons/sprite.svg'), 'utf8');

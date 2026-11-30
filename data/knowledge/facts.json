@@ -1,0 +1,350 @@
+{
+  "records": [
+    {
+      "id": "fact-marc-245-title",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "field-tag",
+        "bibliographic-record"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل 245 في MARC 21 مخصص لبيان العنوان: العنوان الرئيسي في $a وبقية بيان العنوان في $b وبيان المسؤولية في $c.",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-245",
+          "title": "MARC 21 Bibliographic — Field 245 (Title Statement)",
+          "locator": {
+            "section": "Field 245 — Title Statement",
+            "field": "245"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-marc-245-indicators",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "indicator"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مؤشرا الحقل 245: الأول يحدد وجود مدخل إضافي للعنوان (1 = نعم، 0 = لا)، والثاني يحدد عدد الأحرف التي تُتجاهل في الترتيب (0–9).",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-245",
+          "title": "MARC 21 Bibliographic — Field 245 (Title Statement)",
+          "locator": {
+            "section": "Field 245 — Indicators",
+            "field": "245"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-marc-100-main-entry",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "field-tag",
+        "access-point"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل 100 يحمل المدخل الرئيسي للاسم الشخصي، ويُستخدم حين يكون المؤلف الشخصي مسؤولًا رئيسيًا عن العمل.",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-100",
+          "title": "MARC 21 Bibliographic — Field 100 (Main Entry — Personal Name)",
+          "locator": {
+            "section": "Field 100 — Main Entry, Personal Name",
+            "field": "100"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-marc-264-publication",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل 264 يحمل بيانات الإنتاج والنشر والتوزيع والطباعة والتاريخ، ويحل محل الحقل 260 في التسجيلات الحديثة.",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-264",
+          "title": "MARC 21 Bibliographic — Field 264 (Production, Publication, Distribution, Manufacture, and Copyright Notice)",
+          "locator": {
+            "section": "Field 264",
+            "field": "264"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-marc-020-isbn",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل 020 يحمل الرقم الدولي المعياري للكتاب (ISBN) في $a، وبيانات إضافية مثل السعر أو التغليف في حقول فرعية أخرى.",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-020",
+          "title": "MARC 21 Bibliographic — Field 020 (International Standard Book Number)",
+          "locator": {
+            "section": "Field 020",
+            "field": "020"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-marc-300-physical",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل 300 يصف الوصف المادي: عدد المجلدات أو الصفحات في $a، والبيانات الأخرى (الأبعاد، المواد المرافقة) في $b و$c.",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-300",
+          "title": "MARC 21 Bibliographic — Field 300 (Physical Description)",
+          "locator": {
+            "section": "Field 300",
+            "field": "300"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-marc-650-subject",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21",
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging",
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "الحقل 650 يحمل رأس موضوع موضوعيًا واحدًا في $a، ويأتي عادةً من قائمة رؤوس موضوعات مكتبة الكونجرس (LCSH).",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-650",
+          "title": "MARC 21 Bibliographic — Field 650 (Subject Added Entry — Topical Term)",
+          "locator": {
+            "section": "Field 650",
+            "field": "650"
+          },
+          "locatorKnown": true,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "MARC 21 Bibliographic — Library of Congress"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "fact-ddc-decimal-order",
+      "recordType": "fact",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "تُقارن أرقام ديوي بوصفها أعدادًا عشرية لا نصوصًا: 025.4 يأتي قبل 025.45، ورقم ثلاثي مثل 025 يأتي قبل أي امتداد عشري له.",
+        "aliases": []
+      },
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "title": "Dewey Decimal Classification — OCLC",
+          "locator": {
+            "section": "ترتيب الأرقام في التسلسل",
+            "field": null
+          },
+          "locatorKnown": false,
+          "accessedAt": "2026-11-30",
+          "language": "en",
+          "rightsStatus": "original",
+          "attributionText": "Dewey Decimal Classification — OCLC"
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "records": [
+    {
+      "id": "obj-ddc-main-class",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يحدد الفئة الرئيسية العشرية التي يقع فيها موضوع معطى.",
+        "aliases": []
+      },
+      "bloomLevel": "understand",
+      "gameIds": [
+        "ladder",
+        "race",
+        "minigames"
+      ],
+      "assessment": "اختيار الفئة الصحيحة من عشر فئات في ثلاث محاولات متتالية.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-ddc-topic-code",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يختار رقم تصنيف موافقًا لموضوع معطى من أرقام متاحة.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "gameIds": [
+        "ladder",
+        "minigames"
+      ],
+      "assessment": "مطابقة صحيحة لموضوع برقمه دون استعانة بتلميح.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-ddc-order",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يرتب أرقام تصنيف ترتيبًا عشريًا صحيحًا كما تُرتَّب على الرف.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "gameIds": [
+        "sorter",
+        "ladder"
+      ],
+      "assessment": "ترتيب مجموعة من أربعة أرقام بلا خطأ.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-ddc-hierarchy",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification",
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "يميّز الرقم الأعم من الرقم الأضيق نطاقًا في بنية الرقم العشري.",
+        "aliases": []
+      },
+      "bloomLevel": "analyze",
+      "gameIds": [
+        "tree",
+        "ladder"
+      ],
+      "assessment": "اختيار الابن الرقمي الصحيح مع تفسير علاقة النمط.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-ddc-nonstandard",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يميّز الصيغة القياسية للرقم من الملاحق المحلية والصيغ غير القياسية دون تعديلها.",
+        "aliases": []
+      },
+      "bloomLevel": "analyze",
+      "gameIds": [
+        "ladder",
+        "race",
+        "sorter"
+      ],
+      "assessment": "تشخيص الصيغة غير القياسية في سؤال واحد على الأقل من ثلاثة.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-ddc-contains-code",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "يستنتج الفئة الرئيسية من رقم تصنيف أدق بالاعتماد على الرقم الأول.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "gameIds": [
+        "race",
+        "ladder"
+      ],
+      "assessment": "استنتاج صحيح للفئة من رقم ثلاثي.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-marc-field-roles",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "يربط رقم الحقل في MARC 21 بوظيفته الببليوغرافية (عنوان، مسؤولية، نشر، وصف مادي).",
+        "aliases": []
+      },
+      "bloomLevel": "remember",
+      "gameIds": [
+        "detective",
+        "minigames"
+      ],
+      "assessment": "تحديد وظيفة الحقل في ثلاثة حقول مختلفة.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-marc-indicators",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "indicator"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "يفسّر مؤشري الحقل 245 ويحدد أثرهما على الإتاحة والترتيب.",
+        "aliases": []
+      },
+      "bloomLevel": "understand",
+      "gameIds": [
+        "detective"
+      ],
+      "assessment": "كشف مؤشر خاطئ وشرح معنى القيمة الصحيحة.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-term-definition",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "libraries",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-foundations"
+      ],
+      "content": {
+        "text": "يستدعي المصطلح المكتبي المناسب من تعريفه أو مثال تطبيقي.",
+        "aliases": []
+      },
+      "bloomLevel": "remember",
+      "gameIds": [
+        "hangman",
+        "minigames"
+      ],
+      "assessment": "استدعاء المصطلح قبل نفاد المحاولات مع تلميح واحد.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-patron-need",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "يوجّه حاجة مستفيد معطاة إلى قسم الخدمة المناسب وفق معيار توجيه معلن.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "gameIds": [
+        "traffic"
+      ],
+      "assessment": "توجيه صحيح لثلاث حالات متتالية.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-budget-tradeoff",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "يوازن بين الميزانية والموظفين ورضا المستفيدين في قرار إداري متتابع.",
+        "aliases": []
+      },
+      "bloomLevel": "evaluate",
+      "gameIds": [
+        "tycoon"
+      ],
+      "assessment": "إنهاء دورة محاكاة دون هبوط أي مؤشر إلى الصفر.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-provenance-cite",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "libraries",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-foundations"
+      ],
+      "content": {
+        "text": "يربط إجابة صحيحة بمصدرها ويقرأ موضع الدليل في المصدر.",
+        "aliases": []
+      },
+      "bloomLevel": "understand",
+      "gameIds": [
+        "ladder",
+        "race",
+        "sorter",
+        "minigames",
+        "tree"
+      ],
+      "assessment": "فتح بطاقة المصدر بعد جولة وقراءة الموضع المذكور.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ]
+}

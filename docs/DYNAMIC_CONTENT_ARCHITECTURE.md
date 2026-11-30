@@ -30,23 +30,29 @@ UI قائم بلا تغيير + MPProgressEngine + MPProgress
 | `assets/js/learning/challenge-engine.js` | PRNG (mulberry32 + hash)، سجل القوالب، `generate/validate/explain`، تبديل الصعوبة عند نقص البيانات |
 | `assets/js/learning/challenge-templates.js` | 7 قوالب تصنيف: فئة رئيسية، رقم لموضوع، الفئة من رقم أدق، ترتيب، مطابقة، تنقل، تمييز صيغة غير قياسية |
 | `assets/js/learning/anti-repeat.js` | بصمة دلالية (قالب + وقائع) لا تتأثر بترتيب الخيارات |
-| `assets/js/learning/progress-engine.js` | سجل محاولات موحّد `maktabaplay.mastery.v1` + إتقان لكل مفهوم |
+| `assets/js/learning/learner-state.js` | السلطة الوحيدة لحالة التعلم `maktabaplay.learner.v2` + ترحيل المخازن القديمة |
+| `assets/js/learning/review-scheduler.js` | فترات المراجعة الشفافة (يوم/3/7/16/35) |
+| `assets/js/learning/adaptive-selector.js` | ترتيب المرشحين بدرجة معلنة الأوزان + حصة مادة جديدة |
+| `assets/js/learning/progress-engine.js` | واجهة توافق رقيقة فوق `MPLearner` (لا مخزن مستقل) |
+| `assets/js/content/content-*.js` | سياسة المحتوى، الفهرس، المدقق، والسجل `MPContent` |
 | `assets/js/game-adapters/classification-adapters.js` | `ladder`, `race`, `sorter`, `minigames`, `tree` |
 
 ## 3. عقد التحدي
 
 ```js
 {
-  id, gameId, templateId, challengeType, difficulty,
-  learningObjective, conceptIds, prompt, payload,
-  answerKey, explanation, sourceRefs,
-  contentStatus, rightsStatus, seed, generatorVersion,
-  signature, hint
+  id, gameId, templateId, challengeType, difficulty, bloomLevel,
+  learningObjective, learningObjectiveIds, conceptIds, skillIds,
+  prompt, payload, answerKey, explanation, relations,
+  sourceRefs, evidenceRefs,
+  contentStatus, rightsStatus, usagePolicy,
+  seed, generatorVersion, signature, hint
 }
 ```
 
 - `answerKey` لا يُكتب في DOM قبل إجابة اللاعب؛ الواجهات تستخدمه عبر `MPChallenge.validate`.
-- `generatorVersion` = `1.0.0` (في `MPChallenge.version`) ويُعاد مع كل تحدٍّ.
+- `generatorVersion` = `1.1.0` (في `MPChallenge.version`) ويُعاد مع كل تحدٍّ.
+- `rank` اختياري في `generate`: يجمع مرشحي المستوى ثم يرتبهم بدالة خارجية (المُحدِّد التكيّفي)؛ بدونها يبقى السلوك القديم حرفيًا.
 - نفس `seed` + نفس `difficulty` + نفس القوالب ⇒ نفس التحديات بالضبط.
 
 ## 4. الحتمية ومنع التكرار
@@ -80,4 +86,27 @@ UI قائم بلا تغيير + MPProgressEngine + MPProgress
 | Traffic (`MPPatrons`) | يركّب سيناريوهات من أبعاد + `rubric` توجيه |
 | Tycoon (`MPTycoon`) | محاكاة بمولّد حتمي ببذرة `?seed=` (لا `Math.random`) |
 | المراجعة البشرية للأرشيف الخاص | لم تبدأ؛ لذلك عدد السجلات المؤهلة للتوليد من الأرشيف = 0 |
-| Content Studio | ما زال مدقق الأسئلة القديم |
+| Content Studio | ما زال مدقق الأسئلة القديم (أُضيفت أدوات معرفة CLI) |
+
+## 8. طبقة المعرفة وحالة المتعلم (المرحلة 1)
+
+```
+Sources + Source Locations
+   ↓ data/concepts.json · data/sources.json
+Normalized Knowledge Records        (data/knowledge/*.json)
+   ↓ MPContentValidator (بنية + أكاديمي + حقوق)
+Public-Eligible Packages
+   ↓ MPContent (تحميل كسول + ذاكرة + بوابات)
+MPChallenge.generate(gameId, {rank, difficulty})
+   ↓ MPAdaptive (حالة المتعلم + جدولة المراجعة)
+Adapters → UI (بلا تغيير بصري)
+   ↺ MPLearner.recordAttempt (سلطة واحدة)
+```
+
+- **الفهرس المؤهل**: `MPChallenge.ensureIndex()` صار يستخدم `MPContent.ensureClassificationIndex()` حين يكون السجل محمّلًا، وإلا رجع لطبقة البيانات القديمة. النتيجة على بيانات fixtures نفسها (69 سجلًا).
+- **البوابات**: لا يدخل التوليد سجل إلا إذا كانت حالته الأكاديمية مقبولة **و** سياسته `public_runtime` **و** حقوقه غير محجوبة.
+- **الأهداف والبلوم والمهارات**: `makeChallenge` تضيف `learningObjectiveIds` و`bloomLevel` و`skillIds` من خريطة القالب↔الهدف.
+- **الشجرة**: `MPGameAdapters.tree` يقرأ العلاقة من `MPContent.getRelations` ويضع `relationStatus` و`provisional` لكل عنصر؛ العلاقة المستنتجة تُعلَّم `provisional: true` ولا تُعرض كموثّقة.
+- **المجهول يبقى مجهولًا**: لا سجل `approved` بعد، والتعريفات (64) في حالة `review` فلا تدخل تحديًا مُقيَّمًا.
+
+الوثائق المرافقة: `docs/KNOWLEDGE_MODEL.md`، `docs/PROVENANCE_AND_RIGHTS_POLICY.md`، `docs/LEARNER_MODEL_AND_ADAPTIVE_SELECTION.md`.

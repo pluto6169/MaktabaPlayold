@@ -1,0 +1,3100 @@
+{
+  "records": [
+    {
+      "id": "term-abstract",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "abstract"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "الاستخلاص (الملخص)",
+        "aliases": [
+          "Abstract"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الاستخلاص (الملخص)",
+        "en": "Abstract"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-access-point",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "access-point"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "نقطة الإتاحة",
+        "aliases": [
+          "Access Point"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "نقطة الإتاحة",
+        "en": "Access Point"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-accessibility-services",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "accessibility-services"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "خدمات الإتاحة لذوي الإعاقة",
+        "aliases": [
+          "Accessibility Services"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "خدمات الإتاحة لذوي الإعاقة",
+        "en": "Accessibility Services"
+      },
+      "level": 2,
+      "sourceId": "ala-reference",
+      "evidenceRefs": [
+        {
+          "sourceId": "ala-reference",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-acquisitions",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "acquisitions"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "الاقتناء",
+        "aliases": [
+          "Acquisitions"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الاقتناء",
+        "en": "Acquisitions"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-authority-control",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "authority-control"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الضبط الاستنادي",
+        "aliases": [
+          "Authority Control"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الضبط الاستنادي",
+        "en": "Authority Control"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-bibliographer",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "bibliographer"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الببليوغرافي",
+        "aliases": [
+          "Bibliographer"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الببليوغرافي",
+        "en": "Bibliographer"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-bibliographic-record",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "bibliographic-record"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "التسجيلة الببليوغرافية",
+        "aliases": [
+          "Bibliographic Record"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "التسجيلة الببليوغرافية",
+        "en": "Bibliographic Record"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-bibliography",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "bibliography"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الببليوغرافيا",
+        "aliases": [
+          "Bibliography"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الببليوغرافيا",
+        "en": "Bibliography"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-bt-nt-rt",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "bt-nt-rt"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "العلاقات الهرمية والارتباطية (BT / NT / RT)",
+        "aliases": [
+          "BT / NT / RT"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "العلاقات الهرمية والارتباطية (BT / NT / RT)",
+        "en": "BT / NT / RT"
+      },
+      "level": 3,
+      "sourceId": "iso-25964",
+      "evidenceRefs": [
+        {
+          "sourceId": "iso-25964",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-call-number",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "call-number"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "رقم الاستدعاء",
+        "aliases": [
+          "Call Number"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "رقم الاستدعاء",
+        "en": "Call Number"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-cataloging",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "cataloging"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الفهرسة",
+        "aliases": [
+          "Cataloging"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الفهرسة",
+        "en": "Cataloging"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-circulation",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "circulation"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الإعارة",
+        "aliases": [
+          "Circulation"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الإعارة",
+        "en": "Circulation"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-class-number",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "class-number"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "رقم التصنيف",
+        "aliases": [
+          "Class Number"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "رقم التصنيف",
+        "en": "Class Number"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-classification",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "classification"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "التصنيف",
+        "aliases": [
+          "Classification"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "التصنيف",
+        "en": "Classification"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-codicology",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "codicology"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الكوديكولوجيا (علم المخطوط)",
+        "aliases": [
+          "Codicology"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الكوديكولوجيا (علم المخطوط)",
+        "en": "Codicology"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-collection-development",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "collection-development"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "تنمية المجموعات",
+        "aliases": [
+          "Collection Development"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "تنمية المجموعات",
+        "en": "Collection Development"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-colophon",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "colophon"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الكولوفون",
+        "aliases": [
+          "Colophon"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الكولوفون",
+        "en": "Colophon"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-conservation",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "conservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الصون (الترميم)",
+        "aliases": [
+          "Conservation"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الصون (الترميم)",
+        "en": "Conservation"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-copy-cataloging",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "copy-cataloging"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الفهرسة المنقولة",
+        "aliases": [
+          "Copy Cataloging"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الفهرسة المنقولة",
+        "en": "Copy Cataloging"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-cutter-number",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "cutter-number"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "رقم كاتر",
+        "aliases": [
+          "Cutter Number"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "رقم كاتر",
+        "en": "Cutter Number"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ddc",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "تصنيف ديوي العشري",
+        "aliases": [
+          "Dewey Decimal Classification (DDC)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "تصنيف ديوي العشري",
+        "en": "Dewey Decimal Classification (DDC)"
+      },
+      "level": 1,
+      "sourceId": "oclc-ddc",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ddc-divisions",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc-divisions"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الأقسام الثلاثية والتفريعات العشرية",
+        "aliases": [
+          "DDC Divisions & Subdivisions"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الأقسام الثلاثية والتفريعات العشرية",
+        "en": "DDC Divisions & Subdivisions"
+      },
+      "level": 2,
+      "sourceId": "oclc-ddc",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ddc-main-classes",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc-main-classes"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الفئات العشر الرئيسية في ديوي",
+        "aliases": [
+          "DDC Main Classes"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الفئات العشر الرئيسية في ديوي",
+        "en": "DDC Main Classes"
+      },
+      "level": 1,
+      "sourceId": "oclc-ddc",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ddc-schedules",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc-schedules"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الجداول المساعدة والإرشادات التفصيلية في ديوي",
+        "aliases": [
+          "DDC Schedules and Tables"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الجداول المساعدة والإرشادات التفصيلية في ديوي",
+        "en": "DDC Schedules and Tables"
+      },
+      "level": 3,
+      "sourceId": "oclc-ddc",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-descriptor",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "descriptor"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "الواصف (المصطلح الدال)",
+        "aliases": [
+          "Descriptor"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الواصف (المصطلح الدال)",
+        "en": "Descriptor"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-digital-preservation",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "digital-preservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الحفظ الرقمي",
+        "aliases": [
+          "Digital Preservation"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الحفظ الرقمي",
+        "en": "Digital Preservation"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-digitization",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "digitization"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الرقمنة",
+        "aliases": [
+          "Digitization"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الرقمنة",
+        "en": "Digitization"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-e-resource",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "e-resource"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "المصادر الإلكترونية",
+        "aliases": [
+          "Electronic Resource"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "المصادر الإلكترونية",
+        "en": "Electronic Resource"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-field-tag",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "field-tag"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الوسمة (رقم الحقل)",
+        "aliases": [
+          "Field Tag"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الوسمة (رقم الحقل)",
+        "en": "Field Tag"
+      },
+      "level": 1,
+      "sourceId": "loc-marc-bib",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-fixed-field-008",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "fixed-field-008"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل الثابت 008",
+        "aliases": [
+          "Fixed-Length Data Elements (008)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الحقل الثابت 008",
+        "en": "Fixed-Length Data Elements (008)"
+      },
+      "level": 3,
+      "sourceId": "loc-marc-008",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-008",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-grey-literature",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "grey-literature"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "الأدب الرمادي",
+        "aliases": [
+          "Grey Literature"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الأدب الرمادي",
+        "en": "Grey Literature"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ill",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "ill"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الإعارة بين المكتبات",
+        "aliases": [
+          "Interlibrary Loan (ILL)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الإعارة بين المكتبات",
+        "en": "Interlibrary Loan (ILL)"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-indexing",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "indexing"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "التكشيف",
+        "aliases": [
+          "Indexing"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "التكشيف",
+        "en": "Indexing"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-indicator",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "indicator"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "المؤشرات",
+        "aliases": [
+          "Indicators"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "المؤشرات",
+        "en": "Indicators"
+      },
+      "level": 2,
+      "sourceId": "loc-marc-bib",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-information-need",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "information-need"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الحاجة المعلوماتية",
+        "aliases": [
+          "Information Need"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الحاجة المعلوماتية",
+        "en": "Information Need"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-isbd",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "isbd"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "ISBD",
+        "aliases": [
+          "International Standard Bibliographic Description"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "ISBD",
+        "en": "International Standard Bibliographic Description"
+      },
+      "level": 3,
+      "sourceId": "ifla-isbd",
+      "evidenceRefs": [
+        {
+          "sourceId": "ifla-isbd",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-kwic",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "kwic"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "كشاف الكلمات المفتاحية في السياق",
+        "aliases": [
+          "KWIC Index"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "كشاف الكلمات المفتاحية في السياق",
+        "en": "KWIC Index"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-lcc",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "lcc"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "تصنيف مكتبة الكونجرس",
+        "aliases": [
+          "Library of Congress Classification (LCC)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "تصنيف مكتبة الكونجرس",
+        "en": "Library of Congress Classification (LCC)"
+      },
+      "level": 2,
+      "sourceId": "loc-lcc",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-lcc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-lcgft",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "lcgft"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مصطلحات الشكل والنوع (655 / LCGFT)",
+        "aliases": [
+          "Genre/Form Terms"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "مصطلحات الشكل والنوع (655 / LCGFT)",
+        "en": "Genre/Form Terms"
+      },
+      "level": 2,
+      "sourceId": "loc-marc-655",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-655",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-lcsh-heading",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "lcsh-heading"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "رأس الموضوع",
+        "aliases": [
+          "Subject Heading"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "رأس الموضوع",
+        "en": "Subject Heading"
+      },
+      "level": 2,
+      "sourceId": "loc-lcsh",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-lcsh",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-lcsh-subdivisions",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "lcsh-subdivisions"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "التقسيمات الموضوعية والشكلية (650)",
+        "aliases": [
+          "Subject Subdivisions"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "التقسيمات الموضوعية والشكلية (650)",
+        "en": "Subject Subdivisions"
+      },
+      "level": 3,
+      "sourceId": "loc-marc-650",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-650",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-leader",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "leader"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "رأس التسجيلة",
+        "aliases": [
+          "Leader"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "رأس التسجيلة",
+        "en": "Leader"
+      },
+      "level": 3,
+      "sourceId": "loc-marc-ldr",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-ldr",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-manuscript",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "manuscript"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "المخطوط",
+        "aliases": [
+          "Manuscript"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "المخطوط",
+        "en": "Manuscript"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-manuscript-editing",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "manuscript-editing"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "تحقيق المخطوطات",
+        "aliases": [
+          "Textual Scholarship / Editing"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "تحقيق المخطوطات",
+        "en": "Textual Scholarship / Editing"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-marc-040",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc-040"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مصدر الفهرسة (040)",
+        "aliases": [
+          "MARC Field 040"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "مصدر الفهرسة (040)",
+        "en": "MARC Field 040"
+      },
+      "level": 2,
+      "sourceId": "loc-marc-040",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-040",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-marc-264",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc-264"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "بيان النشر والإنتاج وحقوق النشر (264)",
+        "aliases": [
+          "MARC Field 264"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "بيان النشر والإنتاج وحقوق النشر (264)",
+        "en": "MARC Field 264"
+      },
+      "level": 2,
+      "sourceId": "loc-marc-264",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-264",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-marc-33x",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc-33x"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "نوع المحتوى والوسيط والحامل (336/337/338)",
+        "aliases": [
+          "Content, Media, Carrier Types"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "نوع المحتوى والوسيط والحامل (336/337/338)",
+        "en": "Content, Media, Carrier Types"
+      },
+      "level": 2,
+      "sourceId": "loc-marc-336",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-336",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-marc21",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc21"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "مارك 21",
+        "aliases": [
+          "MARC 21"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "مارك 21",
+        "en": "MARC 21"
+      },
+      "level": 1,
+      "sourceId": "loc-marc-bib",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-metadata",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "metadata"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "البيانات الوصفية",
+        "aliases": [
+          "Metadata"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "البيانات الوصفية",
+        "en": "Metadata"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-monograph",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "monograph"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "الكتاب (المونوغراف)",
+        "aliases": [
+          "Monograph"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الكتاب (المونوغراف)",
+        "en": "Monograph"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-notation",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "notation"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "الترميز",
+        "aliases": [
+          "Notation"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الترميز",
+        "en": "Notation"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ocr",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "ocr"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "التعرف الضوئي على الحروف",
+        "aliases": [
+          "OCR"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "التعرف الضوئي على الحروف",
+        "en": "OCR"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-opac",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "opac"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "فهرس الاتصال المباشر للجمهور",
+        "aliases": [
+          "OPAC"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "فهرس الاتصال المباشر للجمهور",
+        "en": "OPAC"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-operating-capital-budget",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "operating-capital-budget"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "الميزانية التشغيلية والرأسمالية",
+        "aliases": [
+          "Operating and Capital Budget"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الميزانية التشغيلية والرأسمالية",
+        "en": "Operating and Capital Budget"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-pathfinder",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "pathfinder"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "دليل المصادر الموضوعي",
+        "aliases": [
+          "Pathfinder"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "دليل المصادر الموضوعي",
+        "en": "Pathfinder"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-preservation",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "preservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الحفظ",
+        "aliases": [
+          "Preservation"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الحفظ",
+        "en": "Preservation"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-preventive-preservation",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "preventive-preservation"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الحفظ الوقائي",
+        "aliases": [
+          "Preventive Preservation"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الحفظ الوقائي",
+        "en": "Preventive Preservation"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-rda",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "rda"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "قواعد RDA",
+        "aliases": [
+          "Resource Description and Access"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "قواعد RDA",
+        "en": "Resource Description and Access"
+      },
+      "level": 3,
+      "sourceId": "rda-toolkit",
+      "evidenceRefs": [
+        {
+          "sourceId": "rda-toolkit",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-ready-reference",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "ready-reference"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "المرجع السريع",
+        "aliases": [
+          "Ready Reference"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "المرجع السريع",
+        "en": "Ready Reference"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-reference-interview",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "reference-interview"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "المقابلة المرجعية",
+        "aliases": [
+          "Reference Interview"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "المقابلة المرجعية",
+        "en": "Reference Interview"
+      },
+      "level": 1,
+      "sourceId": "ala-reference",
+      "evidenceRefs": [
+        {
+          "sourceId": "ala-reference",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-retrieval",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "retrieval"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "الاسترجاع",
+        "aliases": [
+          "Information Retrieval"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الاسترجاع",
+        "en": "Information Retrieval"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-sdi",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "reference",
+      "conceptIds": [
+        "sdi"
+      ],
+      "skillIds": [
+        "skill-reference"
+      ],
+      "content": {
+        "text": "الإحاطة الجارية الانتقائية",
+        "aliases": [
+          "Selective Dissemination of Information (SDI)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الإحاطة الجارية الانتقائية",
+        "en": "Selective Dissemination of Information (SDI)"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-serial",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "serial"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "الدورية",
+        "aliases": [
+          "Serial"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الدورية",
+        "en": "Serial"
+      },
+      "level": 1,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-shelf-list",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "shelf-list"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "قائمة الرف",
+        "aliases": [
+          "Shelf List"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "قائمة الرف",
+        "en": "Shelf List"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-std-isbn",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "std-isbn"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "الرقم الدولي المعياري للكتاب",
+        "aliases": [
+          "ISBN"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الرقم الدولي المعياري للكتاب",
+        "en": "ISBN"
+      },
+      "level": 1,
+      "sourceId": "loc-marc-020",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-020",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-std-issn",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [
+        "std-issn"
+      ],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "الرقم الدولي المعياري للدوريات",
+        "aliases": [
+          "ISSN"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الرقم الدولي المعياري للدوريات",
+        "en": "ISSN"
+      },
+      "level": 1,
+      "sourceId": "loc-marc-022",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-022",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-subfield",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "cataloging",
+      "conceptIds": [
+        "subfield"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "content": {
+        "text": "الحقل الفرعي",
+        "aliases": [
+          "Subfield"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الحقل الفرعي",
+        "en": "Subfield"
+      },
+      "level": 2,
+      "sourceId": "loc-marc-bib",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-bib",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-thesaurus",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "thesaurus"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "المكنز (الثيسوروس)",
+        "aliases": [
+          "Thesaurus"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "المكنز (الثيسوروس)",
+        "en": "Thesaurus"
+      },
+      "level": 2,
+      "sourceId": "iso-25964",
+      "evidenceRefs": [
+        {
+          "sourceId": "iso-25964",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-udc",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "classification",
+      "conceptIds": [
+        "udc"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "content": {
+        "text": "التصنيف العشري العالمي",
+        "aliases": [
+          "Universal Decimal Classification (UDC)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "التصنيف العشري العالمي",
+        "en": "Universal Decimal Classification (UDC)"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-use-uf",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [
+        "use-uf"
+      ],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "علاقات التكافؤ (USE / UF)",
+        "aliases": [
+          "Use / Used For"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "علاقات التكافؤ (USE / UF)",
+        "en": "Use / Used For"
+      },
+      "level": 3,
+      "sourceId": "iso-25964",
+      "evidenceRefs": [
+        {
+          "sourceId": "iso-25964",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-weeding",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "management",
+      "conceptIds": [
+        "weeding"
+      ],
+      "skillIds": [
+        "skill-management"
+      ],
+      "content": {
+        "text": "الاستبعاد",
+        "aliases": [
+          "Weeding (Deselection)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الاستبعاد",
+        "en": "Weeding (Deselection)"
+      },
+      "level": 2,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    },
+    {
+      "id": "term-wiraqa",
+      "recordType": "term",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [
+        "wiraqa"
+      ],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "الوراقة",
+        "aliases": [
+          "Wiraqa (manuscript copying trade)"
+        ]
+      },
+      "preferredLabel": {
+        "ar": "الوراقة",
+        "en": "Wiraqa (manuscript copying trade)"
+      },
+      "level": 3,
+      "sourceId": "odlis",
+      "evidenceRefs": [
+        {
+          "sourceId": "odlis",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null,
+      "derivation": "data/concepts.json + data/library-terms.js"
+    }
+  ]
+}

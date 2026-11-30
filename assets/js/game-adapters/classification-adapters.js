@@ -9,6 +9,14 @@
     return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   }
 
+  /* المسار الواحد للتوليد: المُحدِّد التكيّفي إن وُجد، وإلا المحرك المباشر */
+  function generateChallenges(gameId, options) {
+    if (window.MPAdaptive && typeof window.MPAdaptive.generate === 'function') {
+      return window.MPAdaptive.generate(gameId, options);
+    }
+    return window.MPChallenge.generate(gameId, options);
+  }
+
   function sourceLabel(challenge) {
     const ref = (challenge.sourceRefs || [])[0];
     if (!ref) return 'بيانات التصنيف';
@@ -67,7 +75,7 @@
     }
 
     function round(excludeRecent) {
-      return window.MPChallenge.generate(gameId, Object.assign({}, base, {
+      return generateChallenges(gameId, Object.assign({}, base, {
         count: Math.max(want, 8),
         seed: sessionSeed(),
         excludeRecent: excludeRecent
@@ -91,6 +99,7 @@
   }
 
   window.MPGameAdapters = window.MPGameAdapters || {};
+  window.MPGameAdapters.version = '1.2.0';
 
   window.MPGameAdapters.ladder = {
     build(count) {
@@ -178,57 +187,76 @@
     }
   };
 
-  /* الشجرة: سلسلة الأعم ← الأخص من علاقة أب/ابن المثبتة فقط */
+  /* الشجرة: سلسلة الأعم ← الأخص من علاقة أب/ابن، مع تمييز العلاقة الموثّقة
+     من المستنتجة عبر سجل المعرفة. العلاقات المستنتجة تُعلَّم provisional. */
   window.MPGameAdapters.tree = {
     build(count, options) {
       const depth = Math.max(2, Math.min(3, (options && options.depth) || 2));
       /* الفهرس المقيد بالسجلات المؤهلة فقط: لا أبناء غير معتمدين في السلسلة أو البدائل */
       return Promise.all([generateFor('tree', count || 8), window.MPChallenge.eligibleIndex()]).then(([list, index]) => {
-        const topicOf = code => {
-          const rec = (index.byCode.get(String(code)) || [])[0];
-          return rec ? String(rec.topic || '') : '';
-        };
-        const items = list.map(ch => {
-          if (ch.challengeType !== 'navigate') return null;
-          const parentCode = String(ch.payload.parent || '');
-          const childCode = String(ch.answerKey || '');
-          if (!topicOf(parentCode) || !topicOf(childCode)) return null;
-
-          /* السلسلة تُبنى صعودًا فقط بعلاقات أب مثبتة (segment-removal)، بحد أقصى 3 مستويات */
-          const codes = [childCode];
-          let cursor = childCode;
-          while (codes.length < 3) {
-            const parent = index.parentOf(cursor);
-            if (!parent || !parent.code) break;
-            codes.unshift(String(parent.code));
-            cursor = String(parent.code);
-          }
-
-          const topics = codes.map(topicOf);
-          if (topics.some(t => !t)) return null;
-          if (new Set(topics).size !== topics.length) return null;
-          const chain = topics;
-
-          const extra = (ch.payload.options || [])
-            .filter(code => String(code) !== childCode)
-            .map(topicOf)
-            .filter(t => t && chain.indexOf(t) < 0);
-          if (extra.length < 2) return null;
-          return {
-            id: ch.id,
-            topic: topics[topics.length - 1],
-            hint: 'الرقم ' + childCode + ' داخل ' + codes[codes.length - 2],
-            chain: chain,
-            codes: codes,
-            extra: extra.slice(0, 2),
-            exp: ch.explanation + demoNote(ch),
-            conceptIds: ch.conceptIds
+        const relationsReady = (window.MPContent && typeof window.MPContent.getRelations === 'function')
+          ? Promise.all(list.map(ch => window.MPContent.getRelations('ddc:' + String(ch.answerKey || '')).catch(() => [])))
+          : Promise.resolve(list.map(() => []));
+        return relationsReady.then(relationsByItem => {
+          const relationOf = (childCode) => {
+            for (let i = 0; i < list.length; i++) {
+              if (String(list[i].answerKey) !== String(childCode)) continue;
+              const rows = relationsByItem[i] || [];
+              const rel = rows.find(r => String(r.toCode) === String(childCode)) || rows[0];
+              if (rel) return { status: rel.relationStatus, inferenceMethod: rel.inferenceMethod || null, documented: rel.relationStatus === 'documented' };
+            }
+            return { status: 'inferred', inferenceMethod: 'digit-prefix', documented: false };
           };
-        }).filter(Boolean);
+          const topicOf = code => {
+            const rec = (index.byCode.get(String(code)) || [])[0];
+            return rec ? String(rec.topic || '') : '';
+          };
+          const items = list.map(ch => {
+            if (ch.challengeType !== 'navigate') return null;
+            const parentCode = String(ch.payload.parent || '');
+            const childCode = String(ch.answerKey || '');
+            if (!topicOf(parentCode) || !topicOf(childCode)) return null;
+
+            /* السلسلة تُبنى صعودًا فقط بعلاقات أب مثبتة (segment-removal)، بحد أقصى 3 مستويات */
+            const codes = [childCode];
+            let cursor = childCode;
+            while (codes.length < 3) {
+              const parent = index.parentOf(cursor);
+              if (!parent || !parent.code) break;
+              codes.unshift(String(parent.code));
+              cursor = String(parent.code);
+            }
+
+            const topics = codes.map(topicOf);
+            if (topics.some(t => !t)) return null;
+            if (new Set(topics).size !== topics.length) return null;
+            const chain = topics;
+
+            const extra = (ch.payload.options || [])
+              .filter(code => String(code) !== childCode)
+              .map(topicOf)
+              .filter(t => t && chain.indexOf(t) < 0);
+            if (extra.length < 2) return null;
+            const relation = relationOf(childCode);
+            return {
+              id: ch.id,
+              topic: topics[topics.length - 1],
+              hint: 'الرقم ' + childCode + ' داخل ' + codes[codes.length - 2],
+              chain: chain,
+              codes: codes,
+              extra: extra.slice(0, 2),
+              exp: ch.explanation + demoNote(ch),
+              conceptIds: ch.conceptIds,
+              relationStatus: relation.status,
+              inferenceMethod: relation.inferenceMethod,
+              provisional: !relation.documented
+            };
+          }).filter(Boolean);
 
         /* العمق يتبع المستوى: مستوى 2 أو 3 دون تلفيق؛ والرجوع للعمق المتاح فقط عند غياب المطلوب */
         const exact = items.filter(item => item.chain.length === depth);
         return exact.length ? exact : items;
+        });
       });
     }
   };
