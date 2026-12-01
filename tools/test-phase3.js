@@ -13,25 +13,27 @@ const assert = require('node:assert/strict');
 
 const ROOT = path.resolve(__dirname, '..');
 const results = [];
+const queue = [];
 
 function test(name, fn) {
-  try {
-    fn();
-    results.push({ name, ok: true });
-    console.log('✓ ' + name);
-  } catch (err) {
-    results.push({ name, ok: false, err });
-    console.error('✗ ' + name + '\n    ' + String(err && err.message || err).split('\n').join('\n    '));
-  }
+  queue.push({ name, fn });
 }
 
-/* ── بيئة نافذة مصغّرة لمحمّلات المتصفح ── */
+/* ── بيئة نافذة مصغّرة لمحمّلات المتصفح (مع fetch محلي للسجل المركزي) ── */
 function makeWindow(files) {
-  const sandbox = { console: { log() {}, warn() {}, error() {} } };
+  const sandbox = { console: { log() {}, warn() {}, error() {} }, Promise, URL };
   sandbox.window = sandbox;
-  sandbox.location = { search: '' };
+  sandbox.location = { search: '', href: 'http://localhost/' };
   sandbox.setTimeout = () => 0;
   sandbox.clearTimeout = () => {};
+  sandbox.document = { currentScript: null };
+  sandbox.fetch = function (url) {
+    const clean = String(url).replace('http://localhost/', '').split('?')[0];
+    const file = path.join(ROOT, decodeURIComponent(clean));
+    return Promise.resolve(fs.existsSync(file)
+      ? { ok: true, status: 200, text: () => Promise.resolve(fs.readFileSync(file, 'utf8')) }
+      : { ok: false, status: 404, text: () => Promise.resolve('') });
+  };
   vm.createContext(sandbox);
   files.forEach(file => {
     const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -40,14 +42,20 @@ function makeWindow(files) {
   return sandbox;
 }
 
-const W = makeWindow([
+const CONTENT_FILES = [
+  'assets/js/content/content-policy.js',
+  'assets/js/content/content-index.js',
+  'assets/js/content/content-registry.js'
+];
+
+const W = makeWindow(CONTENT_FILES.concat([
   'data/library-terms.js',
   'assets/js/learning/matching-generator.js',
   'assets/js/learning/notation-order.js',
   'assets/js/learning/term-generator.js',
   'assets/js/learning/patron-generator.js',
   'assets/js/learning/marc-generator.js'
-]);
+]));
 
 const Tycoon = require('../assets/js/learning/tycoon-engine.js');
 const Notation = require('../assets/js/learning/notation-order.js');
@@ -70,7 +78,8 @@ test('1. مقارن التصنيف: أصفار بادئة، كسور، لواح�
 });
 
 /* ═══ 2) ألواح المطابقة: توليد فعلي لكل المستويات ═══ */
-test('2. المطابقة: 180 لوحًا من مستويات وأنماط مختلفة، بلا أزواج مكررة', () => {
+test('2. المطابقة: 180 لوحًا من السجل المركزي، بلا أزواج مكررة ولا محتوى غير مؤهل', async () => {
+  await W.MPMatch.prepare();
   let boards = 0;
   const modesSeen = new Set();
   for (let level = 1; level <= 3; level++) {
@@ -80,6 +89,14 @@ test('2. المطابقة: 180 لوحًا من مستويات وأنماط مخ�
       assert.equal(board.insufficient, false, 'لوح ناقص عند المستوى ' + level + ' بذرة ' + seed + ': ' + board.reason);
       boards++;
       modesSeen.add(board.mode);
+      assert.equal(board.source, 'central', 'اللوح لم يُبنَ من السجل المركزي');
+      assert.equal(board.mode, 'label', 'التعريفات والأمثلة غير مؤهلة: النمط المتاح هو label');
+      if (board.requestedMode === 'label') {
+        assert.equal(board.adjustedMode, false, 'النمط label متاح فلا داعي لتبديله');
+      } else {
+        assert.equal(board.adjustedMode, true, 'يجب إعلان تبديل النمط بدل تقديم تعريف غير معتمد');
+        assert.ok(board.modeNote && board.modeNote.length > 10, 'لا يوجد تفسير لتبديل النمط');
+      }
       assert.ok(board.pairs.length >= 3);
       const ids = board.pairs.map(p => p.id);
       assert.equal(new Set(ids).size, ids.length, 'معرّفات مكررة داخل اللوح');
@@ -93,15 +110,20 @@ test('2. المطابقة: 180 لوحًا من مستويات وأنماط مخ�
         assert.ok(pair.left !== pair.right, 'طرفان متطابقان');
         assert.ok(pair.evidence && pair.evidence.label, 'لا مصدر للزوج ' + pair.id);
         assert.ok(['term-definition', 'term-example', 'term-label'].indexOf(pair.relation) > -1);
+        assert.equal(pair.contentStatus, 'demo-approved', 'حالة السجل غير محفوظة في الزوج');
+        assert.ok(['original', 'licensed', 'public_domain', 'synthetic_public_domain'].indexOf(pair.rightsStatus) > -1,
+          'حقوق غير مؤهلة في الزوج: ' + pair.rightsStatus);
+        assert.ok(pair.rightRecordId, 'لا معرّف سجل للطرف الأيمن');
       });
     }
   }
   assert.equal(boards, 180);
-  assert.equal(modesSeen.size, 3, 'يجب أن تظهر أنماط المطابقة الثلاثة');
+  assert.equal(modesSeen.size, 1, 'لا يوجد إلا نمط واحد مؤهل حاليًا (label)');
 });
 
 /* ═══ 3) الحتمية ومنع التكرار ═══ */
-test('3. المطابقة: نفس البذرة تعيد اللوح، والجلسة لا تكرر الأزواج', () => {
+test('3. المطابقة: نفس البذرة تعيد اللوح، والجلسة لا تكرر الأزواج', async () => {
+  await W.MPMatch.prepare();
   W.MPMatch.resetSession('det');
   const a = W.MPMatch.buildBoard({ level: 1, seed: 'det' });
   W.MPMatch.resetSession('det');
@@ -124,12 +146,17 @@ test('3. المطابقة: نفس البذرة تعيد اللوح، والجل�
 });
 
 /* ═══ 4) نقص المحتوى يُعلن ولا يعود لبنك ثابت ═══ */
-test('4. المطابقة: نقص المحتوى يعيد حالة insufficient صريحة', () => {
+test('4. المطابقة: نقص المحتوى يعيد حالة insufficient صريحة', async () => {
   const empty = makeWindow(['assets/js/learning/matching-generator.js']);
-  empty.LIBRARY_TERMS = [];
+  const status = await empty.MPMatch.prepare({ bundle: { terms: [], byConcept: {}, diagnostics: null } });
+  assert.equal(status.ready, true);
   const board = empty.MPMatch.buildBoard({ level: 1, seed: 1 });
   assert.equal(board.insufficient, true);
   assert.ok(board.reason && board.available === 0);
+  assert.equal(board.source, 'central');
+  const notReady = makeWindow(['assets/js/learning/matching-generator.js']);
+  const board2 = notReady.MPMatch.buildBoard({ level: 1, seed: 1 });
+  assert.equal(board2.insufficient, true, 'لا توليد قبل تحميل السجل المركزي');
 });
 
 /* ═══ 5) محرك Tycoon: حتمية وشروط وحالات مستحيلة ═══ */
@@ -253,7 +280,8 @@ test('9. المستفيدون: 100 بذرة، القسم يطابق الحاجة
 });
 
 /* ═══ 10) المصطلحات العربية ═══ */
-test('10. المصطلحات: تطبيع عربي، مسافات، تكرار حروف، تلميحات موثّقة', () => {
+test('10. المصطلحات: تطبيع عربي، مسافات، تكرار حروف، تلميحات من سجل مؤهل', async () => {
+  await W.MPTerms.prepare();
   const n = W.MPTerms.normalize;
   assert.equal(n('أَلْفَاظ'), 'الفاظ');
   assert.equal(n('مكتبـــة'), 'مكتبه');
@@ -264,23 +292,37 @@ test('10. المصطلحات: تطبيع عربي، مسافات، تكرار ح
 
   const round = W.MPTerms.buildRound({ count: 12, seed: 3 });
   assert.ok(round.length >= 4);
+  assert.equal(round.source, 'central');
   const words = round.map(q => W.MPTerms.normalize(q.word));
   assert.equal(new Set(words).size, words.length, 'كلمات مكررة في جولة واحدة');
   round.forEach(q => {
-    assert.ok(q.hint && q.hint.indexOf('التعريف') === 0, 'تلميح غير مشتق من تعريف موثّق');
+    assert.ok(q.hint && q.hint.length > 10, 'لا تلميح من سجل مركزي مؤهل');
+    assert.equal(q.hint.indexOf('التعريف المعتمد'), -1, 'تعريف غير معتمد ظهر كتلميح');
     assert.ok(q.conceptId, 'مصطلح بلا معرّف');
+    assert.equal(q.contentStatus, 'demo-approved');
+    assert.equal(q.usagePolicy, 'public_runtime');
+    assert.ok(Array.isArray(q.evidenceRefs) && q.evidenceRefs.length, 'لا مرجع دليل على المصطلح');
   });
 
   const same = W.MPTerms.buildRound({ count: 12, seed: 3 }).map(q => q.conceptId);
   assert.deepEqual(round.map(q => q.conceptId), same, 'الجولة غير حتمية');
 
   const empty = makeWindow(['assets/js/learning/term-generator.js']);
-  empty.LIBRARY_TERMS = [];
-  assert.equal(empty.MPTerms.buildRound({ count: 10, seed: 1 }).length, 0);
+  await empty.MPTerms.prepare({ bundle: { terms: [], byConcept: {}, diagnostics: null } });
+  const emptyRound = empty.MPTerms.buildRound({ count: 10, seed: 1 });
+  assert.equal(emptyRound.length, 0);
+  assert.equal(emptyRound.insufficient, true, 'نقص المحتوى يجب أن يكون صريحًا');
+  /* قبل التحميل: لا قراءة مباشرة للبنك القديم */
+  const notReady = makeWindow(['assets/js/learning/term-generator.js']);
+  notReady.LIBRARY_TERMS = [{ id: 'x', ar: 'الفهرسة', def: 'تعريف', level: 1, field: 'cataloging' }];
+  const pending = notReady.MPTerms.buildRound({ count: 10, seed: 1 });
+  assert.equal(pending.length, 0, 'البنك القديم وحده لا يجعل المصطلح مؤهلًا');
+  assert.equal(pending.insufficient, true);
 });
 
 /* ═══ 11) لا محتوى محجوب في المولّدات الجديدة ═══ */
-test('11. المولّدات الجديدة لا تُنتج محتوى خاصًا أو غير موثّق', () => {
+test('11. المولّدات الجديدة لا تُنتج محتوى خاصًا أو غير موثّق', async () => {
+  await W.MPMatch.prepare();
   W.MPMatch.resetSession('rights');
   for (let level = 1; level <= 3; level++) {
     const board = W.MPMatch.buildBoard({ level, seed: 'rights' + level });
@@ -296,7 +338,19 @@ test('11. المولّدات الجديدة لا تُنتج محتوى خاصً�
 });
 
 /* ── النتيجة ── */
-const passed = results.filter(r => r.ok).length;
-const failed = results.length - passed;
-console.log('\nالنتيجة: ' + passed + '/' + results.length + ' ناجح · ' + failed + ' فاشل');
-if (failed) process.exitCode = 1;
+(async () => {
+  for (const item of queue) {
+    try {
+      await item.fn();
+      results.push({ name: item.name, ok: true });
+      console.log('✓ ' + item.name);
+    } catch (err) {
+      results.push({ name: item.name, ok: false, err });
+      console.error('✗ ' + item.name + '\n    ' + String(err && err.message || err).split('\n').join('\n    '));
+    }
+  }
+  const passed = results.filter(r => r.ok).length;
+  const failed = results.length - passed;
+  console.log('\nالنتيجة: ' + passed + '/' + results.length + ' ناجح · ' + failed + ' فاشل');
+  if (failed) process.exitCode = 1;
+})();

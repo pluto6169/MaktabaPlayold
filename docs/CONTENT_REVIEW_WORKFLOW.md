@@ -54,7 +54,7 @@
 
 - Archive Core: 28,814 سجلًا `unreviewed` ⇒ 0 معتمد.
 - `classification-question-bank.json`: فارغ عمدًا.
-- `data/knowledge/`: 72 مصطلحًا (متاح)، 64 تعريفًا (`review`)، 8 حقائق (`demo-approved`)، 3 قواعد و مثالان (`candidate`/`private_review`)، 39 علاقة مستنتجة، 12 هدفًا و9 مهارات.
+- `data/knowledge/`: 72 مصطلحًا (متاح)، 70 تعريفًا (`review`، منها 6 مسودات Phase 6 ومسودتان محجوبتا الحقوق)، 8 حقائق (`demo-approved`)، 3 قواعد ومثالان (`candidate`/`private_review`)، 39 علاقة مستنتجة، 12 هدفًا و9 مهارات.
 - **لا سجل `approved` واحد**، ولا مراجع بشري مسجّل بعد.
 
 ## 6. أدوات المراجعة (المرحلة 1)

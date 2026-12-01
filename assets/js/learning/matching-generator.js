@@ -1,27 +1,37 @@
 /* ============================================================
    MaktabaPlay — Matching Board Generator (التدريب السريع)
-   يبني ألواح مطابقة من بنك المصطلحات الموثّق (ODLIS / MARC 21 /
-   RDA / DDC / LCSH) حسب العلاقة المعلنة، لا من قائمة أزواج ثابتة.
-   العلاقات المدعومة:
-     definition : مصطلح ↔ تعريفه الموثّق
-     example    : مصطلح ↔ مثال تطبيقي موثّق
-     label      : مصطلح عربي ↔ المصطلح الإنجليزي المقابل
-   لا يُستخدم التعريف كأنه تسمية، ولا يُقدَّم مثال على أنه تعريف.
+   يبني ألواح المطابقة من السجل المركزي للمعرفة (MPContent) لا من
+   data/library-terms.js مباشرة. العلاقات المدعومة:
+     definition : مصطلح ↔ تعريف معتمد في السجل المركزي
+     example    : مصطلح ↔ مثال معتمد
+     label      : مصطلح عربي ↔ المصطلح الإنجليزي في سجل المصطلح
+   تعريف في review أو مثال في candidate لا يدخل اللوح. إن غاب نمط
+   كامل يُنتقل إلى نمط متاح مع إعلان ذلك (adjustedMode)، وإن غاب
+   كل شيء تُعاد حالة insufficient صريحة.
    ============================================================ */
 (function () {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '2.0.0';
   const MODES = {
-    definition: { leftLabel: 'المصطلح', rightLabel: 'التعريف', relation: 'term-definition' },
-    example: { leftLabel: 'المصطلح', rightLabel: 'مثال تطبيقي', relation: 'term-example' },
+    definition: { leftLabel: 'المصطلح', rightLabel: 'التعريف المعتمد', relation: 'term-definition' },
+    example: { leftLabel: 'المصطلح', rightLabel: 'مثال معتمد', relation: 'term-example' },
     label: { leftLabel: 'المصطلح العربي', rightLabel: 'المصطلح الإنجليزي', relation: 'term-label' }
   };
+  const MODE_ORDER = ['definition', 'example', 'label'];
 
   const session = {
     seed: null,
     used: new Set(),
     boards: 0
+  };
+
+  const snapshot = {
+    ready: false,
+    terms: [],
+    byConcept: {},
+    diagnostics: null,
+    error: null
   };
 
   function normalize(value) {
@@ -56,65 +66,169 @@
     };
   }
 
-  function terms() {
-    return Array.isArray(window.LIBRARY_TERMS) ? window.LIBRARY_TERMS : [];
+  function prepare(options) {
+    const opts = options || {};
+    if (snapshot.ready && !opts.force && !opts.bundle) return Promise.resolve(status());
+    const load = opts.bundle
+      ? Promise.resolve(opts.bundle)
+      : (window.MPContent && typeof window.MPContent.getPlayableBundle === 'function'
+        ? window.MPContent.getPlayableBundle()
+        : Promise.reject(new Error('MPContent غير محمّل: لا يمكن قراءة السجل المركزي')));
+
+    return load.then(bundle => {
+      /* دفاع مزدوج: الأهلية تُفحص هنا أيضًا لا في طبقة التحميل وحدها */
+      const P = window.MPContentPolicy;
+      const eligible = (list) => (P ? list.filter(rec => P.isPublicEligible(rec)) : list);
+      snapshot.terms = eligible(Array.isArray(bundle.terms) ? bundle.terms : []);
+      snapshot.byConcept = {};
+      Object.keys(bundle.byConcept || {}).forEach(cid => {
+        const row = bundle.byConcept[cid] || {};
+        snapshot.byConcept[cid] = {
+          definitions: eligible(row.definitions || []),
+          facts: eligible(row.facts || []),
+          examples: eligible(row.examples || [])
+        };
+      });
+      snapshot.diagnostics = bundle.diagnostics || null;
+      snapshot.ready = true;
+      snapshot.error = null;
+      return status();
+    }).catch(err => {
+      snapshot.ready = false;
+      snapshot.terms = [];
+      snapshot.byConcept = {};
+      snapshot.error = err && err.message ? err.message : String(err);
+      return status();
+    });
   }
 
-  function sourceRef(term) {
-    const bank = window.LIBRARY_SOURCES || {};
-    const key = /MARC/i.test(String(term.src || '')) ? 'marc' : /RDA/i.test(String(term.src || '')) ? 'rda' : 'odlis';
-    const source = bank[key];
+  function status() {
     return {
-      sourceId: key,
-      label: (source && source.label) || term.src || '',
-      url: (source && source.url) || '',
-      termId: term.id
+      ready: snapshot.ready,
+      terms: snapshot.terms.length,
+      available: available(),
+      error: snapshot.error,
+      diagnostics: snapshot.diagnostics
     };
   }
 
-  /* الجانب الأيمن حسب العلاقة؛ يُرفض أي مصطلح لا يملك الحقل المطلوب */
-  function rightText(term, mode) {
-    if (mode === 'definition') return term.def;
-    if (mode === 'example') return term.ex;
-    if (mode === 'label') return term.en;
-    return '';
+  function conceptIdOf(term) {
+    return String((term.conceptIds || [])[0] || term.id);
+  }
+
+  function arabicLabel(term) {
+    if (term.preferredLabel && term.preferredLabel.ar) return term.preferredLabel.ar;
+    return term.content ? String(term.content.text || '') : '';
+  }
+
+  function englishLabel(term) {
+    return term.preferredLabel && term.preferredLabel.en ? String(term.preferredLabel.en) : '';
+  }
+
+  /* الجانب الأيمن وسجل المصدر الذي أنتجه؛ يُرفض أي مصطلح لا يملك السجل المطلوب */
+  function rightOf(term, mode) {
+    const cid = conceptIdOf(term);
+    const related = snapshot.byConcept[cid] || {};
+    if (mode === 'definition') {
+      const rec = (related.definitions || [])[0];
+      return rec ? { text: String(rec.content && rec.content.text || ''), record: rec } : null;
+    }
+    if (mode === 'example') {
+      const rec = (related.examples || [])[0];
+      return rec ? { text: String(rec.content && rec.content.text || ''), record: rec } : null;
+    }
+    if (mode === 'label') {
+      const en = englishLabel(term);
+      return en ? { text: en, record: term } : null;
+    }
+    return null;
+  }
+
+  function sourceRef(record, termId) {
+    const ref = (record.evidenceRefs || [])[0] || {};
+    const bank = window.LIBRARY_SOURCES || {};
+    const sourceId = ref.sourceId || record.sourceId || '';
+    const source = bank[sourceId] || {};
+    return {
+      sourceId: sourceId,
+      label: source.label || sourceId || 'سجل مركزي',
+      url: source.url || '',
+      termId: termId,
+      locator: ref.locator || null
+    };
   }
 
   function buildCandidates(mode, level) {
     const seenRight = new Set();
     const seenLeft = new Set();
-    return terms().filter(term => {
-      if (!term || !term.id || !term.ar) return false;
-      const right = String(rightText(term, mode) || '').trim();
-      if (right.length < 8) return false;
-      const leftKey = normalize(term.ar);
-      const rightKey = normalize(right);
-      if (!leftKey || !rightKey || leftKey === rightKey) return false;
-      /* لا طرفان متطابقان أو متكرران: يمنع مطابقة ملتبسة */
-      if (seenRight.has(rightKey) || seenLeft.has(leftKey)) return false;
+    const out = [];
+    snapshot.terms.forEach(term => {
+      if (!term || !term.id) return;
+      const left = arabicLabel(term);
+      if (!left) return;
+      const right = rightOf(term, mode);
+      if (!right) return;
+      const rightText = String(right.text || '').trim();
+      if (rightText.length < 8) return;
+      const leftKey = normalize(left);
+      const rightKey = normalize(rightText);
+      if (!leftKey || !rightKey || leftKey === rightKey) return;
+      if (seenRight.has(rightKey) || seenLeft.has(leftKey)) return;
+      const termLevel = Number(term.level) || level;
+      if (term.level && termLevel !== level) return;
       seenRight.add(rightKey);
       seenLeft.add(leftKey);
-      if (!term.level) return true;
-      return Number(term.level) === level;
-    }).map(term => ({
-      id: term.id,
-      left: term.ar,
-      right: String(rightText(term, mode)).trim(),
-      field: term.field || '',
-      level: Number(term.level) || level,
-      evidence: sourceRef(term),
-      relation: MODES[mode].relation,
-      synthetic: false,
-      contentStatus: 'demo-approved',
-      rightsStatus: 'original',
-      usagePolicy: 'public_runtime'
-    }));
+      const source = sourceRef(right.record, term.id);
+      out.push({
+        id: conceptIdOf(term),
+        termId: term.id,
+        left: left,
+        right: rightText,
+        field: term.domain || '',
+        level: termLevel,
+        evidence: source,
+        relation: MODES[mode].relation,
+        /* بيانات المصدر الحقيقي: سجل الطرف الأيمن (تعريف/مثال) أو سجل المصطلح */
+        contentStatus: right.record.contentStatus,
+        rightsStatus: right.record.rightsStatus,
+        usagePolicy: right.record.usagePolicy,
+        evidenceRefs: (right.record.evidenceRefs || []).slice(),
+        conceptIds: (right.record.conceptIds || []).slice(),
+        skillIds: (right.record.skillIds || []).slice(),
+        rightRecordId: right.record.id
+      });
+    });
+    return out;
   }
 
   function modeForLevel(level) {
     if (level >= 3) return 'label';
     if (level === 2) return 'example';
     return 'definition';
+  }
+
+  function poolFor(mode, level) {
+    let pool = buildCandidates(mode, level);
+    if (pool.length >= 3) return { pool: pool, adjustedForSupply: false };
+    const widened = buildCandidates(mode, level).concat(
+      level > 1 ? buildCandidates(mode, level - 1) : [],
+      level < 3 ? buildCandidates(mode, level + 1) : []
+    ).filter((item, index, arr) => arr.findIndex(x => x.id === item.id) === index);
+    return { pool: widened, adjustedForSupply: true };
+  }
+
+  /* اختيار النمط: المطلوب أولًا، ثم الأنماط الأخرى المتاحة (بإعلان صريح) */
+  function resolveMode(mode, level) {
+    const requested = poolFor(mode, level);
+    if (requested.pool.length >= 3) return { mode: mode, adjustedMode: false, pool: requested.pool, adjustedForSupply: requested.adjustedForSupply };
+    for (const candidate of MODE_ORDER) {
+      if (candidate === mode) continue;
+      const alt = poolFor(candidate, level);
+      if (alt.pool.length >= 3) {
+        return { mode: candidate, adjustedMode: true, pool: alt.pool, adjustedForSupply: alt.adjustedForSupply };
+      }
+    }
+    return { mode: mode, adjustedMode: false, pool: [], adjustedForSupply: false };
   }
 
   function shuffle(list, rng) {
@@ -132,36 +246,47 @@
     session.boards = 0;
   }
 
+  function modeNote(adjustedMode, requestedMode, mode) {
+    if (!adjustedMode) return '';
+    return 'النمط المطلوب (' + MODES[requestedMode].relation + ') لا يملك محتوى مركزيًا مؤهلًا بعد؛ '
+      + 'استُخدم النمط المتاح: ' + MODES[mode].relation + '.';
+  }
+
   /* لوح واحد: أزواج فريدة + خلط أعمدة مستقل (الموضع ليس هو التحدي) */
   function buildBoard(options) {
     const opts = options || {};
+    if (!snapshot.ready) {
+      return {
+        insufficient: true,
+        reason: snapshot.error
+          ? 'تعذّر تحميل السجل المركزي للمصطلحات: ' + snapshot.error
+          : 'لم تُحمَّل سجلات المصطلحات المعتمدة بعد.',
+        available: 0,
+        source: 'central'
+      };
+    }
     const level = Math.max(1, Math.min(3, Number(opts.level) || 1));
-    const mode = opts.mode && MODES[opts.mode] ? opts.mode : modeForLevel(level);
+    const requestedMode = opts.mode && MODES[opts.mode] ? opts.mode : modeForLevel(level);
     const size = Math.max(3, Math.min(6, Number(opts.size) || (level === 1 ? 4 : level === 2 ? 5 : 6)));
     const seed = opts.seed == null ? (session.seed || 1) : opts.seed;
     if (session.seed !== String(seed)) resetSession(seed);
-    const boardSeed = String(seed) + '|' + mode + '|' + level + '|' + session.boards;
+    const boardSeed = String(seed) + '|' + requestedMode + '|' + level + '|' + session.boards;
     const rng = rngFor(boardSeed);
 
-    let pool = buildCandidates(mode, level);
-    let adjusted = false;
-    if (pool.length < size) {
-      /* لا نكرر عناصر ولا ننزل إلى بنك قديم: نوسّع المستوى أو نقلّل الحجم */
-      pool = buildCandidates(mode, level).concat(
-        level > 1 ? buildCandidates(mode, level - 1) : [],
-        level < 3 ? buildCandidates(mode, level + 1) : []
-      ).filter((item, index, arr) => arr.findIndex(x => x.id === item.id) === index);
-      adjusted = true;
-    }
+    const resolvedMode = resolveMode(requestedMode, level);
+    const mode = resolvedMode.mode;
+    const pool = resolvedMode.pool;
+
     if (pool.length < 3) {
       return {
         insufficient: true,
         seed: boardSeed,
-        mode,
+        mode: requestedMode,
         level,
-        reason: 'لا توجد أزواج موثّقة كافية لهذا النمط من المطابقة.',
+        reason: 'لا توجد أزواج مركزية مؤهلة لهذا النمط من المطابقة.',
         available: pool.length,
-        required: 3
+        required: 3,
+        source: 'central'
       };
     }
 
@@ -180,29 +305,36 @@
       seed: boardSeed,
       generatorVersion: VERSION,
       mode,
+      requestedMode,
+      adjustedMode: resolvedMode.adjustedMode,
+      modeNote: modeNote(resolvedMode.adjustedMode, requestedMode, mode),
       relation: MODES[mode].relation,
       relationLabel: MODES[mode].leftLabel + ' ↔ ' + MODES[mode].rightLabel,
       level,
       requestedSize: size,
-      adjustedForSupply: adjusted,
+      adjustedForSupply: resolvedMode.adjustedForSupply,
       leftLabel: MODES[mode].leftLabel,
       rightLabel: MODES[mode].rightLabel,
       left,
       right,
       pairs: chosen,
       explanation: 'العلاقة المطلوبة في هذا اللوح: ' + (MODES[mode].relation === 'term-definition'
-        ? 'مصطلح ← تعريفه الموثّق. الاسم وحده ليس تعريفًا، والتعريف الطويل ليس تسمية.'
+        ? 'مصطلح ← تعريفه المعتمد في السجل المركزي (التعريف الطويل ليس تسمية).'
         : MODES[mode].relation === 'term-example'
-          ? 'مصطلح ← مثال تطبيقي موثّق، وليس تعريفًا معجميًا.'
-          : 'مصطلح عربي ← مقابله الإنجليزي المعتمد في البنك الموثّق.'),
-      sourceSummary: chosen.map(item => item.evidence.label).filter((v, i, a) => a.indexOf(v) === i)
+          ? 'مصطلح ← مثال تطبيقي معتمد في السجل المركزي، وليس تعريفًا معجميًا.'
+          : 'مصطلح عربي ← مقابله الإنجليزي المسجّل في سجل المصطلح.'),
+      sourceSummary: chosen.map(item => item.evidence.label).filter((v, i, a) => a.indexOf(v) === i),
+      contentStatuses: chosen.map(item => item.contentStatus).filter((v, i, a) => a.indexOf(v) === i),
+      source: 'central'
     };
   }
 
   function available() {
     const out = {};
-    Object.keys(MODES).forEach(mode => {
-      out[mode] = terms().filter(t => String(rightText(t, mode) || '').trim().length >= 8).length;
+    MODE_ORDER.forEach(mode => {
+      let count = 0;
+      [1, 2, 3].forEach(level => { count += buildCandidates(mode, level).length; });
+      out[mode] = count;
     });
     return out;
   }
@@ -210,6 +342,8 @@
   window.MPMatch = {
     VERSION,
     MODES,
+    prepare,
+    status,
     buildBoard,
     available,
     resetSession,

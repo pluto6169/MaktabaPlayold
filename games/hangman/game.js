@@ -16,18 +16,22 @@ let data = {
   streak:0
 };
 
-/* الجولات تُولَّد وقت التشغيل من المصطلحات الموثّقة (ODLIS/MARC/RDA/DDC/LCSH)،
-   لا من قائمة كلمات ثابتة داخل اللعبة. */
+/* الجولات تُولَّد وقت التشغيل من السجل المركزي للمعرفة (MPContent)،
+   لا من قائمة كلمات ثابتة ولا من قراءة مباشرة لبنك المصطلحات. */
+let termsReady = Promise.resolve(0);
 function hydrateTerms(){
-  if(!window.MPTerms) return 0;
-  try{
+  if(!window.MPTerms) return Promise.resolve(0);
+  termsReady = Promise.resolve(window.MPTerms.prepare()).then(() => {
     const list = window.MPTerms.buildRound({ count: 30, seed: 20261129 });
     if(list && list.length) data.questions = list;
+    else if(list && list.insufficient) data.termsInsufficient = { reason: list.reason, available: list.available };
+    updateDashboard();
     return data.questions.length;
-  }catch(err){
+  }).catch(err => {
     console.warn('تعذّر توليد مصطلحات هانج مان:', err && err.message);
     return 0;
-  }
+  });
+  return termsReady;
 }
 hydrateTerms();
 
@@ -193,13 +197,24 @@ class HangmanGame {
 
   startSession(){
     this.session={ size:3, done:0, correct:0, wrong:0, hintsUsed:0, letterErrors:0, scoreSum:0 };
+    /* معرّف الجلسة يُنشأ هنا كي تحمله محاولة كل كلمة لا نهاية الجلسة فقط */
+    if(!this.sessionId) this.sessionId='hangman-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   }
 
   reset(){
     clearTimeout(this.nextTimer);
     if(!this.session || this.session.done >= this.session.size) this.startSession();
-    if(!data.questions.length){ 
-      alert('⚠️ لا توجد أسئلة! أضف سؤالاً أولاً.');
+    if(!data.questions.length){
+      const st = window.MPTerms && window.MPTerms.status ? window.MPTerms.status() : null;
+      if(st && !st.ready){
+        alert('جارٍ تحميل سجلات المصطلحات المعتمدة… أعد المحاولة بعد لحظات.');
+        termsReady.then(n => { if(n) this.reset(); });
+        this.gameOver = true;
+        return;
+      }
+      alert('⚠️ لا يوجد محتوى معتمد كافٍ لهذه اللعبة.'
+        + (st && st.error ? '\n' + st.error : '')
+        + (data.termsInsufficient && data.termsInsufficient.reason ? '\n' + data.termsInsufficient.reason : ''));
       this.gameOver=true;
       return; 
     }
@@ -324,12 +339,31 @@ class HangmanGame {
     data.stats.gamesPlayed++;
     if(this.won) data.stats.gamesWon++;
     updateDashboard();
+    /* محاولة واحدة لكل كلمة فعلية: لا تُسجّل الجلسة محاولة واحدة في نهايتها */
+    this.recordRoundAttempt(won);
     if(s.done < s.size){
       this.showHintMessage('✓ انتهت الجولة ' + s.done + ' من ' + s.size + ' — المصطلح التالي…');
       this.nextTimer = setTimeout(()=>this.reset(), 1800);
       return;
     }
     this.recordGame();
+  }
+
+  recordRoundAttempt(won){
+    if(!window.MPProgressEngine) return;
+    const q=this.currentQuestion||{};
+    const lvl=q.difficulty==='hard'?3:q.difficulty==='medium'?2:1;
+    const at=Date.now();
+    try{
+      window.MPProgressEngine.recordAttempt({
+        attemptId:'hangman|'+(this.sessionId||'')+'|'+this.word+'|'+at,
+        gameId:'hangman', challengeId:this.word,
+        conceptIds:q.conceptIds||(q.conceptId?[q.conceptId]:[]),
+        templateId:q.termId?'term-guess':'',
+        correct:!!won, timeout:!won&&this.timeLeft===0, difficulty:lvl,
+        sessionId:this.sessionId||'hangman'
+      });
+    }catch(e){ /* لا نكسر الجولة */ }
   }
 
   recordGame(){
@@ -353,19 +387,9 @@ class HangmanGame {
       durationSec: Math.max(0, this.timerDuration - this.timeLeft)
     });
     const term = this.getTermDetails(this.currentQuestion);
+    const lvl = this.currentQuestion && this.currentQuestion.difficulty === 'hard' ? 3
+      : this.currentQuestion && this.currentQuestion.difficulty === 'medium' ? 2 : 1;
     if(window.ML){
-      const lvl = this.currentQuestion.difficulty === 'hard' ? 3 : this.currentQuestion.difficulty === 'medium' ? 2 : 1;
-      if (window.MPProgressEngine) {
-        try {
-          window.MPProgressEngine.recordAttempt({
-            attemptId: 'hangman|' + this.word + '|' + (this.sessionId || '') + '|' + Date.now(),
-            gameId: 'hangman', challengeId: this.word,
-            conceptIds: this.currentQuestion.conceptIds || (this.currentQuestion.category ? [this.currentQuestion.category] : []),
-            correct: !!this.won, timeout: this.timeLeft === 0, difficulty: lvl,
-            sessionId: this.sessionId || 'hangman'
-          });
-        } catch (e) { }
-      }
       ML.progress.record('hangman', { score: roundScore, correct: s.correct, total: Math.max(1, attempts), level: lvl });
       if(!this.won) ML.review.add('hangman', { key: this.word, concept: this.currentQuestion.category + ' — ' + this.word, why: this.currentQuestion.hint });
     }

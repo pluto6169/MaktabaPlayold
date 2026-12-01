@@ -2815,6 +2815,258 @@
       "createdAt": null,
       "updatedAt": null,
       "derivation": "data/library-terms.js"
+    },
+    {
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "derivation": "Phase 6 editorial draft — لم تُراجع بشريًا بعد",
+      "id": "def-marc-040",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc-040"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "level": 2,
+      "content": {
+        "aliases": [
+          "Cataloging Source"
+        ],
+        "text": "حقل في تسجيلة مارك 21 الببليوغرافية يوثّق مصدر الفهرسة: المؤسسة التي أنشأت التسجيلة أو عدّلتها، ورمز لغة الفهرسة، وقواعد الوصف المتبعة؛ به يتتبّع المتعاملون مسؤولية التسجيلة عند تبادلها بين المكتبات."
+      },
+      "sourceId": "loc-marc-040",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى توثيق مكتبة الكونغرس لحقل MARC 21 رقم 040",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-040",
+          "locator": "Field 040 — Cataloging Source (bd040.html)",
+          "locatorKnown": true
+        }
+      ]
+    },
+    {
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "derivation": "Phase 6 editorial draft — لم تُراجع بشريًا بعد",
+      "id": "def-marc-264",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc-264"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "level": 2,
+      "content": {
+        "aliases": [
+          "Production, Publication, Distribution, Manufacture, and Copyright Notice"
+        ],
+        "text": "حقل يضمّ بيانات الإنتاج والنشر والتوزيع والتصنيع وإشعار حقوق النشر، ويحدد مؤشره الثاني وظيفة كل بيان. أُضيف ليفصل هذه الوظائف بعضها عن بعض بدل تجميعها في حقل واحد."
+      },
+      "sourceId": "loc-marc-264",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى توثيق مكتبة الكونغرس لحقل MARC 21 رقم 264",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-264",
+          "locator": "Field 264 — all subfields and indicator 2 (bd264.html)",
+          "locatorKnown": true
+        }
+      ]
+    },
+    {
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "derivation": "Phase 6 editorial draft — لم تُراجع بشريًا بعد",
+      "id": "def-marc-33x",
+      "domain": "cataloging",
+      "conceptIds": [
+        "marc-33x"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "level": 2,
+      "content": {
+        "aliases": [
+          "Content, Media, and Carrier Type"
+        ],
+        "text": "مجموعة الحقول 336 و337 و338 التي تصف نوع المحتوى ونوع الوسيط ونوع الحامل على الترتيب، وحلّت محلّ بيان نوع المادة العام في وصف الموارد الحديثة لأنها تفصل مضمون المورد عن وسيلته عن حامله."
+      },
+      "sourceId": "loc-marc-336",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى توثيق مكتبة الكونغرس للحقول 336/337/338",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-marc-336",
+          "locator": "Fields 336/337/338 — Content, Media, Carrier Type (bd336.html)",
+          "locatorKnown": true
+        }
+      ]
+    },
+    {
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "contentStatus": "review",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "derivation": "Phase 6 editorial draft — لم تُراجع بشريًا بعد",
+      "id": "def-lcsh-subdivisions",
+      "domain": "cataloging",
+      "conceptIds": [
+        "lcsh-subdivisions"
+      ],
+      "skillIds": [
+        "skill-cataloging"
+      ],
+      "level": 2,
+      "content": {
+        "aliases": [
+          "LCSH subdivisions"
+        ],
+        "text": "إضافات تُلحق برأس موضوع من رؤوس موضوعات مكتبة الكونغرس لتضييق المفهوم أو تحديده زمنيًا أو جغرافيًا أو شكليًا، وتُفصل عن الرأس بشرطتين مائلتين وفق ترتيب تحدده قواعد القوائم."
+      },
+      "sourceId": "loc-lcsh",
+      "attributionText": "صياغة تعليمية أصلية بالاستناد إلى توثيق رؤوس موضوعات مكتبة الكونغرس (Free LCSH)",
+      "evidenceRefs": [
+        {
+          "sourceId": "loc-lcsh",
+          "locator": "Free LCSH — subdivision practice (freeLCSH.html)",
+          "locatorKnown": true
+        }
+      ]
+    },
+    {
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "contentStatus": "review",
+      "rightsStatus": "permission_required",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "derivation": "Phase 6 editorial draft — لم تُراجع بشريًا بعد",
+      "id": "def-ddc-main-classes",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc-main-classes"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "level": 1,
+      "content": {
+        "aliases": [
+          "DDC main classes"
+        ],
+        "text": "المستوى الأول في تصنيف ديوي العشري: عشرة أقسام رئيسة مرقّمة من 000 إلى 900، يغطي كل قسم مجالًا معرفيًا واسعًا ثم يتفرّع إلى شعب."
+      },
+      "sourceId": "oclc-ddc",
+      "attributionText": "صياغة تعليمية أصلية تصف بنية تصنيف ديوي العشري (OCLC) دون نقل من الجداول",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ]
+    },
+    {
+      "recordType": "definition",
+      "version": 1,
+      "language": "ar",
+      "definitionType": "paraphrase",
+      "authorship": "maktabaplay",
+      "contentStatus": "review",
+      "rightsStatus": "permission_required",
+      "usagePolicy": "private_review",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "derivation": "Phase 6 editorial draft — لم تُراجع بشريًا بعد",
+      "id": "def-ddc-divisions",
+      "domain": "classification",
+      "conceptIds": [
+        "ddc-divisions"
+      ],
+      "skillIds": [
+        "skill-classification"
+      ],
+      "level": 2,
+      "content": {
+        "aliases": [
+          "DDC divisions"
+        ],
+        "text": "المستوى الثاني في تصنيف ديوي العشري: ينقسم كل قسم رئيس إلى عشرة شعب مرقّمة بثلاثة أرقام، فتضيف الشعبة تفصيلًا موضوعيًا داخل القسم قبل الوصول إلى الجداول التفصيلية."
+      },
+      "sourceId": "oclc-ddc",
+      "attributionText": "صياغة تعليمية أصلية تصف بنية تصنيف ديوي العشري (OCLC) دون نقل من الجداول",
+      "evidenceRefs": [
+        {
+          "sourceId": "oclc-ddc",
+          "locator": null,
+          "locatorKnown": false
+        }
+      ]
     }
   ]
 }

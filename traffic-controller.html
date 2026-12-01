@@ -333,6 +333,14 @@
           لو تأخرت يرتفع <span style="color:#ef4444">مؤشر الغضب</span> وتخسر!
         </p>
         <button class="btn-start" onclick="startGame()">ابدأ اللعبة</button>
+        <button id="interviewToggle" aria-pressed="false" onclick="toggleInterview()"
+          style="margin-top:10px;background:transparent;border:1px solid var(--brand);color:var(--brand);font-family:inherit;font-size:14px;padding:8px 20px;border-radius:12px;cursor:pointer;min-height:44px">
+          تفعيل وضع المقابلة المرجعية
+        </button>
+        <p style="font-size:12px;opacity:.75;margin-top:10px;max-width:420px">
+          في هذا الوضع اضغط على المستفيد لبدء مقابلة قصيرة: سؤال استيضاح، ثم اختيار المصدر،
+          ثم التوجيه كالمعتاد. التقييم توضيحي، وليس درجة علمية.
+        </p>
       </div>
 
       <div class="overlay hidden" id="gameOverScreen">
@@ -375,6 +383,7 @@
   <script src="assets/js/game-modal.js"></script>
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/learning/patron-generator.js?v=1.0.0"></script>
+  <script src="assets/js/learning/reference-interview.js?v=1.0.0"></script>
   <script src="assets/js/game-header.js"></script>
   <script src="assets/js/game-progress.js"></script>
   <script src="assets/js/learning/learner-state.js"></script>
@@ -409,7 +418,9 @@
           window.MPProgressEngine.recordAttempt({
             attemptId: 'traffic|' + cid + '|' + Date.now() + '|' + Math.random().toString(36).slice(2, 7),
             gameId: 'traffic', challengeId: 'traffic-' + cid,
-            conceptIds: [cid], correct: !!ok, timeout: !!abandoned,
+            conceptIds: [cid], correct: !!ok,
+            /* مغادرة المستفيد ليست انتهاء وقت: حدث abandoned مستقل */
+            abandoned: !!abandoned,
             difficulty: diffLevel, sessionId: 'traffic'
           });
         } catch (e) { /* لا نكسر الجولة */ }
@@ -1283,8 +1294,135 @@
     /* ═══════════════════════════════════════
        INTERACTION
     ═══════════════════════════════════════ */
+    /* ── وضع المقابلة المرجعية (اختياري، لا يغيّر الميكانيكا الأساسية) ── */
+    let interviewMode = false;
+    let interviewPatron = null;
+
+    function toggleInterview() {
+      interviewMode = !interviewMode;
+      const btn = document.getElementById('interviewToggle');
+      if (btn) {
+        btn.textContent = interviewMode ? 'وضع المقابلة مفعّل — اضغط على مستفيد' : 'تفعيل وضع المقابلة المرجعية';
+        btn.setAttribute('aria-pressed', interviewMode ? 'true' : 'false');
+      }
+    }
+
+    function interviewBox() {
+      let box = document.getElementById('interviewPanel');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'interviewPanel';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        box.setAttribute('aria-label', 'المقابلة المرجعية');
+        box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;max-width:680px;width:calc(100% - 32px);max-height:76vh;overflow:auto;z-index:9600;background:#101a2c;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;font-family:Tajawal,sans-serif;font-size:14px;line-height:1.9;color:#cbd5e1;text-align:right;box-shadow:0 18px 40px rgba(0,0,0,.55);display:none';
+        document.body.appendChild(box);
+      }
+      return box;
+    }
+
+    function closeInterview() {
+      const box = document.getElementById('interviewPanel');
+      if (box) box.style.display = 'none';
+      interviewPatron = null;
+    }
+
+    function interviewOption(label, onClick, fitHint) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'display:block;width:100%;text-align:right;margin:8px 0;padding:11px 14px;min-height:44px;border-radius:10px;border:1px solid ' + (fitHint ? '#334155' : '#334155') + ';background:#0d1626;color:#e2e8f0;font-family:inherit;font-size:14px;cursor:pointer';
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function openInterview(patron) {
+      if (!window.MPInterview || !patron || !patron.type) return;
+      let scenario;
+      try { scenario = window.MPInterview.get(patron.type.need); } catch (e) { return; }
+      interviewPatron = patron;
+      const box = interviewBox();
+      box.style.display = 'block';
+      box.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.innerHTML = '<b style="color:#93c5fd">مقابلة مرجعية</b> — ' + patron.phrase +
+        '<div style="font-size:12px;color:#94a3b8;margin:4px 0 8px">الخطوة 1 من 2: اختر سؤال الاستيضاح الأنسب.</div>';
+      box.appendChild(head);
+      const live = document.createElement('div');
+      live.setAttribute('aria-live', 'polite');
+      box.appendChild(live);
+
+      scenario.questions.forEach(q => {
+        box.appendChild(interviewOption(q.text, () => {
+          live.innerHTML = '';
+          const step2 = document.createElement('div');
+          step2.innerHTML = '<div style="margin:6px 0;padding:8px 10px;background:#0b1422;border-radius:10px;border:1px solid #1e293b">' +
+            '<b style="color:#4ade80">استيضاح:</b> ' + q.text + '<br><span style="font-size:12px;color:#94a3b8">' + q.why + '</span><br>' +
+            '<b style="color:#fbbf24">معلومة إضافية:</b> ' + scenario.reveal + '</div>' +
+            '<div style="font-size:12px;color:#94a3b8;margin:6px 0">الخطوة 2 من 2: اختر المصدر الأنسب.</div>';
+          live.appendChild(step2);
+          box.querySelectorAll('button').forEach(b => b.disabled = true);
+          scenario.sources.forEach(s => {
+            const btn = interviewOption(s.label, () => {
+              const result = window.MPInterview.evaluate({ need: patron.type.need, questionId: q.id, sourceId: s.id });
+              if (result.error) return;
+              if (window.MPProgressEngine) {
+                try {
+                  window.MPProgressEngine.recordAttempt({
+                    attemptId: 'interview|' + patron.id + '|' + Date.now(),
+                    gameId: 'traffic',
+                    challengeId: 'traffic-interview-' + patron.type.need,
+                    templateId: 'interview',
+                    conceptIds: [result.concept],
+                    correct: result.accepted,
+                    difficulty: diffLevel,
+                    sessionId: 'traffic'
+                  });
+                } catch (e) { /* لا نكسر الجولة */ }
+              }
+              box.querySelectorAll('button').forEach(b => b.disabled = true);
+              const fb = document.createElement('div');
+              fb.setAttribute('aria-live', 'polite');
+              fb.innerHTML = '<div style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid ' + (result.accepted ? '#22c55e' : '#ef4444') + ';background:#0b1422">' +
+                '<b style="color:' + (result.accepted ? '#4ade80' : '#f87171') + '">' + (result.accepted ? 'مقابلة مقبولة' : 'تحتاج تحسينًا') + '</b>' +
+                '<br><b>الاستيضاح:</b> ' + result.feedback.clarification +
+                '<br><b>المصدر:</b> ' + result.feedback.source +
+                '<br><b>الخدمة:</b> ' + result.service +
+                '<br><span style="font-size:12px;color:#94a3b8">' + result.feedback.note + ' — الآن وجّه المستفيد إلى القسم الصحيح.</span></div>';
+              box.appendChild(fb);
+              const done = document.createElement('button');
+              done.type = 'button';
+              done.textContent = 'متابعة التوجيه';
+              done.style.cssText = 'margin-top:10px;padding:10px 18px;min-height:44px;border-radius:10px;border:1px solid #22c55e;background:#0f2a1c;color:#86efac;font-family:inherit;cursor:pointer';
+              done.addEventListener('click', () => {
+                closeInterview();
+                patrons.forEach(p => p.selected = false);
+                patron.selected = true;
+                selectedPatron = patron;
+              });
+              box.appendChild(done);
+              done.focus();
+            });
+            live.appendChild(btn);
+          });
+        }));
+      });
+
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.textContent = 'إغلاق';
+      skip.style.cssText = 'margin-top:6px;padding:6px 14px;min-height:36px;border-radius:10px;border:1px solid #334155;background:transparent;color:#94a3b8;font-family:inherit;cursor:pointer';
+      skip.addEventListener('click', closeInterview);
+      box.appendChild(skip);
+      document.addEventListener('keydown', function esc(ev) {
+        if (ev.key === 'Escape') { closeInterview(); document.removeEventListener('keydown', esc); }
+      });
+    }
+
     function onCanvasClick(e) {
       if (!gameRunning) return;
+      if (document.getElementById('interviewPanel') && document.getElementById('interviewPanel').style.display === 'block') return;
       const r = canvas.getBoundingClientRect();
       const mx = (e.clientX - r.left) * (CW / r.width);
       const my = (e.clientY - r.top) * (CH / r.height);
@@ -1330,6 +1468,10 @@
         if (d < 30 && d < bestD) { bestD = d; best = p; }
       });
       if (best) {
+        if (interviewMode && window.MPInterview) {
+          openInterview(best);
+          return;
+        }
         patrons.forEach(p => p.selected = false);
         best.selected = true;
         selectedPatron = best;

@@ -5,11 +5,11 @@
 | # | اللعبة | مصدر المحتوى وقت التشغيل | التوليد | التصحيح | تسجيل النتيجة | الحالة |
 |---|---|---|---|---|---|---|
 | 1 | السلم والتصنيف (`ladder-classification.html`) | `MPChallenge` + قوالب التصنيف | 24 سؤالًا عند الجلسة، موزعة على 3 صعوبات | `MPChallenge.validate` ثم مقارنة نص الخيار | `ML.progress` + `MPProgress` + `MPProgressEngine` | ✅ ديناميكي |
-| 2 | سباق التصنيف (`games/classification-race/`) | `MPGameAdapters.race` | 18 تحديًا عند الجلسة | `curBook.cat` المستخرجة من التحدي | `MPProgress` + `MPProgressEngine` | ✅ ديناميكي |
+| 2 | سباق التصنيف (`games/classification-race/`) | `MPGameAdapters.race` | 18 تحديًا عند الجلسة | `curBook.cat` المستخرجة من التحدي | `MPProgress` + `MPProgressEngine` (يحمل الآن `conceptIds`) | ✅ ديناميكي |
 | 3 | رتّب الرف (`shelf-sorter.html`) | `MPGameAdapters.sorter` | مجموعات ترتيب من قالب `ddc-order` | مقارنة تسلسل ديوي | `MPProgress` + `MPProgressEngine` | ✅ ديناميكي (وضع أرقام التصنيف) |
-| 4 | التدريب السريع (`minigames.html`) | `MPGameAdapters.minigames` | 8 أزواج من قالب `ddc-match` | مطابقة موضوع ↔ رقم | `MPProgress` | ✅ ديناميكي (الذاكرة) |
+| 4 | التدريب السريع (`minigames.html`) | `MPGameAdapters.minigames` | 8 أزواج من قالب `ddc-match` | مطابقة موضوع ↔ رقم | `MPProgress` + محاولة لكل زوج | ✅ ديناميكي (الذاكرة) |
 | 5 | سلسلة الفهرس (`silsilat_alfahras_tree.html`) | `MPGameAdapters.tree` | دفعة جديدة كل جولة؛ **العمق يتبع المستوى**: مبتدئ مستويان، متوسط/متقدم ثلاثة | سلسلة أب ← ابن | `MPProgress` + `MPProgressEngine` | ✅ ديناميكي |
-| 6 | هانج مان المخطوط (`games/hangman/`) | `MPTerms` من بنك المصطلحات الموثّق (`data/library-terms.js`) | 30 مصطلحًا عند التشغيل، كل مصطلح بتعريفه ومصدره | تطبيع عربي (`MPTerms.sameWord`) | `MPStorage` → `MPProgress` | ✅ ديناميكي |
+| 6 | هانج مان المخطوط (`games/hangman/`) | `MPTerms` من **السجل المركزي** (`MPContent.getPlayableBundle`) لا من `data/library-terms.js` | 30 مصطلحًا عند التشغيل؛ تلميح من تعريف/حقيقة/مثال مؤهل أو المقابل الإنجليزي | تطبيع عربي (`MPTerms.sameWord`) | `MPStorage` → `MPProgress` + محاولة لكل كلمة | ✅ ديناميكي |
 | 7 | محقق MARC21 (`book-detective.html`) | `MPMarc` — تسجيلة اصطناعية + خطأ واحد | 6 حالات (2 لكل مستوى) من 6 قواعد MARC | `MPMarc.validateCase` قبل التسليم + `accept` | `MPQuestions` + `MPProgress` | ✅ ديناميكي |
 | 8 | موجّه المستفيدين (`traffic-controller.html`) | `MPPatrons` — تركيب أبعاد (حاجة/وضوح/مصدر/لغة/خبرة) | 14 سيناريو عند التشغيل + `rubric` | قسم الخدمة من `need` لا من صياغة الطلب | `MPProgress` | ✅ ديناميكي |
 | 9 | مهندس المكتبة (`games/library-tycoon/`) | محاكاة محلية (أحداث + موارد + ميزانية) | مولّد حتمي `MPTycoon` ببذرة `?seed=` | مقاييس أداء لا دقة أسئلة | `MPProgress` (performance) | ✅ محاكاة (لا بنك) |
@@ -24,8 +24,8 @@
 
 ## مولّدات الألعاب الأربع الأخيرة
 
-- **هانج مان:** `hydrateTerms()` في `game.js` تملأ `data.questions` من `MPTerms.buildRound()` وقت التشغيل (لا قائمة كلمات في اللعبة). كل عنصر يجب أن يحمل `def` موثّقًا، وإلا يُستبعد. التلميحات = التعريف ثم المثال ثم المجال والمصدر، ولا تُشتق من اسم المصطلح. `getTermDetails` يقرأ `conceptId` أولًا لعرض التعريف بعد الجولة.
-- **محقق MARC21:** `MPMarc.generateSet()` تبني تسجيلة ببليوغرافية اصطناعية (عنوان/مؤلف/ناشر/سنة/موضوع) ثم تُطبّق خطأً واحدًا من: `subfield-responsibility`, `indicator-100`, `264-missing`, `264-order`, `245-repeat`, `260-obsolete`. كل حالة تُرفض عند البناء إن لم يثبت مدققها الخطأ ويقبل الإصلاح. الحالة مؤهلة للعب (`status: 'approved'`) ومعلنة اصطناعية (`synthetic: true`, `contentStatus: 'demo-approved'`).
+- **هانج مان:** `hydrateTerms()` تملأ `data.questions` من `MPTerms.buildRound()` بعد `MPTerms.prepare()` (لا قائمة كلمات في اللعبة ولا قراءة مباشرة لبنك المصطلحات). في المرحلة 5 صار المصدر `MPContent.getPlayableBundle()`: المصطلح يُقبل فقط إذا كان سجله المركزي مؤهلًا (`demo-approved` + حقوق مسموحة + `public_runtime`). التلميحات بالترتيب: تعريف **مؤهل** ← حقيقة مؤهلة ← مثال مؤهل ← مقابل إنجليزي + مجال ومصدر؛ التعريف في `review` لا يُعرض إطلاقًا. `getTermDetails` يقرأ `conceptId` أولًا.
+- **محقق MARC21:** `MPMarc.generateSet()` تبني تسجيلة ببليوغرافية اصطناعية (عنوان/مؤلف/ناشر/سنة/موضوع) ثم تُطبّق خطأً واحدًا من: `subfield-responsibility`, `indicator-100`, `264-missing`, `264-order`, `245-repeat`, `260-obsolete`. كل حالة تُرفض عند البناء إن لم يثبت مدققها الخطأ ويقبل الإصلاح. الحالة مؤهلة للعب ومعلنة اصطناعية (`synthetic: true`)، وحقوقها تُقرأ من `MPContentPolicy.syntheticEligibility()` (`demo-approved` + `synthetic_public_domain` + `public_runtime`) لا من قيمة مكتوبة داخل المولّد.
 - **موجّه المستفيدين:** `MPPatrons.buildPool()` تركّب السيناريو من `need` + `clarity` + `sourceType` + `language` + `experience`، وتضع `rubric` يحدد القسم الصحيح وشرط الاستيضاح. الصياغة تُركَّب من قوالب لكل حاجة، والطلب الغامض يُعلن غامضًا في `label`.
 - **مهندس المكتبة:** `Math.random` أُزيل من `game.js` واستُبدل بمولّد `mulberry32` ببذرة من `?seed=` (أو بذرة جلسة). الأحداث والميزانية والزيارات تُسحب من هذا المولّد؛ نفس البذرة ونفس توقيت القرارات يعطيان نفس التطور، واللعبة تبقى زمن-حقيقية فلا تُدّعى حتمية مطلقة عبر فروق إطارات مختلفة.
 
@@ -79,8 +79,7 @@
 | مهندس المكتبة | `tycoon-engine` للأزمات + أحداث يومية بـPRNG مبذور | `CRISES` المكتوبة داخل اللعبة |
 
 - بذرة الجلسة: `?seed=` في رابط كل لعبة؛ غيابها يعني بذرة جديدة.
-- `data/library-terms.js` هو مصدر المصطلحات في التدريب السريع وهانج مان، وكل مصطلح يحمل `src` (ODLIS/MARC/RDA/DDC/LCSH).
-- تعريفات `data/knowledge/definitions.json` بحالة `review` ولا تُستخدم في اللعب العام.
+- **مصحّح في المرحلة 5:** `data/library-terms.js` ليس مصدر أهلية. المصطلحات تُقرأ من `data/knowledge/terms.json` عبر `MPContent`، والملف القديم باقٍ لعرض التسميات والمصادر فقط. التعريفات (64) في `review` والأمثلة (2) في `candidate`/`private_review`، فكلها مستبعدة من اللعب العام؛ لذلك يعمل نمط `term-definition` و`term-example` في المطابقة بحالة `insufficient` صريحة، وينتقل النمط إلى `label` مع `modeNote` معلنة.
 - معرّفات المفاهيم تبقى كما هي؛ كل تحدي جديد يحمل `conceptId` حيث ينطبق (`matching-generator`, `patron-generator`, `challenge-engine`).
 
 تفاصيل العقد والعائلات في `docs/GAME_GENERATION_ARCHITECTURE.md` و`docs/GAME_GENERATOR_CATALOG.md`.
@@ -99,12 +98,29 @@
 | سلسلة الفهرس | محاولة لكل عنصر | `challengeId` | `conceptIds` | كما في المرحلة 3 |
 | محقق MARC | محاولة عند الكشف | `c.id` | `c.conceptId` أو `termId` | أُضيف `MPProgressEngine` و`learner-state` للصفحة |
 | موجّه المستفيدين | محاولة عند التوجيه/الخطأ/المغادرة | `traffic-<need>` | `NEED_CONCEPT` | المغادرة `timeout: true` |
-| هانج مان | محاولة عند انتهاء الكلمة | الكلمة | فئة/مفاهيم السؤال | تُسجّل بعد نهاية الجولة |
+| هانج مان | محاولة عند انتهاء كل كلمة | الكلمة | `conceptIds` سجل المصطلح | **مصحّح في المرحلة 5:** كان يُسجّل الكلمة الأخيرة فقط من جلسة الثلاث |
 | التدريب السريع | محاولة لكل زوج مطابق | معرّف الزوج | معرّف الزوج | ذاكرة ومطابقة |
-| مطابقة المفاهيم | محاولة لكل مطابقة | معرّف المصطلح | معرّف المصطلح | صحيحة/خاطئة |
+| مطابقة المفاهيم | محاولة لكل مطابقة | معرّف المصطلح | معرّف المصطلح | صحيحة/خاطئة؛ تُسند `skill-foundations` لأن `match` خارج `MPProgress.GAMES` |
 | مهندس المكتبة | جولة أداء | — | — | `resultType: 'performance'`؛ لا تُحوَّل إلى دقة |
 
 - كل محاولة تحمل `attemptId` فريدًا (أو يُشتق)، وتكراره لا يضاعف الإتقان.
 - XP يبقى في `MPProgress` ولا يُستخدم مصدرًا للإتقان.
 - لوحة `my-learning.html` تقرأ `MPAnalytics` وتعرض الأدلة والمراجعات والتوصية المفسّرة.
 - التفاصيل: `docs/LEARNING_ANALYTICS_MODEL.md` و`docs/MASTERY_AND_EVIDENCE_POLICY.md`.
+
+---
+
+## المرحلة 5 — تكامل وبوابات جودة
+
+| التغيير | الأثر على هذه الخريطة |
+|---|---|
+| `MPContentPolicy` يشترط حقوقًا داخل قائمة سماح | أي سجل بحقوق غير معروفة/عشوائية لم يعد مؤهلًا |
+| `MPTerms`/`MPMatch` يقرآن `MPContent.getPlayableBundle()` | المصطلحات من `data/knowledge/terms.json`؛ `library-terms.js` للعرض فقط |
+| تعريفات `review` مستبعدة | نمط `term-definition` غير متاح؛ المطابقة تنتقل إلى `label` بـ`modeNote` |
+| `MPChallenge.validateChallenge` | كل تحدٍّ يُرفض برمز `CH_*` قبل الوصول للاعب |
+| هانج مان يسجّل محاولة لكل كلمة | بدل الكلمة الأخيرة من الجلسة فقط |
+| محاولات المطابقة تُسند `skill-foundations` | لأن `match` خارج `MPProgress.GAMES` |
+| `abandoned` حالة مستقلة | لا تدخل مقام الإتقان وتُسجَّل نشاطًا |
+| `.github/workflows/quality-gates.yml` | كل فحوص المستودع تلقائيًا مع تقارير تشخيصية |
+
+الحالة الكاملة والخريطة المحدّثة: `docs/CURRENT_SYSTEM_STATUS.md`. قائمة المراجعة التحريرية: `docs/CONTENT_EDITORIAL_AUDIT.md`.
