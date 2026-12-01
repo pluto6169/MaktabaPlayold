@@ -24,8 +24,19 @@
     return ref.sourceId;
   }
 
+  /* demo-approved ليست مرادفًا لـapproved: الأولى محتوى تدريبي صالح للعب،
+     والثانية سجل مرّ بمراجعة أكاديمية موثقة. التمييز يظهر في التغذية الراجعة. */
+  const STATUS_NOTES = {
+    'approved': ' (محتوى معتمد أكاديميًا)',
+    'demo-approved': ' (محتوى تدريبي معتمد للعب — ليس مرجعًا علميًا معتمدًا)'
+  };
+
+  function contentStatusNote(challenge) {
+    return STATUS_NOTES[(challenge && challenge.contentStatus) || ''] || '';
+  }
+
   function demoNote(challenge) {
-    return challenge.contentStatus === 'demo-approved' ? ' (محتوى تجريبي)' : '';
+    return contentStatusNote(challenge);
   }
 
   function optionLabels(challenge) {
@@ -99,7 +110,9 @@
   }
 
   window.MPGameAdapters = window.MPGameAdapters || {};
-  window.MPGameAdapters.version = '1.2.0';
+  window.MPGameAdapters.version = '1.3.0';
+  window.MPGameAdapters.contentStatusNote = contentStatusNote;
+  window.MPGameAdapters.STATUS_NOTES = STATUS_NOTES;
 
   window.MPGameAdapters.ladder = {
     build(count) {
@@ -220,15 +233,18 @@
             const childCode = String(ch.answerKey || '');
             if (!topicOf(parentCode) || !topicOf(childCode)) return null;
 
-            /* السلسلة تُبنى صعودًا فقط بعلاقات أب مثبتة (segment-removal)، بحد أقصى 3 مستويات */
+            /* السلسلة تُبنى صعودًا فقط بعلاقات أب مثبتة (segment-removal)
+               بعدد المستويات المطلوب (depth)، لا بحد أقصى ثابت. */
             const codes = [childCode];
             let cursor = childCode;
-            while (codes.length < 3) {
+            while (codes.length < depth) {
               const parent = index.parentOf(cursor);
               if (!parent || !parent.code) break;
               codes.unshift(String(parent.code));
               cursor = String(parent.code);
             }
+            /* سلسلة أقصر من العمق المطلوب ليست تحديًا صالحًا */
+            if (codes.length !== depth) return null;
 
             const topics = codes.map(topicOf);
             if (topics.some(t => !t)) return null;

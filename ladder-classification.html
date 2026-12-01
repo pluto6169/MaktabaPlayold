@@ -1098,6 +1098,8 @@
     //  GAME STATE
     // =====================================================
     let position = 1, turns = 0, laddersCount = 0, snakesCount = 0;
+    /* حارس نتيجة النهاية: لا تُكتب مرة ثانية */
+    let winRecorded = false;
     /* عدادات الأسئلة الفعلية — لا تُشتق من عدد الرميات أو السلالم */
     let qAsked = 0, qCorrect = 0, qWrong = 0, qTimeout = 0;
     let conceptMap = {};
@@ -1377,6 +1379,8 @@
     }
 
     function showWin() {
+      if (winRecorded) return;
+      winRecorded = true;
       showToast('🎉 مبروك! وصلت للنهاية!', 'win');
       confetti();
       document.getElementById('rollBtn').disabled = true;
@@ -1461,7 +1465,7 @@
     // =====================================================
     function resetGame() {
       if (questionTimer) { clearInterval(questionTimer); questionTimer = null; }
-      position = 1; turns = 0; laddersCount = 0; snakesCount = 0;
+      position = 1; turns = 0; laddersCount = 0; snakesCount = 0; winRecorded = false;
       qAsked = 0; qCorrect = 0; qWrong = 0; qTimeout = 0; conceptMap = {};
       currentDice = 0; gameOver = false; skipTurn = false;
       recentQ = { easy: [], medium: [], hard: [] };

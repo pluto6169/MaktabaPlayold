@@ -4,8 +4,12 @@ name: Quality Gates
 # توقّف الدمج على أي فشل في الفحوص الإلزامية.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
+# نشر GitHub Pages يبقى كما هو (بناء من الفرع عبر _config.yml)؛
+# هذا الـworkflow للفحص فقط ولا يلمس النشر ولا إعدادات الحماية.
 permissions:
   contents: read
 
@@ -77,6 +81,12 @@ jobs:
           mkdir -p artifacts
           node tools/report-editorial-audit.js | tee artifacts/editorial-audit.txt
           node tools/report-editorial-audit.js --json > artifacts/editorial-audit.json
+
+      - name: Knowledge report (informational)
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts
+          node tools/report-knowledge.js | tee artifacts/knowledge-report.txt
 
       - name: Upload diagnostic artifacts
         if: always()

@@ -162,6 +162,16 @@ async function main() {
     'حقوق غائبة تعني استبعادًا لا تمريرًا');
   ok(P.isPublicEligible({ contentStatus: 'demo-approved', rightsStatus: 'synthetic_public_domain', usagePolicy: 'public_runtime' }),
     'السجلات الاصطناعية المؤهلة تمر');
+  ['private_review', 'local_only', 'blocked'].forEach(usage => {
+    ok(P.isPublicEligible({ contentStatus: 'approved', rightsStatus: 'original', usagePolicy: usage }) === false,
+      'سياسة ' + usage + ' لا تدخل التشغيل العام');
+  });
+  ok(P.isPublicEligible({ contentStatus: 'demo-approved', rightsStatus: 'original', usagePolicy: 'public_runtime', sourceId: 'private-classification/01-core' }) === false,
+    'سجل مرتبط بالأرشيف الخاص غير مؤهل حتى مع حالة تدريبية');
+  ok(P.isPublicEligible({ contentStatus: 'demo-approved', rightsStatus: 'original', usagePolicy: 'public_runtime', _studio: { dataset: 'private' } }) === false,
+    'وسم الاستوديو private يُستبعد');
+  ok(P.isPrivateBound({ evidenceRefs: [{ sourceId: 'data/private/x' }] }) === true, 'isPrivateBound يكشف مرجعًا خاصًا');
+  ok(P.isPrivateBound({ contentStatus: 'approved' }) === false, 'سجل عام ليس مرتبطًا بالخاص');
 
   const termSrc = fs.readFileSync(path.join(ROOT, 'assets/js/learning/term-generator.js'), 'utf8');
   const matchSrc = fs.readFileSync(path.join(ROOT, 'assets/js/learning/matching-generator.js'), 'utf8');
@@ -270,6 +280,8 @@ async function main() {
     ['CH_INVALID_CONTENT_STATUS', baseChallenge({ contentStatus: 'review' })],
     ['CH_INVALID_RIGHTS_STATUS', baseChallenge({ rightsStatus: 'غير معروف' })],
     ['CH_PAYLOAD_EXPOSES_ANSWER_FIELD', baseChallenge({ payload: { options: [{ id: 'a', label: 'أ' }, { id: 'b', label: 'ب' }], correct: 'a' } })],
+    ['CH_AMBIGUOUS_OPTIONS', baseChallenge({ payload: { options: [{ id: 'a', label: 'نفس النص' }, { id: 'b', label: 'نفس النص' }] } })],
+    ['CH_ANSWER_LEAK', baseChallenge({ payload: { topic: 'الرقم 025.4', options: [{ id: '025.4', label: 'أ' }, { id: '020', label: 'ب' }] }, answerKey: '025.4' })],
     ['CH_ANSWER_LEAK', baseChallenge({
       challengeType: 'navigate',
       payload: { parent: '025', options: ['025.4', '020'] },
@@ -337,6 +349,19 @@ async function main() {
   ok(!!rejectedErr && Array.isArray(rejectedErr.diagnostics) && rejectedErr.diagnostics.length > 0,
     'الرفض يحمل تشخيصات صريحة');
   C._templates.delete('bad-template');
+
+  /* قالب ينهار: يُسجّل تشخيصًا ولا يُسقط التوليد الصامت */
+  C.register({
+    id: 'boom-template', type: 'select', games: ['boomtest'], difficulties: [1, 5],
+    supports() { return true; },
+    build() { throw new Error('قصد'); },
+    check() { return { correct: false }; }
+  });
+  const boomErr = await C.generate('boomtest', { count: 1, seed: 'boom' }).catch(e => e);
+  ok(!!boomErr && boomErr.code === 'ALL_REJECTED'
+    && boomErr.diagnostics.some(r => r.code === 'CH_TEMPLATE_ERROR'),
+    'انهيار قالب يُسجّل CH_TEMPLATE_ERROR بدل الاختفاء الصامت');
+  C._templates.delete('boom-template');
 
   const noTpl = await C.generate('hangman', { count: 2, seed: 'x' }).catch(e => e);
   ok(noTpl && noTpl.code === 'NO_TEMPLATES', 'لعبة بلا قوالب تُرفض صراحة لا صامتًا');
@@ -406,6 +431,11 @@ async function main() {
   /* تصدير/استيراد */
   const exported = W.MPAnalytics.exportLearning();
   ok(exported.kind === 'learning' && exported.schemaVersion === L.SCHEMA_VERSION, 'التصدير يحمل النوع والإصدار');
+  const exportedBlob = JSON.stringify(exported.data);
+  ok(exportedBlob.indexOf('misconception') < 0, 'التصدير لا يحمل نص misconception الحر');
+  ok(exportedBlob.indexOf('"tags"') < 0, 'التصدير لا يحمل وسومًا نصية حرة');
+  ok(!/@[a-z0-9.-]+\.[a-z]{2,}/i.test(exportedBlob), 'التصدير لا يحمل بريدًا');
+  ok(Object.keys(exported.data.concepts).every(id => !('tags' in exported.data.concepts[id])), 'حقول المفهوم المصدّرة بقائمة صريحة');
   const attemptsBefore = L.getSummary('ladder').attempts;
   L.reset();
   ok(L.getSummary('ladder').attempts === 0, 'التصفير يعمل قبل الاستيراد');
@@ -440,6 +470,11 @@ async function main() {
 
   /* ═══ 4) الألعاب التسعة ═══ */
   section('4. مولّدات الألعاب التسعة');
+
+  ok(W.MPGameAdapters.STATUS_NOTES['demo-approved'] !== W.MPGameAdapters.STATUS_NOTES['approved'],
+    'demo-approved وapproved يظهران بتسمية مختلفة في التغذية الراجعة');
+  ok(/ليس مرجعًا علميًا/.test(W.MPGameAdapters.STATUS_NOTES['demo-approved']), 'تسمية محتوى التدريب صريحة');
+  ok(/معتمد أكاديميًا/.test(W.MPGameAdapters.STATUS_NOTES['approved']), 'تسمية المحتوى المعتمد صريحة');
 
   const ladder = await W.MPGameAdapters.ladder.build(12);
   ok(ladder.easy.length + ladder.medium.length + ladder.hard.length > 0, 'السلم: توليد أسئلة');

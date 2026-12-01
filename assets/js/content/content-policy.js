@@ -51,6 +51,20 @@
     };
   }
 
+  /* أثر الأرشيف الخاص: أي سجل مرتبط به غير مؤهل للنشر العام،
+     حتى لو حمل demo-approved وpublic_runtime. */
+  const PRIVATE_MARKERS = /private-classification|data\/private|private_root/i;
+
+  function isPrivateBound(record) {
+    if (!record) return false;
+    try {
+      if (PRIVATE_MARKERS.test(JSON.stringify(record))) return true;
+    } catch (e) { return true; }
+    if (record._studio && record._studio.dataset === 'private') return true;
+    if (record.private === true) return true;
+    return false;
+  }
+
   /* قيمة غائبة أو نصية «غير محسومة» */
   function isUnresolved(value) {
     if (value === null || value === undefined) return true;
@@ -70,6 +84,7 @@
     if (!inList(usage, ['public_runtime'])) return false;
     if (!inList(rights, ELIGIBLE_RIGHTS)) return false;
     if (inList(rights, BLOCKED_RIGHTS) || isUnresolved(rights)) return false;
+    if (isPrivateBound(record)) return false;
     return true;
   }
 
@@ -85,6 +100,7 @@
     const status = record.contentStatus || record.content_status || record.review_status;
     const rights = record.rightsStatus || record.rights_status;
     const usage = record.usagePolicy || record.usage_policy || 'public_runtime';
+    if (isPrivateBound(record)) return 'مرتبط بالأرشيف الخاص';
     if (usage !== 'public_runtime') return 'سياسة الاستخدام: ' + usage;
     if (!inList(status, PUBLIC_STATUS)) return 'حالة المحتوى: ' + (status || 'غير محددة');
     if (isUnresolved(rights)) return 'حقوق غير محسومة';
@@ -110,6 +126,8 @@
     isKnownRights,
     isKnownStatus,
     isKnownUsage,
+    isPrivateBound,
+    PRIVATE_MARKERS,
     syntheticEligibility,
     isPublicEligible,
     hasFinalApprovalPlaceholder,

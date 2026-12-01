@@ -815,6 +815,8 @@
         let maxTime = 90;
         let timer = null;
         let gameActive = false;
+        /* حارس واحد لمنع كتابة النتيجة وXP مرتين */
+        let resultRecorded = false;
         let beltQueue = [];       // books waiting to appear
         let beltBooks = [];       // books currently on belt (max 5 visible)
         const MAX_BELT = 5;
@@ -1125,6 +1127,7 @@
             totalCount = 0;
             timeLeft = 90;
             maxTime = 90;
+            resultRecorded = false;
             gameActive = true;
 
             buildShelves();
@@ -1159,6 +1162,8 @@
         }
 
         function endGame() {
+            if (resultRecorded) return;
+            resultRecorded = true;
             gameActive = false;
             clearInterval(timer);
             clearTimeout(spawnInterval);

@@ -409,7 +409,9 @@
           window.MPProgressEngine.recordAttempt({
             attemptId: 'traffic|' + cid + '|' + Date.now() + '|' + Math.random().toString(36).slice(2, 7),
             gameId: 'traffic', challengeId: 'traffic-' + cid,
-            conceptIds: [cid], correct: !!ok, timeout: !!abandoned,
+            conceptIds: [cid], correct: !!ok,
+            /* مغادرة المستفيد ليست انتهاء وقت: حدث abandoned مستقل */
+            abandoned: !!abandoned,
             difficulty: diffLevel, sessionId: 'traffic'
           });
         } catch (e) { /* لا نكسر الجولة */ }

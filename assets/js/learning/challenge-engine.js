@@ -31,7 +31,9 @@
     ANSWER_NOT_IN_OPTIONS: 'CH_ANSWER_NOT_IN_OPTIONS',
     OPTIONS_TOO_FEW: 'CH_OPTIONS_TOO_FEW',
     DUPLICATE_OPTIONS: 'CH_DUPLICATE_OPTIONS',
+    AMBIGUOUS_OPTIONS: 'CH_AMBIGUOUS_OPTIONS',
     ANSWER_LEAK: 'CH_ANSWER_LEAK',
+    TEMPLATE_ERROR: 'CH_TEMPLATE_ERROR',
     UNKNOWN_CONCEPT: 'CH_UNKNOWN_CONCEPT',
     UNKNOWN_SKILL: 'CH_UNKNOWN_SKILL',
     UNKNOWN_OBJECTIVE: 'CH_UNKNOWN_OBJECTIVE',
@@ -138,12 +140,37 @@
       }
     });
 
+    /* تسريب الإجابة: تُستبعد حقول الاختيارات لأن الإجابة فيها أصلًا،
+       ويُفحص باقي الحِمل ونص السؤال والتلميح. */
+    const answerTokens = [];
+    if (typeof ch.answerKey === 'string' || typeof ch.answerKey === 'number') answerTokens.push(String(ch.answerKey));
+    else if (Array.isArray(ch.answerKey)) ch.answerKey.forEach(v => answerTokens.push(String(v)));
+    else if (ch.answerKey && typeof ch.answerKey === 'object') Object.keys(ch.answerKey).forEach(k => answerTokens.push(String(ch.answerKey[k])));
+    const choiceFields = ['options', 'items', 'left', 'right'];
+    const exposed = (text) => answerTokens.some(token => token.length >= 2 && String(text).indexOf(token) > -1);
+    Object.keys(payload).forEach(key => {
+      if (choiceFields.indexOf(key) > -1) return;
+      const value = payload[key];
+      if (value === null || value === undefined) return;
+      if (exposed(typeof value === 'object' ? JSON.stringify(value) : value)) {
+        push(CODES.ANSWER_LEAK, 'payload.' + key, 'الحِمل يكشف مفتاح الإجابة خارج حقول الاختيار: ' + key);
+      }
+    });
+    if (typeof ch.hint === 'string' && exposed(ch.hint)) {
+      push(CODES.ANSWER_LEAK, 'hint', 'التلميح يحتوي مفتاح الإجابة صريحًا');
+    }
+
     const type = String(ch.challengeType);
     if (type === 'select' || type === 'classify' || type === 'diagnose' || type === 'navigate') {
       const optionsList = Array.isArray(payload.options) ? payload.options : [];
       if (optionsList.length < 2) push(CODES.OPTIONS_TOO_FEW, 'payload.options', 'أقل من خيارين للاختيار');
       const keys = optionsList.map(optionKey);
       if (new Set(keys).size !== keys.length) push(CODES.DUPLICATE_OPTIONS, 'payload.options', 'خيارات مكررة');
+      /* إجابة واحدة غير ملتبسة: لا خياران يحملان النص نفسه */
+      const labels = optionsList.map(o => (typeof o === 'string' ? o : String(o && o.label !== undefined ? o.label : optionKey(o))))
+        .map(t => String(t).replace(/\s+/g, ' ').trim());
+      const distinct = new Set(labels);
+      if (distinct.size !== labels.length) push(CODES.AMBIGUOUS_OPTIONS, 'payload.options', 'خياران بنص واحد: قد تكون هناك إجابتان صحيحتان');
       if (ch.answerKey !== undefined && keys.indexOf(String(ch.answerKey)) < 0) {
         push(CODES.ANSWER_NOT_IN_OPTIONS, 'answerKey', 'مفتاح الإجابة ليس ضمن الخيارات: ' + ch.answerKey);
       }
@@ -317,10 +344,8 @@
     if (!built || !built.prompt || built.answerKey === undefined) {
       throw new Error('القالب ' + template.id + ' لم يُنتج تحديًا صالحًا');
     }
-    if (built.payload && JSON.stringify(built.payload).indexOf(String(built.answerKey)) > -1
-      && built.answerVisibleInPayload !== true) {
-      /* منع تسريب الإجابة الجليّ في نفس الحقل: يُراجع القالب نفسه */
-    }
+    /* لا فحص تسريب هنا: التحقق من التسريب يتم في validateChallenge
+       على حقول محددة (prompt/hint/حقول الحِمل غير الخيارات). */
     const meta = templateMeta(template.id);
     const sourceRefs = built.sourceRefs || [];
     const challenge = {
@@ -404,8 +429,15 @@
           for (const tpl of rng.shuffle(pool)) {
             if (!rank && out.length >= options.count) break;
             let built = null;
-            try { built = tpl.build(Object.assign({}, ctx, { seq: pass + 1 })); }
-            catch (e) { built = null; }
+            try {
+              built = tpl.build(Object.assign({}, ctx, { seq: pass + 1 }));
+            } catch (e) {
+              /* لا إخفاء صامت: كل انهيار قالب يُسجّل برمز يمكن فحصه */
+              if (rejected.length < 50) {
+                rejected.push({ templateId: tpl.id, code: CODES.TEMPLATE_ERROR, diagnostics: [{ code: CODES.TEMPLATE_ERROR, message: String(e && e.message || e) }] });
+              }
+              built = null;
+            }
             if (!built) continue;
             const sig = (window.MPAntiRepeat && window.MPAntiRepeat.signature)
               ? window.MPAntiRepeat.signature(tpl.id, built.signature || built.answerKey)

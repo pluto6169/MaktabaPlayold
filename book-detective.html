@@ -367,7 +367,7 @@
       level: 1, mode: 'challenge', queue: [], idx: 0, limit: 0,
       score: 0, correct: 0, wrong: 0, timeouts: 0, attempts: 0, hintsUsed: 0, firstTryCorrect: 0,
       conceptMap: {}, answered: false, timer: null, timeLeft: 0, evidence: [],
-      startedAt: 0
+      startedAt: 0, ended: false
     };
 
     const $ = id => document.getElementById(id);
@@ -594,6 +594,9 @@
     }
 
     function endLevel() {
+      /* منع تكرار النتيجة/XP عند استدعاء الإنهاء مرتين */
+      if (state.ended) return;
+      state.ended = true;
       stopTimer();
       const total = state.queue.length;
       const accuracy = total ? Math.round((state.correct / total) * 100) : 0;
@@ -627,6 +630,7 @@
     }
 
     function startLevel(level, limit) {
+      state.ended = false;
       state.level = level;
       if (limit !== undefined) state.limit = limit || 0;
       state.score = 0;

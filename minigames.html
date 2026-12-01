@@ -431,6 +431,7 @@
         let memLock = false;
         let memFirst, memSecond;
         let memMoves = 0, memMatches = 0, memScore = 0;
+        let memEnded = false;
         /* عدادات المحاولات الفعلية: memMoves = عدد المقارنات، memMatches = المطابقات الصحيحة */
         let memConceptMap = {};
         function memConcept(cardEl, ok) {
@@ -448,7 +449,7 @@
             document.getElementById('memGameScreen').style.display   = 'block';
             document.getElementById('memResultScreen').style.display = 'none';
 
-            memMoves = 0; memMatches = 0; memScore = 0;
+            memMoves = 0; memMatches = 0; memScore = 0; memEnded = false;
             await ensurePairs();
             buildPairsData();
             const gridReset = document.getElementById('cardsGrid');
@@ -578,6 +579,8 @@
         }
 
         function memEndGame() {
+            if (memEnded) return;
+            memEnded = true;
             document.getElementById('memGameScreen').style.display   = 'none';
             document.getElementById('memResultScreen').style.display = 'none';
             document.getElementById('memFinalMoves').innerText = memMoves;

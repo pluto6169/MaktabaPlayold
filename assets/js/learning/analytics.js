@@ -351,7 +351,55 @@
     };
   }
 
-  /* ── تصدير/استيراد بيانات التعلم فقط ── */
+  /* ── تصدير/استيراد بيانات التعلم فقط ──
+     التصدير لا يحمل أسماء ولا بريدًا ولا نصوص إجابات حرة: تُحذف
+     `misconception` من المحاولات و`tags` من المفاهيم (نصوص يكتبها اللاعب
+     أو اللعبة) ولا يوجد أي حقل هوية في الحالة أصلًا. */
+  function sanitizeSnapshot(snapshot) {
+    const src = snapshot || {};
+    const concepts = {};
+    Object.keys(src.concepts || {}).forEach(id => {
+      const c = src.concepts[id] || {};
+      concepts[id] = {
+        attempts: Number(c.attempts) || 0,
+        correct: Number(c.correct) || 0,
+        wrong: Number(c.wrong) || 0,
+        timeouts: Number(c.timeouts) || 0,
+        abandoned: Number(c.abandoned) || 0,
+        mastery: Number(c.mastery) || 0,
+        firstAt: Number(c.firstAt) || 0,
+        lastAt: Number(c.lastAt) || 0,
+        dueAt: Number(c.dueAt) || 0,
+        streak: Number(c.streak) || 0,
+        lastDifficulty: Number(c.lastDifficulty) || 0
+      };
+    });
+    const attempts = (src.attempts || []).map(row => ({
+      id: String(row.id || ''),
+      at: Number(row.at) || 0,
+      sessionId: String(row.sessionId || ''),
+      gameId: String(row.gameId || ''),
+      challengeId: String(row.challengeId || ''),
+      templateId: String(row.templateId || ''),
+      conceptIds: (row.conceptIds || []).map(String),
+      skillIds: (row.skillIds || []).map(String),
+      objectiveIds: (row.objectiveIds || []).map(String),
+      correct: !!row.correct,
+      timeout: !!row.timeout,
+      abandoned: !!row.abandoned,
+      difficulty: Number(row.difficulty) || 1
+    }));
+    return {
+      schemaVersion: src.schemaVersion,
+      concepts,
+      skills: src.skills || {},
+      games: src.games || {},
+      exposures: src.exposures || {},
+      attempts,
+      updatedAt: Number(src.updatedAt) || 0
+    };
+  }
+
   function exportLearning() {
     const L = learner();
     if (!L || typeof L.snapshot !== 'function') throw new Error('طبقة التعلم غير محمّلة');
@@ -362,7 +410,11 @@
       schemaVersion: L.SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
       policy: Object.assign({}, POLICY),
-      data: L.snapshot()
+      privacy: {
+        freeTextRemoved: true,
+        note: 'لا أسماء ولا بريد ولا نصوص إجابات حرة: تُحذف tags وmisconception عند التصدير.'
+      },
+      data: sanitizeSnapshot(L.snapshot())
     };
   }
 
@@ -400,7 +452,8 @@
     pathsWithMastery,
     summary,
     exportLearning,
-    importLearning
+    importLearning,
+    sanitizeSnapshot
   };
 
   if (typeof window !== 'undefined') window.MPAnalytics = api;
