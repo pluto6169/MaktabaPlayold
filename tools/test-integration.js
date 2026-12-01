@@ -98,6 +98,7 @@ const W = boot(CONTENT.concat(LEARNING, [
   'assets/js/learning/matching-generator.js',
   'assets/js/learning/marc-generator.js',
   'assets/js/learning/patron-generator.js',
+  'assets/js/learning/reference-interview.js',
   'assets/js/game-adapters/classification-adapters.js',
   'data/library-terms.js'
 ]));
@@ -548,6 +549,41 @@ async function main() {
   ok(ddcDrafts.every(r => r.rightsStatus === 'permission_required' && r.usagePolicy === 'private_review'),
     'مسودات DDC محجوبة الحقوق ولا تدخل التشغيل');
   ok(bundle.definitions.every(r => P.isPublicEligible(r)), 'لا تعريف غير مؤهل في حزمة التشغيل');
+
+  /* ── 6. المقابلة المرجعية متعددة الخطوات ── */
+  section('6. المقابلة المرجعية: rubric بأبعاد منفصلة ومسارات مقبولة متعددة');
+  const IV = W.MPInterview;
+  ok(!!IV && !!IV.evaluate, 'وحدة المقابلة محمّلة');
+  const needs = Object.keys(IV.NEEDS);
+  ok(needs.length === 4, 'أربعة احتياجات مرجعية مغطاة');
+  ok(needs.every(k => IV.NEEDS[k].questions.length === 3), 'كل سيناريو بثلاثة أسئلة استيضاح');
+  ok(needs.every(k => IV.NEEDS[k].questions.map(q => q.quality).sort().join(',') === '1,2,3'), 'جودة الأسئلة متفاوتة (أفضل/مقبول/ضعيف)');
+  ok(needs.every(k => IV.NEEDS[k].sources.filter(s => s.fit).length >= 1), 'كل سيناريو بمصدر ملائم على الأقل');
+  ok(needs.every(k => IV.NEEDS[k].reveal && IV.NEEDS[k].note), 'كل سيناريو يكشف معلومة ويعلن قاعدة الخدمة');
+
+  const best = IV.evaluate({ need: 'search', questionId: 'q-depth', sourceId: 'special-dict' });
+  ok(best.accepted === true && best.dimensions.clarification === 'best' && best.dimensions.sourceFit === true,
+    'أفضل سؤال + مصدر ملائم = مقابلة مقبولة');
+  const weak = IV.evaluate({ need: 'search', questionId: 'q-search', sourceId: 'special-dict' });
+  ok(weak.accepted === false && weak.dimensions.clarification === 'weak', 'سؤال استنكاري لا يُقبل حتى مع مصدر صحيح');
+  const missSource = IV.evaluate({ need: 'search', questionId: 'q-depth', sourceId: 'newspaper-archive' });
+  ok(missSource.accepted === false && missSource.dimensions.sourceFit === false, 'مصدر غير ملائم يرفض المقابلة');
+  ok(IV.evaluate({ need: 'book', questionId: 'q-topic', sourceId: 'opac' }).accepted === true,
+    'السؤال المقبول (لا الأفضل فقط) يمر: مسارات مقبولة متعددة');
+  ok(IV.evaluate({ need: 'search', questionId: 'q-depth', sourceId: 'encyclopedia' }).accepted === true,
+    'أكثر من مصدر ملائم مقبول في السيناريو نفسه');
+  ok(IV.evaluate({ need: 'book', questionId: 'nope', sourceId: 'opac' }).error === 'INVALID_INTERVIEW_ANSWER',
+    'إجابة غير معروفة تُرفض برمز');
+  const detA = JSON.stringify(IV.evaluate({ need: 'return', questionId: 'q-renew', sourceId: 'loan-record' }));
+  const detB = JSON.stringify(IV.evaluate({ need: 'return', questionId: 'q-renew', sourceId: 'loan-record' }));
+  ok(detA === detB, 'التقييم حتمي لنفس الإدخال');
+  ok(!/\S+@\S+\.\w+|\+?\d{9,}/.test(JSON.stringify(IV.NEEDS)), 'لا بريد أو هاتف في نصوص السيناريوهات');
+
+  const trafficSrc = fs.readFileSync(path.join(ROOT, 'traffic-controller.html'), 'utf8');
+  ok(trafficSrc.indexOf('abandoned: !!abandoned') > -1 && trafficSrc.indexOf('timeout: !!abandoned') < 0,
+    'الموجّه يفصل abandoned عن timeout');
+  ok(trafficSrc.indexOf('reference-interview.js') > -1, 'الصفحة تحمّل وحدة المقابلة');
+  ok(trafficSrc.indexOf('aria-live') > -1 && trafficSrc.indexOf('aria-pressed') > -1, 'المقابلة تعلن تغييراتها لقارئ الشاشة');
 
   console.log('\n' + (failures ? 'فشل ' + failures + ' من ' + checks : 'نجح كل الفحوص (' + checks + ')'));
   if (failures) process.exitCode = 1;

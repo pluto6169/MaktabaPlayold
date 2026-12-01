@@ -120,7 +120,7 @@ assets/js/game-progress.js (MPProgress)            ← XP/الشارات/الم�
 | `node tools/test-adaptive-selector.js` | 52/52 | نعم |
 | `node tools/test-phase3.js` | 11/11 | نعم |
 | `node tools/test-analytics.js` | 43/43 | نعم |
-| `node tools/test-integration.js` | 164/164 | نعم |
+| `node tools/test-integration.js` | 181/181 | نعم |
 | `node tools/content-studio/test-studio.js` | 15/15 | نعم |
 | `node tools/report-learning-coverage.js` | تقرير | معلوماتي (أثر) |
 | `node tools/report-editorial-audit.js` | تقرير | معلوماتي (أثر) |
@@ -171,6 +171,8 @@ assets/js/game-progress.js (MPProgress)            ← XP/الشارات/الم�
 - `ladder-classification.html`: سؤال حقيقي أُجيب، سُجّلت محاولة بمفهوم وتفسير، وبقي XP 87 (لم يتغيّر من المحاولة وحدها).
 - `games/hangman/index.html`: 3 كلمات أكملت الجولة → 3 محاولات مميزة بـ`conceptIds` و`term-guess`.
 - `match-concepts.html`: محاولة `monograph` بعد مطابقة، مع `modeNote` لنمط `label`.
+
+**Phase 7 (إضافة):** وضع المقابلة المرجعية في الموجّه اختياري؛ فُتحت الصفحة وقيست إتاحتها آليًا عند 320px، لكن **مسار المقابلة داخل المتصفح (ضغط مستفيد → خطوتان → توجيه) لم يُنفّذ فعليًا**. التفاصيل: `docs/REFERENCE_INTERVIEW_SCENARIOS.md`، `docs/ACCESSIBILITY_TEST_REPORT_PHASE7.md`.
 
 **لم يُختبر فعلًا** (فقط فحص كود/اختبارات آلية):
 
