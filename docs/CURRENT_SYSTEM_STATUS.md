@@ -115,12 +115,12 @@ assets/js/game-progress.js (MPProgress)            ← XP/الشارات/الم�
 | `node --check` على كل ملفات JS | 0 أخطاء | نعم |
 | `node tools/check-links.js` | 19 ملف HTML، 0 مشكلة | نعم |
 | `node tools/check-provenance.js` | 8/8 | نعم |
-| `node tools/validate-knowledge.js` | 58/58 · 209 سجلًا · 140 مؤهلًا | نعم |
+| `node tools/validate-knowledge.js` | 58/58 · 215 سجلًا · 140 مؤهلًا | نعم |
 | `node tools/test-dynamic-content.js` | كل الفحوص (16,357) | نعم |
 | `node tools/test-adaptive-selector.js` | 52/52 | نعم |
 | `node tools/test-phase3.js` | 11/11 | نعم |
 | `node tools/test-analytics.js` | 43/43 | نعم |
-| `node tools/test-integration.js` | 143/143 | نعم |
+| `node tools/test-integration.js` | 164/164 | نعم |
 | `node tools/content-studio/test-studio.js` | 15/15 | نعم |
 | `node tools/report-learning-coverage.js` | تقرير | معلوماتي (أثر) |
 | `node tools/report-editorial-audit.js` | تقرير | معلوماتي (أثر) |
@@ -129,7 +129,7 @@ assets/js/game-progress.js (MPProgress)            ← XP/الشارات/الم�
 
 ## 8. القيود المعروفة
 
-1. **لا تعريفات مؤهلة**: 64 تعريفًا في `review`، فكل عرض تعريفي في الألعاب العامة متوقف (أكبر مانع محتوى).
+1. **لا تعريفات مؤهلة**: 70 تعريفًا في `review` (منها 6 مسودات Phase 6، ومسودتان بحقوق DDC محجوبة)، فكل عرض تعريفي في الألعاب العامة متوقف. التفاصيل في `docs/CONTENT_BASELINE_PHASE6.md` و`docs/CONTENT_EDITORIAL_REPORT_PHASE6.md`.
 2. **لا أمثلة ولا قواعد مؤهلة**: 2 مثال و3 قواعد في `candidate` (والأمثلة `private_review`).
 3. **لا علاقات ديوي موثّقة**: 39 علاقة كلها `inferred` (بادئة رقمية)، فكل عناصر الشجرة `provisional`.
 4. **موضع الدليل غير محدد** لكل التعريفات (`locatorKnown: false`)، ولا يمكن عرض صفحة/قسم.

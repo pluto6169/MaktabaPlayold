@@ -185,8 +185,8 @@ async function main() {
   ok(bundle.terms.length === 72, 'مصطلحات السجل المركزي: ' + bundle.terms.length);
   ok(bundle.terms.every(r => P.isPublicEligible(r)), 'كل مصطلح مُعاد مؤهل حسب السياسة');
   ok(bundle.definitions.length === 0, 'تعريفات review مستبعدة من اللعب: ' + bundle.definitions.length);
-  ok(bundle.diagnostics.counts.definitions.total === 64,
-    'عدد التعريفات الكلي 64 (كلها قيد المراجعة)');
+  ok(bundle.diagnostics.counts.definitions.total === 70,
+    'عدد التعريفات الكلي 70 (كلها قيد المراجعة)');
   ok(bundle.examples.length === 0, 'أمثلة candidate مستبعدة: ' + bundle.examples.length);
   ok(bundle.facts.length === 8, 'حقائق demo-approved متاحة: ' + bundle.facts.length);
 
@@ -499,6 +499,55 @@ async function main() {
     'المطابقة: حقوق الأزواج مؤهلة');
   const session = Tycoon.createSession('it');
   ok(!!session && typeof Tycoon.pick === 'function', 'Tycoon: جلسة محاكاة تعمل');
+
+  /* ── 5. سلامة التغطية والتحرير (Phase 6) ── */
+  section('5. Phase 6: تغطية تنسجم ولا معرّفات مكررة ولا استنتاج يُدّعى توثيقه');
+
+  const readJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const conceptDoc = readJson('data/concepts.json');
+  const conceptList = Array.isArray(conceptDoc) ? conceptDoc : (conceptDoc.concepts || []);
+  const conceptIds = new Set(conceptList.map(c => c.id));
+  const termRecs = readJson('data/knowledge/terms.json').records;
+  const defRecs = readJson('data/knowledge/definitions.json').records;
+  const skillRecs = readJson('data/knowledge/skills.json').records;
+  const relRecs = readJson('data/knowledge/relations.json').records;
+  const sourceMap = readJson('data/sources.json').sources;
+  const skillIdSet = new Set(skillRecs.map(r => r.id));
+
+  ok(conceptIds.size === conceptList.length && conceptIds.size === 72, 'معرّفات المفاهيم فريدة (72)');
+  const labels = conceptList.map(c => String(c.ar || '').trim());
+  ok(new Set(labels).size === labels.length, 'لا تسمية عربية مكررة بين مفهومين');
+  ok(conceptList.every(c => c.field && c.en), 'كل مفهوم يحمل مجالًا ومقابلًا إنجليزيًا');
+  ok(new Set(termRecs.map(r => r.id)).size === termRecs.length, 'معرّفات المصطلحات فريدة');
+  const conceptsWithTerm = new Set(termRecs.flatMap(r => r.conceptIds || []));
+  ok(conceptList.every(c => conceptsWithTerm.has(c.id)), 'كل مفهوم له مصطلح واحد على الأقل');
+  const brokenConceptRefs = termRecs.concat(defRecs).flatMap(r => r.conceptIds || []).filter(id => !conceptIds.has(id));
+  ok(brokenConceptRefs.length === 0, 'لا conceptId مكسور في المصطلحات/التعريفات: ' + brokenConceptRefs.join(', '));
+  const brokenSkillRefs = termRecs.concat(defRecs).flatMap(r => r.skillIds || []).filter(id => !skillIdSet.has(id));
+  ok(brokenSkillRefs.length === 0, 'لا skillId مكسور في المصطلحات/التعريفات: ' + brokenSkillRefs.join(', '));
+  const brokenSources = defRecs.flatMap(r => [r.sourceId].concat((r.evidenceRefs || []).map(e => e.sourceId))).filter(id => id && !sourceMap[id]);
+  ok(brokenSources.length === 0, 'كل sourceId في التعريفات موجود في السجل: ' + brokenSources.join(', '));
+  ok(defRecs.every(r => (r.evidenceRefs || []).length > 0), 'كل تعريف يحمل مرجع دليل');
+  ok(defRecs.every(r => (r.evidenceRefs || []).every(e => !e.locatorKnown || (typeof e.locator === 'string' && e.locator.trim().length > 0))),
+    'locatorKnown=true يستلزم locator نصيًا');
+  ok(defRecs.every(r => (r.content.text || '').length <= 700), 'لا نص تعريف طويل يشبه نسخًا من مصدر');
+  ok(defRecs.every(r => ['original', 'paraphrase', 'quotation'].includes(r.definitionType)), 'أنواع التعريف ضمن القائمة');
+  ok(defRecs.filter(r => r.definitionType === 'quotation').length === 0, 'لا اقتباس حرفي بلا قرار حقوق مسجل');
+  ok(defRecs.every(r => r.attributionText && r.attributionText.length > 10), 'كل تعريف يذكر نسبة الصياغة/المصدر');
+  ok(relRecs.every(r => r.relationStatus === 'documented' ? (r.evidenceRefs || []).length > 0 : true),
+    'لا علاقة documented بلا دليل');
+  ok(relRecs.every(r => r.relationStatus !== 'documented' || r.inferenceMethod === undefined || r.inferenceMethod === null),
+    'العلاقة الموثقة لا تحمل طريقة استنتاج رقمية');
+  ok(relRecs.every(r => r.fromCode && r.toCode && r.fromId && r.toId), 'كل علاقة بطرفين معلنين (رمز ومعرف)');
+
+  const phase6Ids = ['def-marc-040', 'def-marc-264', 'def-marc-33x', 'def-lcsh-subdivisions', 'def-ddc-main-classes', 'def-ddc-divisions'];
+  ok(phase6Ids.every(id => defRecs.some(r => r.id === id)), 'دفعة Phase 6 موجودة في السجل');
+  ok(defRecs.filter(r => phase6Ids.includes(r.id)).every(r => r.contentStatus === 'review'),
+    'كل مسودات Phase 6 بقيت review (لا اعتماد تلقائي)');
+  const ddcDrafts = defRecs.filter(r => r.id === 'def-ddc-main-classes' || r.id === 'def-ddc-divisions');
+  ok(ddcDrafts.every(r => r.rightsStatus === 'permission_required' && r.usagePolicy === 'private_review'),
+    'مسودات DDC محجوبة الحقوق ولا تدخل التشغيل');
+  ok(bundle.definitions.every(r => P.isPublicEligible(r)), 'لا تعريف غير مؤهل في حزمة التشغيل');
 
   console.log('\n' + (failures ? 'فشل ' + failures + ' من ' + checks : 'نجح كل الفحوص (' + checks + ')'));
   if (failures) process.exitCode = 1;
