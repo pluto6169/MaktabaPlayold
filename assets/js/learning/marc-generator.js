@@ -261,13 +261,19 @@
     const rule = RULES[mode];
     const built = BUILDERS[mode](b);
     const validator = VALIDATORS[mode];
+    /* الحالة مؤهلة للعب (اجتازت مدققها)، وحقوقها من سياسة السجلات الاصطناعية
+       المركزية لا من قيمة مكتوبة داخل المولّد. */
+    const eligibility = (window.MPContentPolicy && typeof window.MPContentPolicy.syntheticEligibility === 'function')
+      ? window.MPContentPolicy.syntheticEligibility()
+      : { contentStatus: 'demo-approved', rightsStatus: 'synthetic_public_domain', usagePolicy: 'public_runtime' };
     const caseObj = Object.assign({
       id: 'mx-' + mode + '-' + index,
       level: level,
       tag: rule.tag,
-      /* الحالة مؤهلة للعب (اجتازت مدققها)، وهي في الوقت نفسه محتوى تجريبي اصطناعي */
-      status: 'approved',
-      contentStatus: 'demo-approved',
+      status: eligibility.contentStatus,
+      contentStatus: eligibility.contentStatus,
+      rightsStatus: eligibility.rightsStatus,
+      usagePolicy: eligibility.usagePolicy,
       synthetic: true,
       why: rule.why,
       source: rule.source,

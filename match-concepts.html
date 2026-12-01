@@ -186,6 +186,9 @@
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/background-music.js"></script>
+    <script src="assets/js/content/content-policy.js"></script>
+    <script src="assets/js/content/content-index.js"></script>
+    <script src="assets/js/content/content-registry.js"></script>
     <script src="data/library-terms.js"></script>
     <script src="assets/learning.js"></script>
     <script src="assets/js/game-progress.js"></script>
@@ -241,7 +244,8 @@
             document.getElementById('scoreSpan').innerText = score;
             document.getElementById('gameScreen').style.display = 'block';
             document.getElementById('resultScreen').style.display = 'none';
-            loadLevel();
+            /* الألواح تُبنى من السجل المركزي المؤهل: لا توليد قبل تحميله */
+            Promise.resolve(window.MPMatch.prepare()).then(loadLevel);
         }
 
         function loadLevel() {
@@ -268,7 +272,8 @@
             timeLeft = 60 + (currentLevel * 20);
             document.getElementById('timeSpan').innerText = timeLeft;
             document.getElementById('boardInfo').innerText = board.relationLabel
-                + (board.adjustedForSupply ? ' · وُسّع نطاق المستويات لتغطية نقص الأزواج' : '');
+                + (board.adjustedForSupply ? ' · وُسّع نطاق المستويات لتغطية نقص الأزواج' : '')
+                + (board.modeNote ? ' · ' + board.modeNote : '');
             clearInterval(timer);
             startTimer();
 

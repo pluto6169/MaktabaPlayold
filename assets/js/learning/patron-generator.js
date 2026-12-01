@@ -118,6 +118,10 @@
       sourceType: source,
       conceptId: spec.concept,
       synthetic: true,
+      /* حقائق السجل الاصطناعي من السياسة المركزية لا من نص مكتوب هنا */
+      eligibility: (window.MPContentPolicy && typeof window.MPContentPolicy.syntheticEligibility === 'function')
+        ? window.MPContentPolicy.syntheticEligibility()
+        : { contentStatus: 'demo-approved', rightsStatus: 'synthetic_public_domain', usagePolicy: 'public_runtime' },
       /* معيار التوجيه: القسم الصحيح + جودة الاستيضاح */
       rubric: {
         correctZone: spec.zone,

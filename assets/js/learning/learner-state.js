@@ -36,7 +36,9 @@
     hangman: 'skill-manuscripts',
     detective: 'skill-cataloging',
     traffic: 'skill-reference',
-    tycoon: 'skill-management'
+    tycoon: 'skill-management',
+    /* صفحة مطابقة المفاهيم المستقلة: مهارات أساسية كالتدريب السريع */
+    match: 'skill-foundations'
   };
 
   const diagnostics = { migration: null, storage: 'localStorage', lastError: null };
@@ -101,6 +103,7 @@
         correct: num(c.correct),
         wrong: num(c.wrong),
         timeouts: num(c.timeouts),
+        abandoned: num(c.abandoned),
         mastery: Math.max(0, Math.min(1, Number(c.mastery) || 0)),
         lastAt: num(c.lastAt),
         firstAt: num(c.firstAt) || num(c.lastAt),
@@ -174,6 +177,7 @@
           correct,
           wrong: num(c.wrong),
           timeouts: 0,
+          abandoned: 0,
           mastery: Math.max(0, Math.min(1, Number(c.mastery) || (attempts ? correct / attempts : 0))),
           lastAt: num(c.lastAt),
           firstAt: num(c.lastAt),
@@ -254,6 +258,7 @@
             correct: num(row.correct),
             wrong: num(row.wrong),
             timeouts: num(row.timeout),
+            abandoned: 0,
             mastery: 0,
             lastAt: num(row.lastAt),
             firstAt: num(row.lastAt),
@@ -281,6 +286,7 @@
           correct: num(p.correct),
           wrong: num(p.wrong),
           timeouts: 0,
+          abandoned: 0,
           mastery: num(p.correct) / attempts,
           lastAt: num(p.lastAt),
           firstAt: num(p.lastAt),
@@ -405,22 +411,29 @@
       return { duplicate: true, gameId: e.gameId, correct: !!e.correct };
     }
 
-    const outcome = e.timeout ? 'timeout' : (e.correct ? 'correct' : 'wrong');
+    /* ثلاث حالات مختلفة: لا إجابة (abandoned) ≠ انتهاء وقت (timeout) ≠ خطأ.
+       abandoned ليست دليلًا على معرفة ولا على معرفة ناقصة: تُسجل كنشاط
+       وتعرّض، ولا تدخل في مقام الإتقان. */
+    const outcome = e.abandoned ? 'abandoned' : e.timeout ? 'timeout' : (e.correct ? 'correct' : 'wrong');
     const conceptIds = Array.isArray(e.conceptIds) ? e.conceptIds.map(String) : [];
     const skillIds = skillIdsFor(e);
     const difficulty = num(e.difficulty) || 1;
 
     conceptIds.forEach(cid => {
       const c = state.concepts[cid] || {
-        attempts: 0, correct: 0, wrong: 0, timeouts: 0, mastery: 0,
+        attempts: 0, correct: 0, wrong: 0, timeouts: 0, abandoned: 0, mastery: 0,
         lastAt: 0, firstAt: at, dueAt: at, streak: 0, lastDifficulty: difficulty, tags: []
       };
-      c.attempts += 1;
-      if (outcome === 'correct') c.correct += 1;
-      else if (outcome === 'timeout') c.timeouts += 1;
-      else c.wrong += 1;
-      const ratio = c.attempts ? c.correct / c.attempts : 0;
-      c.mastery = round((Number(c.mastery) || 0) * 0.6 + ratio * 0.4);
+      if (outcome === 'abandoned') {
+        c.abandoned = (c.abandoned || 0) + 1;
+      } else {
+        c.attempts += 1;
+        if (outcome === 'correct') c.correct += 1;
+        else if (outcome === 'timeout') c.timeouts += 1;
+        else c.wrong += 1;
+        const ratio = c.attempts ? c.correct / c.attempts : 0;
+        c.mastery = round((Number(c.mastery) || 0) * 0.6 + ratio * 0.4);
+      }
       c.lastAt = at;
       c.firstAt = c.firstAt || at;
       c.lastDifficulty = difficulty;
@@ -428,7 +441,7 @@
         const tag = String(e.misconception);
         c.tags = c.tags.filter(t => t !== tag).concat([tag]).slice(-5);
       }
-      const due = nextDue(c, outcome, at);
+      const due = nextDue(c, outcome === 'abandoned' ? 'timeout' : outcome, at);
       c.dueAt = due.dueAt;
       c.streak = due.streak;
       state.concepts[cid] = c;
@@ -440,6 +453,7 @@
     });
 
     skillIds.forEach(sid => {
+      if (outcome === 'abandoned') return;   /* لا دليل من محاولة لم تُجب */
       const sk = state.skills[sid] || { attempts: 0, correct: 0, wrong: 0, mastery: 0, lastAt: 0 };
       sk.attempts += 1;
       if (outcome === 'correct') sk.correct += 1;
@@ -458,7 +472,7 @@
       g.correct += 1;
       g.correctStreak += 1;
       g.wrongStreak = 0;
-    } else {
+    } else if (outcome !== 'abandoned') {
       g.correctStreak = 0;
       g.wrongStreak += 1;
     }
@@ -485,6 +499,7 @@
       objectiveIds: Array.isArray(e.objectiveIds) ? e.objectiveIds.map(String) : [],
       correct: outcome === 'correct',
       timeout: outcome === 'timeout',
+      abandoned: outcome === 'abandoned',
       difficulty,
       ms: num(e.timeMs),
       misconception: String(e.misconception || '')
@@ -505,6 +520,7 @@
       gameId: e.gameId,
       correct: outcome === 'correct',
       timeout: outcome === 'timeout',
+      abandoned: outcome === 'abandoned',
       duplicate: false,
       mastery: conceptIds.length ? state.concepts[conceptIds[0]].mastery : null,
       dueAt: conceptIds.length ? state.concepts[conceptIds[0]].dueAt : null
@@ -515,7 +531,7 @@
     const state = read();
     const c = state.concepts[String(conceptId)];
     return c ? Object.assign({}, c) : {
-      attempts: 0, correct: 0, wrong: 0, timeouts: 0, mastery: 0,
+      attempts: 0, correct: 0, wrong: 0, timeouts: 0, abandoned: 0, mastery: 0,
       lastAt: 0, firstAt: 0, dueAt: 0, streak: 0, tags: []
     };
   }

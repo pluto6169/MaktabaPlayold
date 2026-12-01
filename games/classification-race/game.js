@@ -361,7 +361,7 @@
       try {
         window.MPProgressEngine.recordAttempt({
           gameId: 'race', challengeId: curBook.id || curBook.title,
-          conceptIds: [], correct: num === curBook.cat, difficulty: diffLevel
+          conceptIds: curBook.conceptIds || [], correct: num === curBook.cat, difficulty: diffLevel
         });
       } catch (e) { }
     }
@@ -400,7 +400,7 @@
         try {
           window.MPProgressEngine.recordAttempt({
             gameId: 'race', challengeId: curBook.id || curBook.title,
-            conceptIds: [], correct: false, timeout: true, difficulty: diffLevel
+            conceptIds: curBook.conceptIds || [], correct: false, timeout: true, difficulty: diffLevel
           });
         } catch (e) { }
       }

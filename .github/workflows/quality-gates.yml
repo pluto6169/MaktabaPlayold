@@ -1,0 +1,88 @@
+name: Quality Gates
+
+# بوابات الجودة: تُشغّل فحوص المستودع القائمة كما هي، بلا اعتماديات خارجية.
+# توقّف الدمج على أي فشل في الفحوص الإلزامية.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JavaScript syntax checks (required)
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          while IFS= read -r -d '' file; do
+            if ! node --check "$file"; then
+              echo "::error file=$file::Syntax error"
+              fail=1
+            fi
+          done < <(find assets data tools shared games server -name '*.js' -not -path '*/node_modules/*' -print0)
+          exit $fail
+
+      - name: Links (required)
+        run: node tools/check-links.js
+
+      - name: Provenance (required)
+        run: node tools/check-provenance.js
+
+      - name: Knowledge validation (required)
+        run: node tools/validate-knowledge.js
+
+      - name: Dynamic content and generators (required)
+        run: node tools/test-dynamic-content.js
+
+      - name: Adaptive selector (required)
+        run: node tools/test-adaptive-selector.js
+
+      - name: Game generators — Phase 3 (required)
+        run: node tools/test-phase3.js
+
+      - name: Learning analytics — Phase 4 (required)
+        run: node tools/test-analytics.js
+
+      - name: Integration and governance — Phase 5 (required)
+        run: node tools/test-integration.js
+
+      - name: Content studio (required)
+        run: node tools/content-studio/test-studio.js
+
+      # تقارير تشخيصية: لا تُفشل البناء، لأن فجوات المحرّر معروفة ومقصودة.
+      - name: Learning coverage report (informational)
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts
+          node tools/report-learning-coverage.js | tee artifacts/learning-coverage.txt
+          node tools/report-learning-coverage.js --json > artifacts/learning-coverage.json
+
+      - name: Editorial audit report (informational)
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts
+          node tools/report-editorial-audit.js | tee artifacts/editorial-audit.txt
+          node tools/report-editorial-audit.js --json > artifacts/editorial-audit.json
+
+      - name: Upload diagnostic artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-diagnostics
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30

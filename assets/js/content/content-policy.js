@@ -20,9 +20,35 @@
   const PUBLIC_STATUS = ['approved', 'demo-approved'];
   /* الحقوق التي تُحجب عن التشغيل العام */
   const BLOCKED_RIGHTS = ['unknown', 'restricted', 'permission_required'];
+  /* الحقوق المسموح بها للتشغيل العام: قائمة سماح صريحة، لا «كل ما ليس محجوبًا».
+     قيمة حقوق عشوائية غير معروفة لا تجعل سجلًا مؤهلًا. */
+  const ELIGIBLE_RIGHTS = ['original', 'licensed', 'public_domain', 'synthetic_public_domain'];
 
   function inList(value, list) {
-    return list.indexOf(String(value)) > -1;
+    if (value === null || value === undefined) return false;
+    return list.indexOf(String(value).trim()) > -1;
+  }
+
+  function isKnownRights(value) {
+    return inList(value, RIGHTS_STATUS);
+  }
+
+  function isKnownStatus(value) {
+    return inList(value, CONTENT_STATUS);
+  }
+
+  function isKnownUsage(value) {
+    return inList(value, USAGE_POLICY);
+  }
+
+  /* حالة السجلات الاصطناعية (تمارين مولّدة): تُعلن هنا مرة واحدة
+     بدل كتابة «demo-approved» مبعثرة داخل المولّدات. */
+  function syntheticEligibility() {
+    return {
+      contentStatus: 'demo-approved',
+      rightsStatus: 'synthetic_public_domain',
+      usagePolicy: 'public_runtime'
+    };
   }
 
   /* قيمة غائبة أو نصية «غير محسومة» */
@@ -32,14 +58,17 @@
     return s === '' || s === 'TBD' || s === 'TODO' || s === 'unknown' || s === 'N/A' || s === '؟';
   }
 
-  /* أهلية التشغيل العام: الاعتماد والحقوق والسياسة معًا */
+  /* أهلية التشغيل العام: الاعتماد والحقوق والسياسة معًا.
+     شروط صريحة: الحالة داخل PUBLIC_STATUS، الحقوق داخل ELIGIBLE_RIGHTS،
+     وسياسة الاستخدام public_runtime. الحقوق الغائبة أو غير المعروفة تُستبعد. */
   function isPublicEligible(record) {
     if (!record) return false;
     const status = record.contentStatus || record.content_status || record.review_status;
     const rights = record.rightsStatus || record.rights_status;
     const usage = record.usagePolicy || record.usage_policy || 'public_runtime';
     if (!inList(status, PUBLIC_STATUS)) return false;
-    if (usage !== 'public_runtime') return false;
+    if (!inList(usage, ['public_runtime'])) return false;
+    if (!inList(rights, ELIGIBLE_RIGHTS)) return false;
     if (inList(rights, BLOCKED_RIGHTS) || isUnresolved(rights)) return false;
     return true;
   }
@@ -60,6 +89,7 @@
     if (!inList(status, PUBLIC_STATUS)) return 'حالة المحتوى: ' + (status || 'غير محددة');
     if (isUnresolved(rights)) return 'حقوق غير محسومة';
     if (inList(rights, BLOCKED_RIGHTS)) return 'حقوق محجوبة: ' + rights;
+    if (!inList(rights, ELIGIBLE_RIGHTS)) return 'حقوق غير معتمدة للتشغيل: ' + rights;
     return 'مؤهل';
   }
 
@@ -74,8 +104,13 @@
     BLOOM,
     PUBLIC_STATUS,
     BLOCKED_RIGHTS,
+    ELIGIBLE_RIGHTS,
     inList,
     isUnresolved,
+    isKnownRights,
+    isKnownStatus,
+    isKnownUsage,
+    syntheticEligibility,
     isPublicEligible,
     hasFinalApprovalPlaceholder,
     reason

@@ -348,11 +348,20 @@ async function main() {
 
   section('الألعاب التسع — مولّدات وقت التشغيل');
   W.MPChallenge._templates.size >= 7 && ok(true, 'قوالب التصنيف: ' + W.MPChallenge._templates.size);
-  ok(Array.isArray(W.LIBRARY_TERMS) && W.LIBRARY_TERMS.length > 40, 'بنك المصطلحات الموثّق متاح: ' + (W.LIBRARY_TERMS || []).length);
+  const termStatus = await W.MPTerms.prepare();
+  ok(termStatus.ready, 'حزمة المصطلحات المركزية محمّلة: ' + termStatus.error);
+  ok(termStatus.terms >= 60, 'مصطلحات مؤهلة من السجل المركزي: ' + termStatus.terms);
+  ok(termStatus.diagnostics.counts.terms.eligible === termStatus.terms, 'الأهلية محسوبة من السجل المركزي (terms)');
+  ok(termStatus.diagnostics.counts.definitions.eligible === 0,
+    'تعريفات السجل المركزي في review لا تدخل اللعب: ' + JSON.stringify(termStatus.diagnostics.counts.definitions));
   const hangmanRound = W.MPTerms.buildRound({ count: 24, seed: 20261129 });
-  ok(hangmanRound.length >= 20, 'هانج مان يولّد مصطلحات من البنك الموثّق: ' + hangmanRound.length);
-  ok(hangmanRound.every(q => q.word && q.hint && q.hint.indexOf('التعريف') === 0), 'كل كلمة لها تلميح تعريف موثّق');
-  ok(hangmanRound.every(q => q.conceptId && W.LIBRARY_TERM_BY_ID[q.conceptId]), 'كل كلمة مرتبطة بمعرّف مصطلح معروف');
+  ok(hangmanRound.length >= 20, 'هانج مان يولّد مصطلحات من السجل المركزي: ' + hangmanRound.length);
+  ok(hangmanRound.every(q => q.word && q.hint && q.hint.length > 10), 'كل كلمة لها تلميح من سجل مركزي مؤهل');
+  ok(hangmanRound.every(q => q.contentStatus === 'demo-approved' && q.rightsStatus === 'original'),
+    'كل كلمة تحمل حالة وحقوق سجلها المركزي');
+  ok(hangmanRound.every(q => q.hint.indexOf('التعريف') !== 0), 'لا تعريف في review يُعرض كتعريف معتمد');
+  ok(hangmanRound.every(q => q.conceptId && W.MPContent.getConceptSync(q.conceptId)),
+    'كل كلمة مرتبطة بمفهوم موجود في السجل المركزي');
   ok(new Set(hangmanRound.map(q => q.conceptId)).size === hangmanRound.length, 'لا تكرار للمصطلح داخل الجولة');
   const hangmanAgain = W.MPTerms.buildRound({ count: 24, seed: 20261129 });
   ok(JSON.stringify(hangmanAgain.map(q => q.word)) === JSON.stringify(hangmanRound.map(q => q.word)), 'توليد هانج مان حتمي بالـseed');

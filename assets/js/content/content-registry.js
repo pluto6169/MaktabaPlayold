@@ -253,6 +253,66 @@
 
     isEligible(record) { return P.isPublicEligible(record); },
 
+    /* ── حزمة مصطلحات الألعاب ──
+       المصدر الوحيد لمولّدات المصطلحات/المطابقة: سجلات terms من الحزمة
+       المركزية، بعد فحص الحالة والحقوق وسياسة الاستخدام. التعريفات
+       والأمثلة والحقائق تبقى منفصلة لأن كلًّا منها يُفحص بأهليته:
+       تعريف في review أو مثال في candidate لا يدخل اللعب العام. */
+    getPlayableBundle() {
+      return resolved().then(() => {
+        const allTerms = state.packages.terms || [];
+        const allDefinitions = state.packages.definitions || [];
+        const allFacts = state.packages.facts || [];
+        const allExamples = state.packages.examples || [];
+
+        const terms = allTerms.filter(r => P.isPublicEligible(r));
+        const definitions = allDefinitions.filter(r => P.isPublicEligible(r));
+        const facts = allFacts.filter(r => P.isPublicEligible(r));
+        const examples = allExamples.filter(r => P.isPublicEligible(r));
+
+        const byConcept = {};
+        function bucket(id) {
+          const key = String(id);
+          if (!byConcept[key]) byConcept[key] = { definitions: [], facts: [], examples: [] };
+          return byConcept[key];
+        }
+        definitions.forEach(rec => (rec.conceptIds || []).forEach(cid => bucket(cid).definitions.push(rec)));
+        facts.forEach(rec => (rec.conceptIds || []).forEach(cid => bucket(cid).facts.push(rec)));
+        examples.forEach(rec => (rec.conceptIds || []).forEach(cid => bucket(cid).examples.push(rec)));
+
+        const excluded = (list) => list.filter(r => !P.isPublicEligible(r)).map(r => ({ id: r.id, reason: P.reason(r) }));
+
+        return {
+          terms,
+          definitions,
+          facts,
+          examples,
+          byConcept,
+          diagnostics: {
+            counts: {
+              terms: { total: allTerms.length, eligible: terms.length },
+              definitions: { total: allDefinitions.length, eligible: definitions.length },
+              facts: { total: allFacts.length, eligible: facts.length },
+              examples: { total: allExamples.length, eligible: examples.length }
+            },
+            excluded: {
+              terms: excluded(allTerms),
+              definitions: excluded(allDefinitions),
+              examples: excluded(allExamples)
+            },
+            policy: {
+              publicStatus: P.PUBLIC_STATUS,
+              eligibleRights: P.ELIGIBLE_RIGHTS
+            }
+          }
+        };
+      });
+    },
+
+    getPlayableTerms() {
+      return API.getPlayableBundle().then(bundle => bundle.terms);
+    },
+
     getEligibleClassificationRecords() {
       return resolved().then(() => state.classification.filter(r => P.isPublicEligible(r)));
     },

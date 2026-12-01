@@ -149,6 +149,8 @@
           title: topic || ch.prompt,
           hint: 'موضوع من بيانات التصنيف',
           cat: cat,
+          conceptIds: ch.conceptIds || [],
+          objectiveIds: ch.learningObjectiveIds || [],
           exp: ch.explanation + demoNote(ch),
           src: sourceLabel(ch)
         };

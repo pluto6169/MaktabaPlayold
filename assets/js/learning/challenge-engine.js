@@ -6,8 +6,199 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const templates = new Map();
+
+  /* ── عقد التحدي القابل للتنفيذ ──
+     كل تحدي يُنتج إلى الواجهة يمر هنا. العقد ليس توثيقًا فقط:
+     الحقول والمفتاح والخيارات والمراجع تُفحص، والمخالفة تُرفض برمز صريح.
+     ملاحظة أمنية: answerKey يصل المتصفح، فهو ليس سرًّا ولا مضادًّا للغش. */
+  const CONTRACT = {
+    version: '1.0.0',
+    challengeTypes: ['select', 'order', 'match', 'classify', 'navigate', 'diagnose'],
+    requiredFields: ['id', 'gameId', 'templateId', 'challengeType', 'difficulty', 'prompt', 'payload',
+      'explanation', 'conceptIds', 'skillIds', 'learningObjectiveIds', 'sourceRefs', 'contentStatus', 'rightsStatus'],
+    answerIsClientSide: true
+  };
+
+  const CODES = {
+    MISSING_FIELD: 'CH_MISSING_FIELD',
+    BAD_DIFFICULTY: 'CH_BAD_DIFFICULTY',
+    BAD_TYPE: 'CH_BAD_CHALLENGE_TYPE',
+    EMPTY_PROMPT: 'CH_EMPTY_PROMPT',
+    EMPTY_EXPLANATION: 'CH_EMPTY_EXPLANATION',
+    MISSING_ANSWER: 'CH_MISSING_ANSWER',
+    ANSWER_NOT_IN_OPTIONS: 'CH_ANSWER_NOT_IN_OPTIONS',
+    OPTIONS_TOO_FEW: 'CH_OPTIONS_TOO_FEW',
+    DUPLICATE_OPTIONS: 'CH_DUPLICATE_OPTIONS',
+    ANSWER_LEAK: 'CH_ANSWER_LEAK',
+    UNKNOWN_CONCEPT: 'CH_UNKNOWN_CONCEPT',
+    UNKNOWN_SKILL: 'CH_UNKNOWN_SKILL',
+    UNKNOWN_OBJECTIVE: 'CH_UNKNOWN_OBJECTIVE',
+    MISSING_SOURCE: 'CH_MISSING_SOURCE',
+    INVALID_STATUS: 'CH_INVALID_CONTENT_STATUS',
+    INVALID_RIGHTS: 'CH_INVALID_RIGHTS_STATUS',
+    INVALID_USAGE: 'CH_INVALID_USAGE_POLICY',
+    PAYLOAD_ANSWER_FIELD: 'CH_PAYLOAD_EXPOSES_ANSWER_FIELD',
+    MATCH_MISMATCH: 'CH_MATCH_KEY_MISMATCH',
+    ORDER_MISMATCH: 'CH_ORDER_KEY_MISMATCH'
+  };
+
+  /* معرّفات المراجع المتاحة للفحص. conceptIds في تحديات التصنيف تحمل
+     معرّفات سجلات التصنيف (fx-…) لأنها وحدات الإتقان الفعلية، فتُفحص
+     ضد فهرس السجلات كله لا ضد حزمة concepts وحدها. */
+  function knownIdsFromIndex(index) {
+    const ids = { concepts: new Set(), skills: new Set(), objectives: new Set() };
+    const contentIndex = (typeof window !== 'undefined' && window.MPContent
+      && window.MPContent._state && window.MPContent._state.index) || null;
+    const sources = [contentIndex, index].filter(Boolean);
+    if (!sources.length) return ids;
+    sources.forEach(src => {
+      (src.records || []).forEach(r => ids.concepts.add(String(r.id)));
+      ['concepts', 'skills', 'objectives'].forEach(type => {
+        const list = (src.packages && src.packages[type] && src.packages[type].records) || [];
+        list.forEach(r => ids[type].add(String(r.id)));
+      });
+    });
+    return ids;
+  }
+
+  function optionKey(option) {
+    if (typeof option === 'string' || typeof option === 'number') return String(option);
+    if (!option || typeof option !== 'object') return '';
+    if (option.id !== undefined) return String(option.id);
+    if (option.code !== undefined) return String(option.code);
+    if (option.label !== undefined) return String(option.label);
+    return '';
+  }
+
+  /* فحص العقد. options.knownIds اختياري لفحص وجود المراجع في الفهرس المؤهل. */
+  function validateChallenge(challenge, options) {
+    const errors = [];
+    const push = (code, field, message) => errors.push({ code, field, message });
+    const ch = challenge || {};
+    const opts = options || {};
+
+    CONTRACT.requiredFields.forEach(field => {
+      if (ch[field] === undefined || ch[field] === null) push(CODES.MISSING_FIELD, field, 'حقل مطلوب غائب: ' + field);
+    });
+
+    if (typeof ch.prompt !== 'string' || !ch.prompt.trim()) push(CODES.EMPTY_PROMPT, 'prompt', 'نص التحدي فارغ');
+    if (typeof ch.explanation !== 'string' || !ch.explanation.trim()) push(CODES.EMPTY_EXPLANATION, 'explanation', 'لا يوجد تفسير للتحدي');
+    if (CONTRACT.challengeTypes.indexOf(String(ch.challengeType)) < 0) {
+      push(CODES.BAD_TYPE, 'challengeType', 'نوع تحدي غير معروف: ' + ch.challengeType);
+    }
+    const difficulty = Number(ch.difficulty);
+    if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) {
+      push(CODES.BAD_DIFFICULTY, 'difficulty', 'صعوبة غير صالحة: ' + ch.difficulty);
+    }
+    if (ch.answerKey === undefined || ch.answerKey === null || ch.answerKey === '') {
+      push(CODES.MISSING_ANSWER, 'answerKey', 'لا يوجد مفتاح إجابة');
+    }
+    ['conceptIds', 'skillIds', 'learningObjectiveIds', 'sourceRefs'].forEach(field => {
+      if (!Array.isArray(ch[field])) push(CODES.MISSING_FIELD, field, 'يجب أن يكون مصفوفة: ' + field);
+    });
+
+    const P = (typeof window !== 'undefined' && window.MPContentPolicy) || null;
+    if (P) {
+      if (!P.inList(ch.contentStatus, P.PUBLIC_STATUS)) {
+        push(CODES.INVALID_STATUS, 'contentStatus', 'حالة محتوى غير عامة: ' + ch.contentStatus);
+      }
+      if (!P.inList(ch.rightsStatus, P.ELIGIBLE_RIGHTS)) {
+        push(CODES.INVALID_RIGHTS, 'rightsStatus', 'حقوق غير مؤهلة للتشغيل: ' + ch.rightsStatus);
+      }
+      if (ch.usagePolicy && ch.usagePolicy !== 'public_runtime') {
+        push(CODES.INVALID_USAGE, 'usagePolicy', 'سياسة استخدام غير عامة: ' + ch.usagePolicy);
+      }
+    }
+
+    const known = opts.knownIds;
+    if (known) {
+      (ch.conceptIds || []).forEach(id => {
+        if (!known.concepts.has(String(id))) push(CODES.UNKNOWN_CONCEPT, 'conceptIds', 'مفهوم غير معروف: ' + id);
+      });
+      (ch.skillIds || []).forEach(id => {
+        if (!known.skills.has(String(id))) push(CODES.UNKNOWN_SKILL, 'skillIds', 'مهارة غير معروفة: ' + id);
+      });
+      (ch.learningObjectiveIds || []).forEach(id => {
+        if (!known.objectives.has(String(id))) push(CODES.UNKNOWN_OBJECTIVE, 'learningObjectiveIds', 'هدف غير معروف: ' + id);
+      });
+    }
+
+    if (opts.requireSource !== false && Array.isArray(ch.sourceRefs)) {
+      ch.sourceRefs.forEach(ref => {
+        if (!ref || !ref.sourceId) push(CODES.MISSING_SOURCE, 'sourceRefs', 'مرجع مصدر بلا sourceId');
+      });
+    }
+
+    const payload = ch.payload && typeof ch.payload === 'object' ? ch.payload : {};
+    ['answer', 'answerKey', 'correct', 'solution'].forEach(key => {
+      if (payload[key] !== undefined && key !== 'answerKey') {
+        push(CODES.PAYLOAD_ANSWER_FIELD, 'payload.' + key, 'الحِمل يحمل حقل إجابة صريحًا: ' + key);
+      }
+    });
+
+    const type = String(ch.challengeType);
+    if (type === 'select' || type === 'classify' || type === 'diagnose' || type === 'navigate') {
+      const optionsList = Array.isArray(payload.options) ? payload.options : [];
+      if (optionsList.length < 2) push(CODES.OPTIONS_TOO_FEW, 'payload.options', 'أقل من خيارين للاختيار');
+      const keys = optionsList.map(optionKey);
+      if (new Set(keys).size !== keys.length) push(CODES.DUPLICATE_OPTIONS, 'payload.options', 'خيارات مكررة');
+      if (ch.answerKey !== undefined && keys.indexOf(String(ch.answerKey)) < 0) {
+        push(CODES.ANSWER_NOT_IN_OPTIONS, 'answerKey', 'مفتاح الإجابة ليس ضمن الخيارات: ' + ch.answerKey);
+      }
+      if (payload.parent !== undefined && String(ch.answerKey) === String(payload.parent)) {
+        push(CODES.ANSWER_LEAK, 'answerKey', 'الإجابة تساوي الطرف المعطى في السؤال');
+      }
+      if (typeof ch.prompt === 'string' && payload.parent !== undefined
+        && ch.prompt.indexOf(String(ch.answerKey)) > -1) {
+        push(CODES.ANSWER_LEAK, 'prompt', 'نص السؤال يحتوي مفتاح الإجابة صريحًا');
+      }
+    }
+
+    if (type === 'order') {
+      const items = Array.isArray(payload.items) ? payload.items : [];
+      const codes = items.map(item => String(item && item.code !== undefined ? item.code : item));
+      const key = Array.isArray(ch.answerKey) ? ch.answerKey.map(String) : null;
+      if (!key) push(CODES.ORDER_MISMATCH, 'answerKey', 'مفتاح الترتيب يجب أن يكون مصفوفة');
+      else if (key.length !== codes.length || key.some(code => codes.indexOf(code) < 0)) {
+        push(CODES.ORDER_MISMATCH, 'answerKey', 'مفتاح الترتيب لا يطابق عناصر السؤال');
+      }
+      if (typeof ch.prompt === 'string' && Array.isArray(key)
+        && ch.prompt.indexOf(key.join(' ← ')) > -1) {
+        push(CODES.ANSWER_LEAK, 'prompt', 'نص السؤال يعرض الترتيب الصحيح');
+      }
+    }
+
+    if (type === 'match') {
+      const left = Array.isArray(payload.left) ? payload.left : [];
+      const right = Array.isArray(payload.right) ? payload.right : [];
+      const key = ch.answerKey && typeof ch.answerKey === 'object' ? ch.answerKey : null;
+      if (!key) push(CODES.MATCH_MISMATCH, 'answerKey', 'مفتاح المطابقة يجب أن يكون كائنًا');
+      else {
+        const leftIds = left.map(item => String(item && item.id));
+        const rightKeys = right.map(item => typeof item === 'string' ? item
+          : String(item && (item.code !== undefined ? item.code : item.id !== undefined ? item.id : item.label)));
+        Object.keys(key).forEach(id => {
+          if (leftIds.indexOf(String(id)) < 0) push(CODES.MATCH_MISMATCH, 'answerKey', 'مفتاح المطابقة لطرف غير موجود: ' + id);
+          if (rightKeys.indexOf(String(key[id])) < 0) push(CODES.MATCH_MISMATCH, 'answerKey', 'قيمة مطابقة غير موجودة في الأطراف: ' + key[id]);
+        });
+        if (Object.keys(key).length !== leftIds.length) {
+          push(CODES.MATCH_MISMATCH, 'answerKey', 'عدد مفاتيح المطابقة لا يساوي الأطراف اليسرى');
+        }
+      }
+    }
+
+    return { ok: errors.length === 0, errors: errors, codes: errors.map(e => e.code) };
+  }
+
+  function invalidChallengeError(templateId, diagnostics) {
+    const err = new Error('تحدٍّ مخالف لعقد التحدي من القالب ' + templateId + ': '
+      + diagnostics.map(d => d.code + ' (' + d.field + ')').join(', '));
+    err.code = 'CHALLENGE_INVALID';
+    err.diagnostics = diagnostics;
+    return err;
+  }
 
   /* ── PRNG حتمي ── */
   function hashSeed(seed) {
@@ -103,6 +294,9 @@
   function buildContext(gameId, opts, scoped, rng) {
     const difficulty = Math.max(1, Math.min(5, Number(opts.difficulty) || 2));
     const allowed = opts.allowStatuses || ['approved', 'demo-approved'];
+    /* الحالة تُشتق من السجلات المؤهلة نفسها؛ عند اختلاطها نأخذ الأضعف */
+    const statuses = Array.from(new Set(scoped.records.map(r => String(r.review_status || r.content_status || 'demo-approved'))));
+    const contentStatus = statuses.length === 1 && statuses[0] !== 'demo-approved' ? statuses[0] : 'demo-approved';
     return {
       gameId,
       difficulty,
@@ -111,6 +305,8 @@
       records: scoped.records,
       topic: opts.topic || null,
       allowedStatuses: allowed,
+      knownIds: opts.knownIds || null,
+      contentStatus: contentStatus,
       rightsStatus: (window.MPData && window.MPData.source === 'private')
         ? 'unverified_requires_review'
         : 'synthetic_public_domain'
@@ -127,7 +323,7 @@
     }
     const meta = templateMeta(template.id);
     const sourceRefs = built.sourceRefs || [];
-    return {
+    const challenge = {
       id: 'ch-' + ctx.gameId + '-' + ctx.seed + '-' + template.id + '-' + seq,
       gameId: ctx.gameId,
       templateId: template.id,
@@ -145,13 +341,16 @@
       relations: built.relations || [],
       sourceRefs: sourceRefs,
       evidenceRefs: built.evidenceRefs || sourceRefs,
-      contentStatus: built.contentStatus || 'demo-approved',
+      contentStatus: built.contentStatus || ctx.contentStatus,
       rightsStatus: ctx.rightsStatus,
       usagePolicy: built.usagePolicy || 'public_runtime',
       seed: ctx.seed,
       generatorVersion: VERSION,
       hint: built.hint || ''
     };
+    const check = validateChallenge(challenge, { knownIds: ctx.knownIds, requireSource: false });
+    if (!check.ok) throw invalidChallengeError(template.id, check.errors);
+    return challenge;
   }
 
   function pickTemplates(gameId, ctx, opts) {
@@ -178,6 +377,8 @@
       const seed = String(options.seed);
       /* الفهرس المقيّد يُبنى مرة واحدة لكل توليد، لا لكل مستوى */
       const scoped = scopedIndex(index, options.allowStatuses || ['approved', 'demo-approved']);
+      const knownIds = knownIdsFromIndex(index);
+      const rejected = [];
       const requested = Math.max(1, Math.min(5, Number(options.difficulty) || 2));
       const out = [];
       const usedSignatures = new Set();
@@ -211,7 +412,14 @@
               : tpl.id + '|' + String(built.answerKey);
             if (usedSignatures.has(sig)) continue;
             usedSignatures.add(sig);
-            const challenge = makeChallenge(ctx, tpl, built, out.length + levelBuffer.length + 1);
+            let challenge = null;
+            try {
+              challenge = makeChallenge(ctx, tpl, built, out.length + levelBuffer.length + 1);
+            } catch (e) {
+              /* تحٍّ مخالف للعقد: يُرفض ويُسجل برمز صريح، ولا يُعرض للاعب */
+              rejected.push({ templateId: tpl.id, code: e.code || 'UNKNOWN', diagnostics: e.diagnostics || [] });
+              continue;
+            }
             challenge.signature = sig;
             challenge.difficulty = level;
             if (level !== requested) challenge.adjustedDifficulty = true;
@@ -243,10 +451,14 @@
       }
 
       if (!out.length) {
-        const err = new Error('لا توجد بيانات مؤهلة لتوليد تحدٍّ في ' + gameId);
-        err.code = 'NO_CANDIDATES';
+        const err = new Error(rejected.length
+          ? 'كل التحديات المولّدة في ' + gameId + ' خالفت عقد التحدي'
+          : 'لا توجد بيانات مؤهلة لتوليد تحدٍّ في ' + gameId);
+        err.code = rejected.length ? 'ALL_REJECTED' : 'NO_CANDIDATES';
+        err.diagnostics = rejected;
         throw err;
       }
+      out.rejected = rejected;
 
       if (window.MPAntiRepeat) window.MPAntiRepeat.mark(gameId, out.map(c => c.signature));
 
@@ -292,6 +504,10 @@
 
   window.MPChallenge = {
     version: VERSION,
+    CONTRACT,
+    CODES,
+    validateChallenge,
+    knownIdsFromIndex,
     eligibleIndex,
     register,
     listTemplates,

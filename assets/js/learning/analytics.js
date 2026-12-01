@@ -83,6 +83,7 @@
       correct,
       wrong: Number(c.wrong) || 0,
       timeouts: Number(c.timeouts) || 0,
+      abandoned: Number(c.abandoned) || 0,
       mastery: Number(c.mastery) || 0,
       accuracy: attempts ? correct / attempts : null,
       lastAt,
