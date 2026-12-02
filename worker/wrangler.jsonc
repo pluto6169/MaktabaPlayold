@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "maktabaplay-api",
+  "main": "src/index.js",
+  // تاريخ التوافق مثبَّت عن قصد. لا تغيّره دون تشغيل كل اختبارات Worker/D1،
+  // ولا تضف compatibility_flags: الشيفرة لا تستورد أي وحدة من Node.
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+
+  /* ── قاعدة D1 ───────────────────────────────────────────────
+     binding  : DB (هو ما تقرأه الشيفرة عبر env.DB)
+     name     : maktabaplay (اسم القاعدة على حساب Cloudflare)
+     id       : يُملأ بعد `wrangler d1 create maktabaplay`
+                (أو أثناء التطوير المحلي فقط بـ --d1=DB=<id>).
+     القيمة أدناه مقصودة كعنصر نائب واضح: لا تُنشر بها.        */
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "maktabaplay",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  /* ── متغيرات عامة (ليست أسرارًا) ─────────────────────────────
+     ALLOWED_ORIGINS : أصول الواجهة المسموح لها باستدعاء الـAPI،
+                       مفصولة بفواصل. لا تضع مسارًا ولا شرطة مائلة أخيرة.
+     PBKDF2_ITERATIONS: تكلفة تجزئة كلمة مرور الإدارة (الحد الأدنى 10000).
+     الأسرار لا تُكتب هنا: ADMIN_BOOTSTRAP_TOKEN يوضع عبر
+     `wrangler secret put ADMIN_BOOTSTRAP_TOKEN` أو في .dev.vars محليًا.  */
+  "vars": {
+    "ALLOWED_ORIGINS": "https://pluto6169.github.io,http://localhost:8127,http://127.0.0.1:8127",
+    "PBKDF2_ITERATIONS": "210000"
+  }
+}

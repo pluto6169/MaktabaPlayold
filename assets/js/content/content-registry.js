@@ -44,6 +44,62 @@
     return err;
   }
 
+  /* ── المحتوى المنشور من الـAPI عند تهيئته ──
+     ملفات JSON تبقى Fallback كاملًا عند غياب apiUrl أو تعذر الاتصال.
+     الـAPI يعيد المؤهل فقط (اعتماد + حقوق + سياسة استخدام). */
+  function remoteBase() {
+    const cfg = (typeof window !== 'undefined' && window.MPBackendConfig) || null;
+    return cfg && cfg.apiUrl ? String(cfg.apiUrl).replace(/\/+$/, '') : '';
+  }
+
+  /* نوع السجل المفرد في الـAPI يقابل اسم حزمة المعرفة الجمع */
+  const RECORD_TYPE_TO_PACKAGE = {
+    term: 'terms', definition: 'definitions', fact: 'facts', rule: 'rules',
+    example: 'examples', relation: 'relations', objective: 'objectives', skill: 'skills',
+    classification: 'classification'
+  };
+
+  function packageNameFor(recordType) {
+    const key = String(recordType || '').toLowerCase();
+    return RECORD_TYPE_TO_PACKAGE[key] || String(recordType || '');
+  }
+
+  function loadRemoteContent() {
+    const base = remoteBase();
+    state.remoteVersion = '';
+    if (!base) return Promise.resolve(null);
+    return fetch(base + '/api/content/public', { credentials: 'omit', cache: 'no-store' })
+      .then(res => {
+        if (!res.ok) throw ContentError('HTTP_' + res.status, 'تعذّر تحميل المحتوى المنشور');
+        return res.json();
+      })
+      .then(json => {
+        const records = recordsOf(json);
+        if (!records.length) return null;
+        const merged = {};
+        records.forEach(record => {
+          const type = packageNameFor(record.recordType || record.record_type);
+          if (!type) return;
+          if (!merged[type]) merged[type] = [];
+          merged[type].push(record);
+        });
+        Object.keys(merged).forEach(type => {
+          const byId = new Map((state.packages[type] || []).map(r => [String(r.id), r]));
+          merged[type].forEach(r => byId.set(String(r.id), r));
+          state.packages[type] = Array.from(byId.values());
+        });
+        state.remoteVersion = json.version || '';
+        diagnostics.source = 'api';
+        diagnostics.loads.push({ file: 'api/content/public', records: records.length, version: state.remoteVersion });
+        return records.length;
+      })
+      .catch(err => {
+        diagnostics.source = 'files';
+        diagnostics.errors.push({ file: 'api/content/public', code: err.code || 'NETWORK', message: err.message });
+        return null;
+      });
+  }
+
   function loadJson(rel) {
     const bust = (typeof window !== 'undefined' && window[CACHE_HINT]) || '';
     const url = new URL(rel + (bust ? '?v=' + bust : ''), base).href;
@@ -130,6 +186,9 @@
       return Promise.all(names.map(name => loadJson('data/knowledge/' + name + '.json').then(json => [name, recordsOf(json)])));
     }).then(entries => {
       entries.forEach(([name, records]) => { state.packages[name] = records; });
+      /* إثراء/تجاوز بسجلات منشورة من الـAPI إن توفّر */
+      return loadRemoteContent();
+    }).then(() => {
       return Promise.all([loadJson(PATHS.concepts), loadJson(PATHS.sources), loadClassification()]);
     }).then(([conceptsJson, sourcesJson]) => {
       state.concepts = (conceptsJson.concepts || []).map(normalizeConcept);
@@ -342,6 +401,8 @@
         loaded: !!state.index,
         loads: diagnostics.loads.slice(),
         errors: diagnostics.errors.slice(),
+        source: diagnostics.source,
+        remoteVersion: state.remoteVersion || '',
         counts: { byType, byStatus, byRights, classification: (state.classification || []).length },
         eligible: state.index ? state.index.stats.eligible : 0,
         policy: {

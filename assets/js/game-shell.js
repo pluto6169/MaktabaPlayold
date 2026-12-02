@@ -573,6 +573,7 @@
     /* ── الطبقة المشتركة: XP والمهارات ومراجعة الأخطاء ── */
     let xpInfo = null;
     let beforeLevel = 0;
+    let recordedSessionId = '';
     try {
       if (window.MPProgress) {
         beforeLevel = window.MPProgress.levelFor(window.MPProgress.read().xp).level;
@@ -580,6 +581,7 @@
           window.MPProgress.addMistakes(cfg.id, window.ML.review.list(cfg.id));
         }
         const sid = opts.sessionId || currentSessionId || newSession();
+        recordedSessionId = sid;
         currentSessionId = ''; // يمنع إعادة التسجيل لنفس الجولة
         xpInfo = window.MPProgress.recordResult({
           gameId: cfg.id,
@@ -728,6 +730,18 @@
       }
     });
     resultsEl.querySelector('[data-home]').addEventListener('click', () => { location.href = location.pathname.includes('/games/') ? '../../index.html' : 'index.html'; });
+
+    /* تقييم اختياري داخل شاشة النتائج: لا يعطّل إعادة اللعب ولا يفرض شيئًا */
+    if (window.MPFeedback) {
+      try {
+        window.MPFeedback.mount(resultsEl.querySelector('.mp-results__body'), {
+          gameId: cfg.id,
+          /* نفس معرّف الجولة المسجّلة: يمنع التقييم المكرر ويقترن بالتقييم على الخادم */
+          sessionId: recordedSessionId || opts.sessionId || '',
+          page: location.pathname
+        });
+      } catch (e) { /* التقييم لا يكسر النتائج */ }
+    }
 
     if (typeof cfg.onResults === 'function') { try { cfg.onResults(opts); } catch (e) { } }
     return resultsEl;
