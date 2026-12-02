@@ -15,27 +15,32 @@
   const KEY = 'maktabaplay.progress.v2';
   const VERSION = 2;
 
-  const GAMES = {
-    hangman: { title: 'هانج مان المخطوط', icon: '📜', skill: 'manuscripts', field: 'المخطوطات والحفظ', url: 'games/hangman/' },
-    ladder: { title: 'السلم والتصنيف', icon: '🪜', skill: 'classification', field: 'التصنيف', url: 'ladder-classification.html' },
-    detective: { title: 'محقق MARC21', icon: '🔍', skill: 'cataloging', field: 'الفهرسة الآلية', url: 'book-detective.html' },
-    sorter: { title: 'رتّب الرف', icon: '📚', skill: 'classification', field: 'تنظيم المجموعات', url: 'shelf-sorter.html' },
-    tree: { title: 'سلسلة الفهرس الشجري', icon: '🌳', skill: 'indexing', field: 'التكشيف', url: 'silsilat_alfahras_tree.html' },
-    minigames: { title: 'التدريب السريع', icon: '⚡', skill: 'foundations', field: 'مصطلحات أساسية', url: 'minigames.html' },
-    tycoon: { title: 'مهندس المكتبة', icon: '🏛️', skill: 'management', field: 'الإدارة', url: 'games/library-tycoon/' },
-    race: { title: 'سباق التصنيف', icon: '🏁', skill: 'classification', field: 'تصنيف ديوي', url: 'games/classification-race/' },
-    traffic: { title: 'موجّه المستفيدين', icon: '🧭', skill: 'reference', field: 'خدمات المستفيدين', url: 'traffic-controller.html' }
-  };
+  /* ── بيانات الألعاب والمهارات: من الكتالوج الوحيد data/games.js ── */
+  const CATALOG = (typeof window !== 'undefined' && window.MPGameCatalog) || null;
+  if (!CATALOG) {
+    throw new Error('MPGameCatalog مفقود: يجب تحميل data/games.js قبل assets/js/game-progress.js');
+  }
 
-  const SKILLS = {
-    foundations: { name: 'أساسيات علم المكتبات', icon: '🧩' },
-    cataloging: { name: 'الفهرسة الآلية (MARC21/RDA)', icon: '🗂️' },
-    classification: { name: 'التصنيف وتنظيم المجموعات (DDC)', icon: '📕' },
-    indexing: { name: 'التكشيف والعلاقات الموضوعية', icon: '🌿' },
-    reference: { name: 'خدمات المستفيدين والمرجع', icon: '🧭' },
-    management: { name: 'إدارة المكتبات والتخطيط', icon: '🏛️' },
-    manuscripts: { name: 'المخطوطات والحفظ', icon: '📜' }
-  };
+  /* الشكل القديم محفوظ: title/icon/skill/field/url + الحقول الجديدة */
+  const GAMES = {};
+  CATALOG.games.forEach(game => {
+    GAMES[game.id] = {
+      title: game.title,
+      icon: game.icon,
+      skill: game.skill,
+      skillId: game.skillId || CATALOG.skills[game.skill].id,
+      domain: game.domain,
+      field: CATALOG.domains[game.domain] ? CATALOG.domains[game.domain].ar : '',
+      url: game.url,
+      resultType: game.resultType || 'accuracy'
+    };
+  });
+
+  const SKILLS = {};
+  Object.keys(CATALOG.skills).forEach(key => {
+    const skill = CATALOG.skills[key];
+    SKILLS[key] = { name: skill.name, icon: skill.icon, id: skill.id, domain: skill.domain };
+  });
 
   const LEVELS = [
     { at: 0, name: 'مستكشف مبتدئ' },
@@ -327,7 +332,8 @@
 
   /* ── احتساب XP ── */
   function xpForRound(info) {
-    const resultType = info.resultType || (GAMES[info.gameId || info.game]?.skill === 'management' ? 'performance' : 'accuracy');
+    const roundGame = GAMES[info.gameId || info.game];
+    const resultType = info.resultType || (roundGame && roundGame.resultType) || 'accuracy';
     const attempts = num(info.attempts != null ? info.attempts : info.total);
     const total = num(info.total != null ? info.total : attempts);
     const correct = Math.min(total || attempts, num(info.correct));
@@ -391,7 +397,7 @@
       };
     }
 
-    const resultType = info.resultType || (gameId === 'tycoon' ? 'performance' : 'accuracy');
+    const resultType = info.resultType || GAMES[gameId].resultType || 'accuracy';
     const attempts = num(info.attempts != null ? info.attempts : info.total);
     const total = resultType === 'performance' ? 0 : num(info.total != null ? info.total : attempts);
     const correct = resultType === 'performance' ? 0 : Math.min(total || num(info.correct), num(info.correct));

@@ -44,6 +44,33 @@
             border-radius: 14px;
         }
         .about-note b { color: #fbbf24; }
+        .thanks-card {
+            margin-top: 16px;
+            padding: 20px 24px;
+            background: linear-gradient(160deg, rgba(6, 182, 212, .08), rgba(15, 26, 47, .45));
+            border: 1px solid rgba(6, 182, 212, .24);
+            border-radius: 18px;
+        }
+        .thanks-card p { margin: 0 0 12px; }
+        .thanks-card p:last-child { margin-bottom: 0; }
+        .thanks-lead { color: #dbe7f5; font-weight: 700; }
+        .thanks-names {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 14px;
+            padding: 0;
+            list-style: none;
+        }
+        .thanks-names li {
+            padding: 7px 15px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(6, 182, 212, .28);
+            color: #e2eefb;
+            font-size: 14px;
+            font-weight: 700;
+        }
         .philosophy { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
         .philosophy .card h3 { color: #fff; font-size: 17px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
         .philosophy .card ul { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; padding-inline-start: 18px; }
@@ -201,7 +228,7 @@
                     <strong>محمد طارق</strong>
                     <p style="font-size: 14.5px;">
                         بدأ MaktabaPlay كمشروع مستقل لتطوير تجربة تعليمية تفاعلية في مجال المكتبات والمعلومات، ويعمل
-                        على تطويره محمد طارق، طالب بالفرقة الرابعة في تخصص المكتبات والمعلومات. بدأ التطوير في 2025
+                        على تطويره محمد طارق، طالب بالفرقة الرابعة في تخصص المكتبات والمعلومات بكلية الآداب، جامعة القاهرة. بدأ التطوير في 2025
                         وما زال مستمرًا.
                     </p>
                     <p style="font-size: 14px; color: #94a3b8; margin-top: 8px;">
@@ -211,11 +238,33 @@
                     <div class="creator-links">
                         <a class="portfolio-link" href="https://pluto6169.github.io/Mohammed_Tarek_Portfolio/"
                             target="_blank" rel="noopener noreferrer">
-                            Portfolio — Mohammed Tarek
+                            استكشف أعمالي ومشروعاتي
                         </a>
                         <a class="portfolio-link portfolio-link--soft" href="contact.html">تواصل مع المطوّر</a>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- الشكر والتقدير -->
+        <div class="about-section">
+            <span class="kicker">تقدير</span>
+            <h2>الشكر والتقدير</h2>
+            <div class="thanks-card">
+                <p>
+                    يتقدم مشروع MaktabaPlay بخالص الشكر والتقدير إلى السادة الذين ساهموا في تقييم المنصة ومراجعة محتواها
+                    وتجربتها التعليمية، لما قدموه من وقت واهتمام وملاحظات ومقترحات ساعدت في دعم تطوير المشروع وتحسينه.
+                </p>
+                <p class="thanks-lead">ونخص بالشكر والتقدير:</p>
+                <ul class="thanks-names">
+                    <li>مصطفى الهلالي</li>
+                    <li>ندى حسن</li>
+                    <li>مهاب سليمان</li>
+                    <li>إيمان إبراهيم</li>
+                </ul>
+                <p>
+                    نقدر مساهمتهم وآراءهم وملاحظاتهم، ونتطلع إلى الاستفادة منها في المراحل القادمة من تطوير MaktabaPlay.
+                </p>
             </div>
         </div>
 

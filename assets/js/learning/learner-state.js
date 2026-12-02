@@ -26,20 +26,25 @@
     progress: 'maktabaplay.progress.v2'
   };
 
-  /* ربط اللعبة بالمهارة عند غياب MPProgress */
-  const GAME_SKILL = {
-    ladder: 'skill-classification',
-    race: 'skill-classification',
-    sorter: 'skill-classification',
-    tree: 'skill-indexing',
-    minigames: 'skill-foundations',
-    hangman: 'skill-manuscripts',
-    detective: 'skill-cataloging',
-    traffic: 'skill-reference',
-    tycoon: 'skill-management',
-    /* صفحة مطابقة المفاهيم المستقلة: مهارات أساسية كالتدريب السريع */
-    match: 'skill-foundations'
-  };
+  /* ربط اللعبة بالمهارة — من الكتالوج الوحيد data/games.js */
+  const GAME_SKILL = (function () {
+    const map = {};
+    const catalog = (typeof window !== 'undefined' && window.MPGameCatalog) || null;
+    if (catalog && catalog.games) {
+      catalog.games.forEach(game => {
+        const skill = catalog.skills[game.skill];
+        if (skill) map[game.id] = skill.id;
+      });
+    } else if (typeof window !== 'undefined' && window.MPProgress && window.MPProgress.GAMES) {
+      Object.keys(window.MPProgress.GAMES).forEach(id => {
+        const g = window.MPProgress.GAMES[id];
+        if (g && g.skillId) map[id] = g.skillId;
+      });
+    }
+    /* صفحة مطابقة المفاهيم ليست إحدى الألعاب التسع: مهارات أساسية كالتدريب السريع */
+    map.match = 'skill-foundations';
+    return map;
+  })();
 
   const diagnostics = { migration: null, storage: 'localStorage', lastError: null };
 

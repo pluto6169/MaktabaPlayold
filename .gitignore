@@ -3,6 +3,21 @@
 .env.local
 .env.*.local
 
+# Worker secrets & local state (Cloudflare)
+worker/.dev.vars
+.dev.vars
+worker/.wrangler/
+.wrangler/
+worker/.mf/
+*.sqlite-shm
+*.sqlite-wal
+secrets/
+*.pem
+*.key
+worker/backups/
+*.session
+*.token
+
 # Dependencies
 node_modules/
 
