@@ -262,3 +262,54 @@
 @media (max-width: 380px) {
   .mp-nav.is-open { top: calc(100% + 6px); }
 }
+
+/* على صفحات المحتوى: إجراءات الهيدر (صوت/موسيقى/قائمة) تتسع في صف واحد،
+   فلا تُلتفّ إلى صف ثانٍ يُغطّي القائمة المنسدلة. أمّا الألعاب فتبقى كما هي. */
+@media (max-width: 430px) {
+  .mp-has-page-shell .mp-header__actions { flex: 0 1 auto; width: auto; justify-content: flex-start; }
+}
+
+/* ── تذييل الصفحات الموحّد (صفحات المحتوى) ── */
+.mp-footer {
+  margin-top: 44px;
+  border-top: 1px solid var(--mp-line);
+  background: linear-gradient(180deg, rgba(9, 15, 26, .55), rgba(7, 12, 21, .92));
+  font-family: var(--mp-font);
+  direction: rtl;
+}
+.mp-footer__inner {
+  max-width: var(--mp-max);
+  margin: 0 auto;
+  padding: 22px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.mp-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mp-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.mp-footer__brand img { width: 34px; height: 34px; object-fit: contain; flex: 0 0 auto; }
+.mp-footer__brand b { color: #dbe7f5; }
+.mp-footer__nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.mp-footer__nav a {
+  color: #b6c6da;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: var(--mp-r-pill);
+  transition: background .16s, color .16s;
+}
+.mp-footer__nav a:hover { background: rgba(6, 182, 212, .1); color: #7dd3fc; }
+.mp-nav a:focus-visible,
+.mp-footer__nav a:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .mp-footer__inner { padding: 18px 12px; flex-direction: column; align-items: flex-start; }
+}
