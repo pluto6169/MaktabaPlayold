@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/game-header.css">
     <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
         .profile-container {
@@ -153,21 +154,6 @@
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a class="brand" href="index.html" aria-label="MaktabaPlay — الرئيسية">
-                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async" style="width:44px;height:44px;object-fit:contain">
-                <span>MaktabaPlay</span>
-            </a>
-            <div class="nav-links">
-                <a href="index.html">الرئيسية</a>
-                <a href="about.html">من نحن</a>
-                <a href="contact.html">تواصل</a>
-                <a href="partners.html">شركاء</a>
-            </div>
-            <div id="authLinks" style="display: flex; gap: 10px; align-items: center;"></div>
-        </div>
-    </nav>
 
     <div class="profile-container" id="profileContent" style="display: none;">
         <div class="profile-header">
@@ -283,5 +269,7 @@
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/background-music.js"></script>
     <script src="assets/js/icons.js"></script>
+    <script src="assets/js/page-shell.js"></script>
+    <script>MPPageShell.init();</script>
 </body>
 </html>

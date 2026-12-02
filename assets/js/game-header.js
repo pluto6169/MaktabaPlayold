@@ -25,7 +25,6 @@
     const cfg = config || {};
     const root = location.pathname.includes('/games/') ? '../../' : '';
     const home = `${root}index.html`;
-    const profile = `${root}profile.html`;
     const learning = `${root}my-learning.html`;
     let host = document.getElementById('mpHeader');
     if (!host) {
@@ -58,8 +57,8 @@
         <nav class="mp-nav" id="mpNav" aria-label="التنقّل الرئيسي">
           <a href="${home}" class="${active === 'home' ? 'is-active' : ''}">الرئيسية</a>
           <a href="${home}#games" class="${active === 'games' ? 'is-active' : ''}">الألعاب</a>
-          <a href="${learning}" class="${active === 'achievements' ? 'is-active' : ''}">تعلّمي</a>
-          <a href="${profile}" class="${active === 'profile' ? 'is-active' : ''}">الملف الشخصي</a>
+          <a href="${home}#fields" class="${active === 'fields' ? 'is-active' : ''}">المجالات</a>
+          <a href="${learning}" class="${active === 'achievements' ? 'is-active' : ''}">تقدّمي</a>
         </nav>
 
         <div class="mp-header__actions">

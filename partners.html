@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
     <!-- ملف التنسيق الموحد -->
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/game-header.css">
     <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
         /* تحسينات إضافية لصفحة الشركاء */
@@ -128,22 +129,6 @@
 </head>
 
 <body>
-    <!-- شريط التنقل الموحد -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a class="brand" href="index.html" aria-label="MaktabaPlay — الرئيسية">
-                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async" style="width:44px;height:44px;object-fit:contain">
-                <span>MaktabaPlay</span>
-            </a>
-            <div class="nav-links">
-                <a href="index.html">الرئيسية</a>
-                <a href="about.html">من نحن</a>
-                <a href="contact.html">تواصل</a>
-                <a href="partners.html" class="active">شركاء</a>
-            </div>
-            <div id="authLinks" style="display: flex; gap: 10px; align-items: center;"></div>
-        </div>
-    </nav>
 
     <!-- المحتوى الرئيسي -->
     <section class="container">
@@ -262,21 +247,13 @@
         </div>
     </section>
 
-    <!-- الفوتر الموحد -->
-    <footer>
-        <div class="footer-inner">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="32" height="32" loading="lazy" decoding="async" style="width:32px;height:32px;object-fit:contain">
-                <span><b>MaktabaPlay</b> · © 2026 – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</span>
-            </div>
-            <div><a href="contact.html">اتصل بي</a> · <a href="partners.html">انضم كشريك</a></div>
-        </div>
-    </footer>
     <script src="assets/auth.js"></script>
     <script src="assets/js/game-settings.js"></script>
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/background-music.js"></script>
     <script src="assets/js/icons.js"></script>
+    <script src="assets/js/page-shell.js"></script>
+    <script>MPPageShell.init({ active: 'partners' });</script>
 </body>
 
 </html>

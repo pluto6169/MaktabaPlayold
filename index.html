@@ -20,6 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
     <!-- ملف التنسيق الموحد -->
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/game-header.css">
     <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
         /* تحسينات إضافية لصفحة الفهرس */
@@ -484,44 +485,248 @@
                 grid-template-columns: 1fr;
             }
         }
+        /* ── أقسام الصفحة الرئيسية الجديدة ── */
+        .hero-en {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: #7dd3fc;
+            margin-bottom: 8px;
+        }
+        .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .hero-cta { font-size: 17px; padding: 13px 28px; }
+        .hero-cta--ghost {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(148, 163, 184, .35);
+            color: #dbe7f5;
+            box-shadow: none;
+        }
+        .hero-cta--ghost:hover { border-color: rgba(6, 182, 212, .5); background: rgba(6, 182, 212, .08); }
+        .section-block { margin-top: 8px; }
+        .section-intro {
+            max-width: 760px;
+            margin: -6px auto 22px;
+            text-align: center;
+            color: #9fb3c8;
+            font-size: 14.5px;
+            line-height: 1.95;
+        }
+        .lis-sr {
+            position: absolute;
+            width: 1px; height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            margin: -1px;
+        }
+
+        /* ── المجالات ── */
+        .lis-toolbar { display: flex; justify-content: center; margin-bottom: 18px; }
+        .lis-toggle { font-size: 13.5px; padding: 9px 20px; border-radius: 30px; }
+        .lis-toggle[aria-pressed="true"] { border-color: rgba(6, 182, 212, .55); color: #a5f3fc; }
+        .lis-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+        .lis-field {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 18px;
+            background: linear-gradient(180deg, #0e1626, #0b1220 70%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+        .lis-field.is-focus {
+            border-color: rgba(6, 182, 212, .55);
+            box-shadow: 0 0 0 1px rgba(6, 182, 212, .35), 0 14px 30px rgba(0, 0, 0, .45);
+        }
+        .lis-field__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .lis-field__title { color: #fff; font-size: 17px; font-weight: 800; line-height: 1.55; }
+        .lis-field__en { color: #7f93ab; font-size: 10.5px; letter-spacing: .02em; }
+        .lis-field__short { color: #a9bcd0; font-size: 13.5px; line-height: 1.9; }
+        .lis-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .lis-status--ok { color: #86efac; background: rgba(34, 197, 94, .1); border-color: rgba(34, 197, 94, .35); }
+        .lis-status--warn { color: #fbbf24; background: rgba(245, 158, 11, .1); border-color: rgba(245, 158, 11, .35); }
+        .lis-status--muted { color: #a8b8ce; background: rgba(148, 163, 184, .08); border-color: rgba(148, 163, 184, .28); }
+        .lis-games { display: flex; flex-wrap: wrap; gap: 6px; }
+        .lis-game {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(6, 182, 212, .07);
+            border: 1px solid rgba(6, 182, 212, .25);
+            color: #cfe9f6;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .lis-game:hover { background: rgba(6, 182, 212, .14); border-color: rgba(6, 182, 212, .5); }
+        .lis-game:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+        .lis-game__role { color: #7f93ab; font-size: 10.5px; font-weight: 600; }
+        .lis-field__toggle {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 0;
+            margin-top: 2px;
+            background: transparent;
+            border: 0;
+            color: #67e8f9;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .lis-field__toggle:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; border-radius: 6px; }
+        .lis-field__chev { display: inline-block; transition: transform .16s; }
+        .lis-field__toggle[aria-expanded="true"] .lis-field__chev { transform: rotate(180deg); }
+        .lis-field__panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(148, 163, 184, .25);
+        }
+        .lis-field__panel[hidden] { display: none; }
+        .lis-field__panel:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; border-radius: 8px; }
+        .lis-block h4 { color: #dbe7f5; font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
+        .lis-block p, .lis-list li { color: #a9bcd0; font-size: 13px; line-height: 1.9; }
+        .lis-list { display: flex; flex-direction: column; gap: 4px; padding-inline-start: 18px; }
+        .lis-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+        .lis-chips li {
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(148, 163, 184, .2);
+            color: #c7d6e8;
+            font-size: 11.5px;
+        }
+        .lis-block--note {
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, .025);
+            border: 1px solid rgba(148, 163, 184, .18);
+            border-radius: 12px;
+        }
+        .lis-muted { color: #7f93ab; font-size: 12px; line-height: 1.85; }
+
+        /* ── خريطة المجالات (عرض اختياري) ── */
+        .lis-map[hidden], .lis-fields[hidden] { display: none !important; }
+        .lis-map__note {
+            max-width: 720px;
+            margin: 0 auto 18px;
+            padding: 10px 14px;
+            text-align: center;
+            color: #a8b8ce;
+            font-size: 12.5px;
+            line-height: 1.95;
+            background: rgba(251, 191, 36, .06);
+            border: 1px solid rgba(251, 191, 36, .28);
+            border-radius: 12px;
+        }
+        .lis-map__nodes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            list-style: none;
+        }
+        .lis-node {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 16px;
+            text-align: start;
+            font-family: inherit;
+            cursor: pointer;
+            background: radial-gradient(circle at 20% 20%, rgba(6, 182, 212, .12), transparent 60%), #0e1729;
+            border: 1px solid rgba(148, 163, 184, .28);
+            border-radius: 18px;
+        }
+        .lis-node:hover { border-color: rgba(6, 182, 212, .5); }
+        .lis-node:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+        .lis-node__name { color: #fff; font-size: 14px; font-weight: 800; line-height: 1.6; }
+        .lis-node__status { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .lis-node__status.lis-status--ok { color: #86efac; background: rgba(34, 197, 94, .12); }
+        .lis-node__status.lis-status--warn { color: #fbbf24; background: rgba(245, 158, 11, .12); }
+        .lis-node__status.lis-status--muted { color: #a8b8ce; background: rgba(148, 163, 184, .12); }
+
+        /* ── عن المنصة ── */
+        .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .about-item {
+            padding: 16px;
+            background: rgba(255, 255, 255, .02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+        .about-item h3 { color: #fff; font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+        .about-item p { color: #a9bcd0; font-size: 13px; line-height: 1.9; }
+        .about-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 18px;
+            margin: 26px 0 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .about-links a { color: #a5f3fc; text-decoration: none; }
+        .about-links a:hover { text-decoration: underline; }
+        .about-credit { text-align: center; color: #7f93ab; font-size: 12.5px; }
+        .about-credit a { color: #c4b5fd; font-weight: 700; text-decoration: none; }
+        .about-credit a:hover { text-decoration: underline; }
+
+        @media (max-width: 640px) {
+            .lis-fields { grid-template-columns: 1fr; }
+            .hero-cta { width: 100%; justify-content: center; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .lis-field__chev { transition: none; }
+            .game-card, .play-btn { transition: none; }
+        }
+        section[id] { scroll-margin-top: 84px; }
+        .path-start { margin-top: 10px; align-self: flex-start; font-size: 12px; padding: 7px 14px; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
+
     </style>
 </head>
 
 <body>
-    <!-- شريط التنقل الموحد -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a class="brand" href="index.html" aria-label="MaktabaPlay — الرئيسية">
-                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="44" height="44" decoding="async">
-                <span>MaktabaPlay</span>
-            </a>
-            <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="فتح قائمة التنقّل"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#menu"></use></svg></button>
-            <div class="nav-links" id="siteNav">
-                <a href="index.html" class="active">الرئيسية</a>
-                <a href="my-learning.html">تعلّمي</a>
-                <a href="about.html">من نحن</a>
-                <a href="contact.html">تواصل</a>
-                <a href="partners.html">شركاء</a>
-            </div>
-            <div id="authLinks" style="display: flex; gap: 10px; align-items: center;">
-                <!-- سيتم ملؤه بواسطة auth.js -->
-            </div>
-        </div>
-    </nav>
 
-    <!-- Hero Section -->
-    <section class="hero">
+    <!-- 1) Hero -->
+    <section class="hero" id="top">
         <div class="hero-content">
-            <img class="hero-figure" src="pics/UI Illustrations/game controler.png" alt="رسم يد تحكم" width="198" height="156" decoding="async">
+            <img class="hero-figure" src="pics/UI Illustrations/library building.png" alt="رسم مبنى مكتبة" width="259" height="170" decoding="async">
             <div class="hero-kicker">9 ألعاب تعليمية متخصصة</div>
-            <h1 class="hero-title">تعلم علوم المكتبات بمتعة وتحدي</h1>
+            <p class="hero-en" lang="en" dir="ltr">Discover. Play. Learn.</p>
+            <h1 class="hero-title">اكتشف المعرفة، وتعلّم من خلال اللعب</h1>
             <p class="hero-desc">
-                أول منصة ألعاب عربية متخصصة في علم المكتبات والمعلومات. نافس زملاءك، اجمع النقاط، واحصل على شارات
-                الإنجاز في رحلتك لاحتراف الفهرسة والتصنيف والمخطوطات.
+                منصة تعلّم تفاعلية في علوم المكتبات والمعلومات (LIS)، مبنيّة على ألعاب تعليمية وتحديات وتجارب تطبيقية:
+                فهرسة MARC 21، وتصنيف ديوي، وترتيب الرفوف، وخدمات المستفيدين، وإدارة المكتبات. ابدأ من أي لعبة، بلا
+                حساب ولا خطوات إلزامية.
             </p>
-            <div>
-                <a href="#games" class="btn btn-primary" style="font-size: 18px; padding: 14px 32px;">ابدأ اللعب الآن
-                    ↓</a>
+            <div class="hero-actions">
+                <a href="#games" class="btn btn-primary hero-cta">ابدأ اللعب الآن ↓</a>
+                <a href="#fields" class="btn hero-cta hero-cta--ghost">استكشف المجالات</a>
             </div>
         </div>
     </section>
@@ -647,47 +852,96 @@
             </div>
         </div>
 
-        <!-- مسارات التعلم -->
-        <section id="paths" data-mpx-reveal>
-            <h2 class="section-title"><span data-mp-icon="map" aria-hidden="true"></span> مسارات التعلم</h2>
-            <p style="text-align:center;color:#8fa3c0;font-size:14px;margin:-8px 0 24px">
-                تعلّم بترتيب مترابط بدل التنقل العشوائي بين الألعاب.
-            </p>
-            <div class="paths-grid" id="pathsGrid" aria-busy="true">
-                <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
-                <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
-                <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
-            </div>
-        </section>
+    </section>
 
-        <!-- تقدمك المحلي -->
-        <div class="leaderboard-section" data-mpx-reveal>
+    <!-- 3) مسارات التعلم (اختيارية) -->
+    <section class="container section-block" id="paths" data-mpx-reveal>
+        <h2 class="section-title"><span data-mp-icon="map" aria-hidden="true"></span> مسارات التعلم</h2>
+        <p class="section-intro">
+            تسلسل مقترح لتجارب قائمة. المسار اختياري وترتيبه إرشادي: يمكنك لعب أي لعبة في أي وقت، دون اختيار مسار.
+        </p>
+        <div class="paths-grid" id="pathsGrid" aria-busy="true">
+            <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
+            <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
+            <div class="mp-skel mp-skel--card" aria-hidden="true"></div>
+        </div>
+    </section>
+
+    <!-- 4) اكتشف علوم المكتبات والمعلومات -->
+    <section class="container section-block" id="fields" data-mpx-reveal>
+        <h2 class="section-title"><span data-mp-icon="digital-library" aria-hidden="true"></span> استكشف علوم المكتبات والمعلومات</h2>
+        <p class="section-intro" id="lisIntro"></p>
+
+        <div class="lis-toolbar">
+            <button type="button" id="lisViewToggle" class="btn btn-ghost lis-toggle" aria-pressed="false">عرض خريطة المجالات</button>
+        </div>
+        <p id="lisViewStatus" class="lis-sr" role="status" aria-live="polite"></p>
+
+        <div id="lisFields" class="lis-fields" aria-busy="true"></div>
+
+        <div id="lisMap" class="lis-map" hidden>
+            <p class="lis-map__note" id="lisMapNote"></p>
+            <ul class="lis-map__nodes" id="lisMapNodes"></ul>
+        </div>
+
+        <noscript><p class="lis-muted" style="text-align:center">لعرض المجالات السبعة يلزم تشغيل JavaScript.</p></noscript>
+    </section>
+
+    <!-- 6) تقدمك على هذا الجهاز -->
+    <section class="container section-block" id="progress" data-mpx-reveal>
+        <div class="leaderboard-section">
             <h2 class="leaderboard-title"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#analytics"></use></svg> تقدمك على هذا الجهاز</h2>
             <div id="myProgressPanel" aria-busy="true">
                 <div class="mp-skel mp-skel--stats" aria-hidden="true"></div>
             </div>
         </div>
-
-        <!-- اقتباس -->
-        <div class="library-quote" data-mpx-reveal>
-            <div class="quote-text" style="font-family: sans-serif;" dir="ltr">
-                "When in doubt, go to the library."
-            </div>
-            <div class="quote-author" dir="ltr">- J.K. Rowling</div>
-        </div>
-
     </section>
 
-    <!-- الفوتر الموحد -->
-    <footer>
-        <div class="footer-inner">
-            <div style="display:flex;align-items:center;gap:10px">
-                <img class="brand-logo" src="pics/Brand Identity/maktabaplay_logo.png" alt="" width="36" height="36" loading="lazy" decoding="async" style="width:36px;height:36px">
-                <span>© 2026 MaktabaPlay – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</span>
+    <!-- 7) عن المنصة -->
+    <section class="container section-block" id="about" data-mpx-reveal>
+        <h2 class="section-title">عن MaktabaPlay</h2>
+        <p class="section-intro">
+            منصة عربية مستقلة تجمع أربعة عناصر في مكان واحد: تعلّم قائم على الألعاب، وتحفيز مبني على النشاط الحقيقي،
+            وسياق أكاديمي في علوم المكتبات والمعلومات، وتطبيق عملي في مواقف قريبة من العمل المكتبي.
+        </p>
+        <div class="about-grid">
+            <div class="about-item">
+                <h3>التعلّم باللعب</h3>
+                <p>اللعبة نفسها هي طريقة التعلّم: تفاعل وقرارات وأخطاء مصحوبة بتفسير — لا نصّ يُقرأ ثم يُختبر حفظه.</p>
             </div>
-            <div><a href="contact.html">اتصل بنا</a> · <a href="partners.html">شراكات</a></div>
+            <div class="about-item">
+                <h3>التحفيز (Gamification)</h3>
+                <p>XP ومستويات وشارات تُبنى على ما لعبته فعلًا، وتظهر في لوحة «تعلّمي» على هذا الجهاز.</p>
+            </div>
+            <div class="about-item">
+                <h3>السياق الأكاديمي</h3>
+                <p>سبعة مجالات توضّح أين تقع كل لعبة في خريطة علوم المكتبات والمعلومات، وما تغطيه وما لا تغطيه بعد.</p>
+            </div>
+            <div class="about-item">
+                <h3>التطبيق العملي</h3>
+                <p>مهام تحاكي العمل المكتبي: تسجيلة تحتاج تدقيقًا، ورفّ يحتاج ترتيبًا، ومستفيد يحتاج توجيهًا، وميزانية تحتاج قرارًا.</p>
+            </div>
         </div>
-    </footer>
+
+        <div class="library-quote" data-mpx-reveal>
+            <div class="quote-text" style="font-family: sans-serif;" dir="ltr" lang="en">
+                "When in doubt, go to the library."
+            </div>
+            <div class="quote-author" dir="ltr" lang="en">- J.K. Rowling</div>
+        </div>
+
+        <div class="about-links">
+            <a href="about.html">من نحن</a>
+            <a href="contact.html">تواصل</a>
+            <a href="partners.html">المشاركة والشراكات</a>
+            <a href="my-learning.html">لوحة تعلّمي</a>
+        </div>
+        <p class="about-credit">
+            مشروع مستقل من إعداد
+            <a href="https://pluto6169.github.io/Mohammed_Tarek_Portfolio/" target="_blank" rel="noopener">محمد طارق</a>
+        </p>
+    </section>
+
 
     <!-- Auth JS -->
     <script src="assets/auth.js"></script>
@@ -696,24 +950,6 @@
     <script src="assets/js/mp-experience.js"></script>
     <script src="assets/js/background-music.js"></script>
     <script src="assets/js/icons.js"></script>
-    <script>
-        /* قائمة التنقّل المدمجة في الشاشات الصغيرة: زر واحد + إغلاق واضح */
-        (function () {
-            const btn = document.getElementById('navToggle');
-            const nav = document.getElementById('siteNav');
-            if (!btn || !nav) return;
-            function set(open) {
-                nav.classList.toggle('is-open', open);
-                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                btn.setAttribute('aria-label', open ? 'إغلاق قائمة التنقّل' : 'فتح قائمة التنقّل');
-                btn.innerHTML = window.MPIcons.svg(open ? 'close' : 'menu');
-            }
-            btn.addEventListener('click', () => set(!nav.classList.contains('is-open')));
-            nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-            document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-            window.addEventListener('resize', () => { if (window.innerWidth > 780) set(false); });
-        })();
-    </script>
     <script>
         (function () {
             const esc = s => String(s == null ? '' : s).replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -737,6 +973,7 @@
                             ${p.steps.map(st => `<a class="path-step ${st.done ? 'is-done' : ''}" href="${esc(st.url)}">${icon(st.icon)} ${esc(st.title)}</a>`).join('')}
                         </div>
                         <div style="margin-top:10px;font-size:11px;color:#7f93ab">${n(p.done)}/${n(p.total)} خطوات · ${n(p.pct)}%</div>
+                        ${(() => { const next = p.steps.find(st => !st.done) || p.steps[0]; return next ? `<a class="play-btn path-start" href="${esc(next.url)}">${p.done === p.total ? 'أعد المسار' : 'ابدأ المسار'} ←</a>` : ''; })()}
                     </div>`).join('');
             }
 
@@ -792,9 +1029,19 @@
                 renderPaths();
                 renderProgress();
                 if (window.MPX) window.MPX.refresh(document);
+                /* المسارات والتقدم يُبنيان بعد التحميل فيتغيّر موضع الأقسام:
+                   أعِد ضبط الانتقال إلى المرساة حتى لا يختفي عنوان القسم. */
+                if (location.hash) {
+                    const target = document.getElementById(location.hash.slice(1));
+                    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+                }
             });
         })();
     </script>
+    <script src="data/fields.js"></script>
+    <script src="assets/js/home-fields.js"></script>
+    <script src="assets/js/page-shell.js"></script>
+    <script>MPPageShell.init({ active: 'home' });</script>
 </body>
 
 </html>
