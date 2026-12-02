@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MaktabaPlay – العب وتعلم مع المكتبات</title>
-    <meta name="description" content="MaktabaPlay: تسع ألعاب عربية لتعلم علم المكتبات والمعلومات — فهرسة MARC21، تصنيف ديوي، مخطوطات، خدمات مستفيدين، وإدارة مكتبات.">
+    <title>MaktabaPlay — تعلّم علوم المكتبات والمعلومات باللعب</title>
+    <meta name="description" content="MaktabaPlay منصة تعليمية تفاعلية مستقلة لتعلّم علوم المكتبات والمعلومات (LIS) عبر تسع ألعاب وتحديات تطبيقية: الفهرسة وMARC 21، وتصنيف ديوي وترتيب الرفوف، والخدمات المرجعية، وإدارة المكتبات. ابدأ اللعب بلا تسجيل.">
     <meta name="theme-color" content="#070c15">
     <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
     <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="MaktabaPlay – العب وتعلم مع المكتبات">
-    <meta property="og:description" content="تسع ألعاب تعليمية في علم المكتبات والمعلومات: فهرسة، تصنيف، مخطوطات، خدمات مستفيدين، وإدارة.">
+    <meta property="og:site_name" content="MaktabaPlay">
+    <meta property="og:title" content="MaktabaPlay — تعلّم علوم المكتبات والمعلومات باللعب">
+    <meta property="og:description" content="منصة تعلّم تفاعلية في علوم المكتبات والمعلومات: تسع ألعاب وتجارب تطبيقية في الفهرسة والتصنيف والخدمات المرجعية وإدارة المكتبات. العب مباشرة بلا حساب.">
     <meta property="og:image" content="pics/Brand Identity/maktabaplay_logo.png">
     <meta name="twitter:card" content="summary_large_image">
     <!-- الرابط لخط Tajawal -->
@@ -873,7 +874,7 @@
         <p class="section-intro" id="lisIntro"></p>
 
         <div class="lis-toolbar">
-            <button type="button" id="lisViewToggle" class="btn btn-ghost lis-toggle" aria-pressed="false">عرض خريطة المجالات</button>
+            <button type="button" id="lisViewToggle" class="btn btn-ghost lis-toggle" aria-pressed="false">عرض المجالات في شبكة</button>
         </div>
         <p id="lisViewStatus" class="lis-sr" role="status" aria-live="polite"></p>
 
@@ -933,12 +934,11 @@
         <div class="about-links">
             <a href="about.html">من نحن</a>
             <a href="contact.html">تواصل</a>
-            <a href="partners.html">المشاركة والشراكات</a>
             <a href="my-learning.html">لوحة تعلّمي</a>
         </div>
         <p class="about-credit">
-            مشروع مستقل من إعداد
-            <a href="https://pluto6169.github.io/Mohammed_Tarek_Portfolio/" target="_blank" rel="noopener">محمد طارق</a>
+            مشروع مستقل من تطوير محمد طارق ·
+            <a href="https://pluto6169.github.io/Mohammed_Tarek_Portfolio/" target="_blank" rel="noopener noreferrer">Portfolio</a>
         </p>
     </section>
 
@@ -1031,11 +1031,26 @@
                 if (window.MPX) window.MPX.refresh(document);
                 /* المسارات والتقدم يُبنيان بعد التحميل فيتغيّر موضع الأقسام:
                    أعِد ضبط الانتقال إلى المرساة حتى لا يختفي عنوان القسم. */
-                if (location.hash) {
-                    const target = document.getElementById(location.hash.slice(1));
-                    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
-                }
+                settleHash();
+                window.addEventListener('load', settleHash);
+                setTimeout(settleHash, 120);
+                setTimeout(settleHash, 500);
+                /* تحميل خط Tajawal يغيّر ارتفاع النص فيتحرك موضع القسم بعد الرسم */
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(settleHash);
             });
+
+            function settleHash() {
+                const id = location.hash ? location.hash.slice(1) : '';
+                const target = id ? document.getElementById(id) : null;
+                if (!target) return;
+                /* الانتقال إلى المرساة يصل فورًا حتى لو تعطّل التمرير الملساء
+                   (تبويب غير مرئي، إعدادات تقليل الحركة، أو جهاز بطيء). */
+                const root = document.documentElement;
+                const prev = root.style.scrollBehavior;
+                root.style.scrollBehavior = 'auto';
+                target.scrollIntoView({ block: 'start' });
+                root.style.scrollBehavior = prev;
+            }
         })();
     </script>
     <script src="data/fields.js"></script>
