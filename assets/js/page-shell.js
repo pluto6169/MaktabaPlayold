@@ -1,37 +1,37 @@
 /* ============================================================
    MaktabaPlay — Page Shell
-   غلاف واحد لصفحات المحتوى الست (الرئيسية، من نحن، تواصل، شركاء،
-   الملف الشخصي، وصّل المفاهيم): هيدر mp-header + تذييل موحّد.
+   غلاف واحد لصفحات المحتوى: هيدر mp-header + تذييل موحّد.
 
    يعيد استخدام مكوّن mp-header وأنماطه في assets/css/game-header.css
    وتوكنز assets/css/brand-tokens.css، ولا يعرّف هوية بصرية جديدة.
    لا يلمس محرّكات الألعاب ولا محتوى الصفحات.
 
-   الاستخدام: MPPageShell.init({ active: 'about' })
-   القيم المتاحة لـ active: home | games | learning | about | contact | partners
+   التنقّل الرئيسي ثلاثة مقاصد فقط (الألعاب، المجالات، تقدّمي)؛
+   الشعار يعود إلى الصفحة الرئيسية. بقية الروابط في التذييل.
+
+   الاستخدام: MPPageShell.init({ active: 'games' })
+   القيم المتاحة لـ active: games | fields | learning
    ============================================================ */
 (function () {
   'use strict';
 
   var LOGO = 'pics/Brand Identity/maktabaplay_logo.png';
+  var PORTFOLIO = 'https://pluto6169.github.io/Mohammed_Tarek_Portfolio/';
 
-  /* بنود التنقّل: كل صفحة من الصفحات الست تعرض هذه البنود نفسها */
+  /* بنود التنقّل الرئيسي — ثلاثة مقاصد تعلّمية فقط */
   var NAV = [
-    { key: 'home', label: 'الرئيسية', href: 'index.html' },
     { key: 'games', label: 'الألعاب', href: 'index.html#games' },
     { key: 'fields', label: 'المجالات', href: 'index.html#fields' },
-    { key: 'paths', label: 'المسارات', href: 'index.html#paths' },
     { key: 'learning', label: 'تقدّمي', href: 'my-learning.html' }
   ];
 
   var FOOTER_NAV = [
     { label: 'الألعاب', href: 'index.html#games' },
     { label: 'المجالات', href: 'index.html#fields' },
-    { label: 'المسارات', href: 'index.html#paths' },
+    { label: 'المسارات التعليمية', href: 'index.html#paths' },
     { label: 'تقدّمي', href: 'my-learning.html' },
     { label: 'من نحن', href: 'about.html' },
-    { label: 'تواصل', href: 'contact.html' },
-    { label: 'شراكات', href: 'partners.html' }
+    { label: 'تواصل', href: 'contact.html' }
   ];
 
   function esc(s) {
@@ -42,6 +42,20 @@
 
   function icon(name) {
     return window.MPIcons ? window.MPIcons.svg(name) : '';
+  }
+
+  /* على الصفحة الرئيسية نصِل إلى الأقسام بمرساة محلية (انتقال داخل الصفحة)،
+     ومن أي صفحة أخرى نعود إلى الصفحة الرئيسية ثم إلى المرساة. */
+  function isHome() {
+    var p = location.pathname.split('/').pop();
+    return p === '' || p === 'index.html';
+  }
+
+  function navHref(item) {
+    var hash = item.href.indexOf('#') >= 0 ? item.href.slice(item.href.indexOf('#')) : '';
+    var base = item.href.split('#')[0];
+    if (base === 'index.html' && hash && isHome()) return hash;
+    return item.href;
   }
 
   function renderHeader(active) {
@@ -63,7 +77,8 @@
 
         <nav class="mp-nav" id="mpNav" aria-label="التنقّل الرئيسي">
           ${NAV.map(function (item) {
-            return `<a href="${esc(item.href)}"${item.key === active ? ' class="is-active" aria-current="page"' : ''}>${esc(item.label)}</a>`;
+            var on = item.key === active;
+            return `<a href="${esc(navHref(item))}"${on ? ' class="is-active" aria-current="page"' : ''}>${esc(item.label)}</a>`;
           }).join('')}
         </nav>
 
@@ -94,21 +109,41 @@
   function renderFooter() {
     var host = document.querySelector('footer.mp-footer');
     if (!host) {
-      host = document.createElement('footer');
-      host.className = 'mp-footer';
-      document.body.appendChild(host);
+      /* لا نكرّر تذييلًا قائمًا: نتبنّاه بدل إضافة ثانٍ يصنع تذييلين في الصفحة */
+      host = document.querySelector('footer');
+      if (host) {
+        host.classList.add('mp-footer');
+      } else {
+        host = document.createElement('footer');
+        host.className = 'mp-footer';
+        document.body.appendChild(host);
+      }
     }
+
+    var year = new Date().getFullYear();
+
     host.innerHTML = `
       <div class="mp-footer__inner">
         <div class="mp-footer__brand">
           <img src="${LOGO}" alt="" width="34" height="34" loading="lazy" decoding="async">
-          <span><b>MaktabaPlay</b> · © 2026 – مشروع فردي بالكامل بواسطة محمد طارق عبدالمنعم</span>
+          <span class="mp-footer__brandtext">
+            <b>MaktabaPlay</b>
+            <small>العب • اتعلم • اتطور</small>
+          </span>
         </div>
+
         <nav class="mp-footer__nav" aria-label="روابط التذييل">
           ${FOOTER_NAV.map(function (item) {
             return `<a href="${esc(item.href)}">${esc(item.label)}</a>`;
           }).join('')}
         </nav>
+
+        <div class="mp-footer__meta">
+          <p>مشروع مستقل من تطوير محمد طارق</p>
+          <p class="mp-footer__copy">© ${year} MaktabaPlay · جميع الحقوق محفوظة ·
+            <a href="${PORTFOLIO}" target="_blank" rel="noopener noreferrer">Portfolio</a>
+          </p>
+        </div>
       </div>`;
     return host;
   }
@@ -123,5 +158,12 @@
     return header;
   }
 
-  window.MPPageShell = { init: init, renderHeader: renderHeader, renderFooter: renderFooter };
+  window.MPPageShell = {
+    init: init,
+    renderHeader: renderHeader,
+    renderFooter: renderFooter,
+    NAV: NAV,
+    FOOTER_NAV: FOOTER_NAV,
+    PORTFOLIO_URL: PORTFOLIO
+  };
 })();

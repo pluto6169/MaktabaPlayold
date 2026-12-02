@@ -7,7 +7,12 @@
     <meta name="theme-color" content="#070c15">
     <link rel="icon" type="image/png" href="pics/Brand Identity/maktabaplay_logo.png">
     <link rel="apple-touch-icon" href="pics/Brand Identity/maktabaplay_logo.png">
-    <title>تواصل معنا – MaktabaPlay</title>
+    <title>تواصل — MaktabaPlay</title>
+    <meta name="description" content="للتواصل مع مطوّر MaktabaPlay: اقتراحات المحتوى، الإبلاغ عن خطأ، أو ملاحظات على تجربة التعلّم.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MaktabaPlay">
+    <meta property="og:title" content="تواصل — MaktabaPlay">
+    <meta property="og:description" content="اقتراحات وملاحظات وبلاغات عن المحتوى أو تجربة الاستخدام.">
     <!-- الخطوط -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,59 +22,75 @@
     <link rel="stylesheet" href="assets/css/game-header.css">
     <link rel="stylesheet" href="assets/css/mp-experience.css">
     <style>
-        /* تنسيقات إضافية لصفحة الاتصال */
         .contact-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 30px;
+            gap: 24px;
             margin-top: 30px;
+            align-items: start;
         }
 
-        .contact-info {
+        .contact-panel {
             background: #0b1220;
             border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 30px;
+            padding: 28px;
         }
 
         .info-item {
             display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 22px;
         }
 
         .info-icon {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
+            flex: 0 0 auto;
             background: rgba(6, 182, 212, 0.1);
-            border-radius: 16px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
             color: var(--brand-2);
-        }
-
-        .info-text {
-            flex: 1;
         }
 
         .info-text h4 {
             color: white;
             margin-bottom: 4px;
-            font-size: 18px;
+            font-size: 16px;
         }
 
         .info-text p {
             color: #94a3b8;
-            font-size: 16px;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .info-text a {
+            color: #a5f3fc;
+            text-decoration: none;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .info-text a:hover {
+            text-decoration: underline;
+        }
+
+        .info-text a:focus-visible,
+        .social-link:focus-visible,
+        .mail-cta:focus-visible {
+            outline: 2px solid #67e8f9;
+            outline-offset: 3px;
+            border-radius: 8px;
         }
 
         .social-links {
             display: flex;
-            gap: 15px;
-            margin-top: 30px;
+            gap: 12px;
+            margin-top: 26px;
         }
 
         .social-link {
@@ -80,77 +101,62 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #041014;
-            text-decoration: none;
-            font-weight: 800;
             transition: 0.2s;
+        }
+
+        .social-link img {
+            width: 60%;
+            height: 60%;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
         }
 
         .social-link:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(6, 182, 212, 0.3);
+            box-shadow: 0 8px 18px rgba(6, 182, 212, 0.25);
         }
 
-        .contact-form {
-            background: linear-gradient(180deg, #0e1626, #0b1220 60%);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 30px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #cbd5e1;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 14px 16px;
-            background: #0b1220;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            color: white;
-            font-family: 'Tajawal', sans-serif;
-            font-size: 16px;
-            transition: 0.2s;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--brand-2);
-            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
-        }
-
-        textarea.form-control {
-            min-height: 140px;
-            resize: vertical;
-        }
-
-        .btn-submit {
+        .mail-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 13px 26px;
+            border-radius: 40px;
             background: linear-gradient(135deg, var(--brand), var(--brand-2));
             color: #041014;
-            border: none;
-            padding: 14px 30px;
-            border-radius: 40px;
             font-weight: 800;
-            font-size: 18px;
-            cursor: pointer;
-            transition: 0.2s;
-            width: 100%;
-            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            text-decoration: none;
         }
 
-        .btn-submit:hover {
-            filter: brightness(1.1);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(6, 182, 212, 0.3);
+        .mail-cta:hover {
+            filter: brightness(1.08);
+        }
+
+        .contact-hint {
+            margin-top: 16px;
+            color: #7f93ab;
+            font-size: 13px;
+            line-height: 1.85;
+        }
+
+        .topic-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            list-style: none;
+        }
+
+        .topic-list li {
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(148, 163, 184, .2);
+            color: #c7d6e8;
+            font-size: 12.5px;
+            font-weight: 600;
         }
 
         @media (max-width: 768px) {
@@ -159,87 +165,10 @@
             }
         }
 
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-            justify-content: center;
-            /* لتوسيط الأيقونات */
-        }
-
-        .social-link {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            /* شكل دائري */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-            /* إزالة الخلفية المتدرجة */
-            transition: 0.2s;
-            overflow: hidden;
-            /* لضبط الصور داخل الإطار الدائري */
-        }
-
-        .social-link img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            /* تغطية المساحة مع الحفاظ على نسبة الأبعاد */
-            border-radius: 50%;
-            /* لضمان أن الصورة نفسها دائرية */
-        }
-
-        .social-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(6, 182, 212, 0.3);
-        }
-
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-        }
-
-        .social-link {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            /* نفس شكل الأيقونات السابقة (مربع بزوايا دائرية) */
-            background: linear-gradient(135deg, var(--brand), var(--brand-2));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-            overflow: hidden;
-            /* لضبط الصورة داخل الإطار */
-            text-decoration: none;
-        }
-
-        .social-link img {
-            width: 60%;
-            /* لتقليل حجم الصورة قليلاً (نفس تأثير الأيقونات) */
-            height: 60%;
-            object-fit: contain;
-            /* يحافظ على أبعاد الصورة ولا يقصها */
-            filter: brightness(0) invert(1);
-            /* يحول الصورة إلى اللون الأبيض (إذا كانت سوداء) */
-        }
-
-        .social-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(6, 182, 212, 0.3);
-        }
-
-        /* إذا كانت الصورة تحتاج إلى لون مختلف (إزالة التأثير) */
-        .social-link img.colored {
-            filter: none;
-            /* استخدم هذا الكلاس إذا كانت الصورة ملونة ولا تريد تحويلها للأبيض */
-        }
-
-        .social-link img.normal {
-            filter: none;
+        @media (prefers-reduced-motion: reduce) {
+            .social-link:hover {
+                transform: none;
+            }
         }
     </style>
 </head>
@@ -250,84 +179,76 @@
     <section class="container">
         <!-- عنوان الصفحة -->
         <div class="card" style="text-align: center;">
-            <div class="kicker">تواصل معنا</div>
-            <h1 class="h1" style="font-size: 40px;">نسعد بخدمتكم</h1>
-            <p class="lead" style="max-width: 700px; margin: 20px auto;">
-                هل لديك استفسار أو اقتراح؟ نرحب بمراسلتك. يمكنك أيضاً التواصل عبر وسائل التواصل الاجتماعي.
+            <div class="kicker">تواصل</div>
+            <h1 class="h1" style="font-size: clamp(28px, 5vw, 40px);">اقتراح أو ملاحظة؟</h1>
+            <p class="lead" style="max-width: 720px; margin: 20px auto;">
+                MaktabaPlay مشروع مستقل قيد التطوير، وملاحظات المستخدمين مؤثّرة في تحسين المحتوى وتجربة الاستخدام.
+                اكتب مباشرة إلى بريد المطوّر.
             </p>
         </div>
 
-        <!-- شبكة الاتصال: معلومات + نموذج -->
+        <!-- شبكة التواصل: معلومات + طرق المراسلة -->
         <div class="contact-grid">
-            <!-- جهة اليمين: معلومات الاتصال -->
-            <div class="contact-info">
-                <h2 class="kicker" style="font-size: 20px; margin-bottom: 20px; display:flex;align-items:center;gap:8px">
-                    <img src="pics/UI Illustrations/information.png" alt="" width="22" height="22" style="width:22px;height:22px;object-fit:contain" loading="lazy">
-                    معلومات التواصل
-                </h2>
+            <!-- معلومات التواصل -->
+            <div class="contact-panel">
+                <h2 class="kicker" style="font-size: 18px; margin-bottom: 20px;">قنوات التواصل</h2>
 
                 <div class="info-item">
                     <div class="info-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#mail"></use></svg></div>
                     <div class="info-text">
                         <h4>البريد الإلكتروني</h4>
-                        <p>mohammedtarek882@gmail.com</p>
-                    </div>
-                </div>
-
-                <div class="info-item">
-                    <div class="info-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#phone"></use></svg></div>
-                    <div class="info-text">
-                        <h4>الهاتف</h4>
-                        <p>+20 1226346556</p>
+                        <p><a href="mailto:mohammedtarek882@gmail.com">mohammedtarek882@gmail.com</a></p>
                     </div>
                 </div>
 
                 <div class="info-item">
                     <div class="info-icon"><svg class="mp-icon" aria-hidden="true" focusable="false"><use href="assets/icons/sprite.svg#pin"></use></svg></div>
                     <div class="info-text">
-                        <h4>المقر</h4>
-                        <p>القاهرة - جمهورية مصر العربية</p>
+                        <h4>الموقع</h4>
+                        <p>القاهرة — جمهورية مصر العربية</p>
                     </div>
                 </div>
 
-                <!-- وسائل التواصل الاجتماعي -->
-                <!-- أيقونات التواصل الاجتماعي -->
-                <h3 class="kicker" style="margin: 30px 0 15px;">تابعنا</h3>
+                <h3 class="kicker" style="margin: 26px 0 12px; font-size: 16px;">حسابات المطوّر</h3>
                 <div class="social-links">
-                    <a href="https://github.com/pluto6169" class="social-link" target="_blank"><img
-                            src="icons/github.png"> </a>
-                    <a href="https://www.linkedin.com/in/mohammed-tarek-44b90a287/" class="social-link"
-                        target="_blank"><img src="icons/link.png"></a>
-                    <a href="https://discord.gg/ZjMJS47b" class="social-link" target="_blank"><img
-                            src="icons/dis.png"></a>
+                    <a class="social-link" href="https://github.com/pluto6169" target="_blank" rel="noopener noreferrer"
+                        aria-label="حساب المطوّر على GitHub">
+                        <img src="icons/github.png" alt="" width="26" height="26" loading="lazy">
+                    </a>
+                    <a class="social-link" href="https://www.linkedin.com/in/mohammed-tarek-44b90a287/" target="_blank"
+                        rel="noopener noreferrer" aria-label="حساب المطوّر على LinkedIn">
+                        <img src="icons/link.png" alt="" width="26" height="26" loading="lazy">
+                    </a>
+                    <a class="social-link" href="https://discord.gg/ZjMJS47b" target="_blank" rel="noopener noreferrer"
+                        aria-label="مجتمع المطوّر على Discord">
+                        <img src="icons/dis.png" alt="" width="26" height="26" loading="lazy">
+                    </a>
                 </div>
-
             </div>
 
-            <!-- جهة اليسار: نموذج الاتصال -->
-            <div class="contact-form">
-                <h2 class="kicker" style="font-size: 20px; margin-bottom: 20px;">أرسل رسالة</h2>
-                <form id="contactForm" onsubmit="event.preventDefault(); alert('شكراً لتواصلك. سيتم الرد قريباً.');">
-                    <div class="form-group">
-                        <label>الاسم الكامل</label>
-                        <input type="text" class="form-control" placeholder="أدخل اسمك" required>
-                    </div>
-                    <div class="form-group">
-                        <label>البريد الإلكتروني</label>
-                        <input type="email" class="form-control" placeholder="example@domain.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label>الموضوع</label>
-                        <input type="text" class="form-control" placeholder="موضوع الرسالة" required>
-                    </div>
-                    <div class="form-group">
-                        <label>الرسالة</label>
-                        <textarea class="form-control" placeholder="اكتب رسالتك هنا..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn-submit">إرسال الرسالة</button>
-                </form>
-                <p style="color: #6b7280; font-size: 14px; margin-top: 15px;">
-                    * ستصلك نسخة من الرسالة على بريدك الإلكتروني.
+            <!-- طرق المراسلة -->
+            <div class="contact-panel">
+                <h2 class="kicker" style="font-size: 18px; margin-bottom: 20px;">أرسل رسالة</h2>
+                <p style="color: #b6c6da; font-size: 15px; line-height: 1.9;">
+                    لا توجد في المنصة قاعدة بيانات للرسائل، لذا لا نعرض نموذجًا يبدو كأنه يرسل ثم لا يرسل. استخدم
+                    بريدك مباشرةً، أو افتح رسالة جاهزة بالضغط على الزر:
+                </p>
+                <a class="mail-cta"
+                    href="mailto:mohammedtarek882@gmail.com?subject=%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A9%20%D8%B9%D9%84%D9%89%20MaktabaPlay">
+                    اكتب رسالة بالبريد
+                </a>
+                <p class="contact-hint">
+                    أسرع طريقة للرد أن تذكر في رسالتك: اسم اللعبة أو الصفحة، وما الذي حدث أو تقترحه، والمتصفح
+                    المستخدم إن كانت المشكلة تقنية.
+                </p>
+                <ul class="topic-list">
+                    <li>اقتراحات محتوى</li>
+                    <li>تصحيح معلومات</li>
+                    <li>بلاغ خطأ تقني</li>
+                    <li>ملاحظات على التجربة</li>
+                </ul>
+                <p class="contact-hint">
+                    لا توجد صناديق بريد تلقائية ولا تذاكر دعم؛ الرد يصل من المطوّر شخصيًا عند توفّر الوقت.
                 </p>
             </div>
         </div>

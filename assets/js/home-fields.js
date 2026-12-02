@@ -173,9 +173,9 @@
     if (mapHost) mapHost.hidden = !mapOn;
     if (toggle) {
       toggle.setAttribute('aria-pressed', mapOn ? 'true' : 'false');
-      toggle.textContent = mapOn ? 'عرض بطاقات المجالات' : 'عرض خريطة المجالات';
+      toggle.textContent = mapOn ? 'عرض بطاقات المجالات' : 'عرض المجالات في شبكة';
     }
-    if (statusEl) statusEl.textContent = mapOn ? 'تم عرض خريطة المجالات' : 'تم عرض بطاقات المجالات';
+    if (statusEl) statusEl.textContent = mapOn ? 'تم عرض المجالات في شبكة' : 'تم عرض بطاقات المجالات';
   }
 
   if (toggle) toggle.addEventListener('click', () => setView(!mapOn));

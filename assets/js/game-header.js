@@ -55,15 +55,14 @@
         </div>
 
         <nav class="mp-nav" id="mpNav" aria-label="التنقّل الرئيسي">
-          <a href="${home}" class="${active === 'home' ? 'is-active' : ''}">الرئيسية</a>
-          <a href="${home}#games" class="${active === 'games' ? 'is-active' : ''}">الألعاب</a>
-          <a href="${home}#fields" class="${active === 'fields' ? 'is-active' : ''}">المجالات</a>
-          <a href="${learning}" class="${active === 'achievements' ? 'is-active' : ''}">تقدّمي</a>
+          <a href="${home}#games" class="${active === 'games' ? 'is-active' : ''}"${active === 'games' ? ' aria-current="page"' : ''}>الألعاب</a>
+          <a href="${home}#fields" class="${active === 'fields' ? 'is-active' : ''}"${active === 'fields' ? ' aria-current="page"' : ''}>المجالات</a>
+          <a href="${learning}" class="${active === 'achievements' ? 'is-active' : ''}"${active === 'achievements' ? ' aria-current="page"' : ''}>تقدّمي</a>
         </nav>
 
         <div class="mp-header__actions">
           <div id="authLinks"></div>
-          <button class="mp-icon-btn mp-menu-btn" id="mpMenuBtn" aria-label="فتح القائمة" aria-expanded="false">${icon('menu')}</button>
+          <button class="mp-icon-btn mp-menu-btn" id="mpMenuBtn" aria-label="فتح القائمة" aria-controls="mpNav" aria-expanded="false">${icon('menu')}</button>
           <a class="mp-back" href="${home}" title="العودة إلى مكتبة الألعاب">
             ${icon('back')}<b>رجوع</b>
           </a>
@@ -91,11 +90,16 @@
     const menu = host.querySelector('#mpMenuBtn');
     const nav = host.querySelector('#mpNav');
     if (menu && nav) {
-      menu.addEventListener('click', () => {
-        const open = nav.classList.toggle('is-open');
+      const setMenu = (open) => {
+        nav.classList.toggle('is-open', open);
         menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
         menu.innerHTML = icon(open ? 'close' : 'menu');
-      });
+      };
+      menu.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+      nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+      window.addEventListener('resize', () => { if (window.innerWidth > 900) setMenu(false); });
     }
 
     document.body.classList.add('mp-has-header');
