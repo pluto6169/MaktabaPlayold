@@ -30,7 +30,7 @@
     { label: 'المجالات', href: 'index.html#fields' },
     { label: 'المسارات التعليمية', href: 'index.html#paths' },
     { label: 'تقدّمي', href: 'my-learning.html' },
-    { label: 'من نحن', href: 'about.html' },
+    { label: 'عن المشروع', href: 'about.html' },
     { label: 'تواصل', href: 'contact.html' }
   ];
 

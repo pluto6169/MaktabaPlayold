@@ -26,7 +26,9 @@
 
 **MaktabaPlay** is an independent educational web platform that transforms core **Library and Information Science (LIS)** concepts into interactive games and hands-on learning experiences.
 
-Initiated in **2025** as a solo personal project, MaktabaPlay is an evolving platform continuously refined through iterative development stages, structural refactoring, UI/UX enhancements, and curriculum-aligned content updates. Its core mission is to make library science concepts more engaging, accessible, and enjoyable through **gamification**.
+Initiated in **2025** as a solo personal project, MaktabaPlay is an evolving platform continuously refined through iterative development stages, structural refactoring, UI/UX enhancements, and curriculum-aligned content updates. Its core mission is to make library science concepts more engaging, accessible, and enjoyable through **game-based learning**.
+
+MaktabaPlay keeps two approaches distinct: **Game-Based Learning** (the game itself is the learning method — problems, decisions, mistakes and explanatory feedback) and **Gamification** (XP, levels, badges and progress tracking, whose role is to keep learners practising, not to prove mastery).
 
 ---
 
@@ -48,7 +50,7 @@ The platform currently features **nine** interactive learning experiences coveri
 | **2** | **Library Tycoon** | Experience library administration and resource management through an interactive simulation. |
 | **3** | **Classification Ladder** | Progress through classification challenges with escalating difficulty levels. |
 | **4** | **Shelf Sorter** | Practice organizing, shelving, and arranging library materials accurately. |
-| **5** | **Index Tree** | Explore core concepts of indexing, taxonomy, and information organization. |
+| **5** | **Index Tree** | Build classification hierarchy chains by ordering Dewey class numbers from broader to narrower. |
 | **6** | **Classification Race** | Test your speed and accuracy in classifying subjects under time pressure. |
 | **7** | **Quick Training** | Reinforce library science concepts through bite-sized interactive drills. |
 | **8** | **User Guide** | Interactive onboarding module to navigate and master the platform's features. |
@@ -146,7 +148,9 @@ Independently designed, developed, and maintained by:
 
 **MaktabaPlay** هو مشروع تعليمي مستقل يهدف إلى تحويل مفاهيم **علوم المكتبات والمعلومات** إلى ألعاب وتجارب تعليمية تفاعلية عبر الويب.
 
-انطلق المشروع في عام **2025** كمبادرة فردية، ويعمل على تطويره مطور واحد فقط. يمر المشروع بمراحل مستمرة من التطوير، وإعادة هيكلة الكود، وتحسين واجهة وتجربة المستخدم، وإضافة محتوى تعليمي جديد. يسعى **MaktabaPlay** إلى جعل تعلم مفاهيم المكتبات والمعلومات أكثر سهولة ومتعة وفاعلية من خلال توظيف أسلوب **التعلم باللعب (Gamification)**.
+انطلق المشروع في عام **2025** كمبادرة فردية، ويعمل على تطويره مطور واحد فقط. يمر المشروع بمراحل مستمرة من التطوير، وإعادة هيكلة الكود، وتحسين واجهة وتجربة المستخدم، وإضافة محتوى تعليمي جديد. يسعى **MaktabaPlay** إلى جعل تعلّم مفاهيم المكتبات والمعلومات أكثر سهولة ومتعة وفاعلية من خلال **التعلّم القائم على الألعاب**، مع طبقة **تلعيب** تحفيزية.
+
+اللعبة هي وسيلة التعلّم، والتلعيب هو وسيلة التحفيز.
 
 ---
 
@@ -168,7 +172,7 @@ Independently designed, developed, and maintained by:
 | **2** | **Library Tycoon – مدير المكتبة** | تجربة إدارة المكتبات وتنظيم الموارد من خلال محاكاة تفاعلية. |
 | **3** | **Classification Ladder – سلم التصنيف** | التدرج في حل تحديات التصنيف بمستويات صعوبة متصاعدة. |
 | **4** | **Shelf Sorter – منظم الأرفف** | التدريب العملي على تنظيم وترتيب المواد المكتبية على الأرفف. |
-| **5** | **Index Tree – شجرة الكشافات** | استكشاف المفاهيم المرتبطة بالتكشيف وتنظيم المعلومات. |
+| **5** | **Index Tree – شجرة الكشافات** | ترتيب الموضوعات من الأعم إلى الأخص لبناء سلاسل هرمية من أرقام تصنيف ديوي. |
 | **6** | **Classification Race – سباق التصنيف** | اختبار القدرة والسرعة في تصنيف الموضوعات المختلفة تحت ضغط الوقت. |
 | **7** | **Quick Training – التدريب السريع** | ممارسة مفاهيم المكتبات من خلال أنشطة وتدريبات تفاعلية قصيرة. |
 | **8** | **User Guide – دليل المستخدم** | دليل تفاعلي للتعرف على كيفية استخدام المنصة والتنقل بين أقسامها. |
