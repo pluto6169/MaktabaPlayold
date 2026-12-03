@@ -6,7 +6,7 @@
 import { clampInt, nowIso, safeText } from './http.js';
 import { audit } from './audit.js';
 import { contentStats } from './content.js';
-import { GAME_IDS, CANONICAL_GAMES, FEEDBACK_STATUS } from './events.js';
+import { GAME_IDS, CANONICAL_GAMES, GAME_RESULT_TYPES, FEEDBACK_STATUS } from './events.js';
 
 function daysAgoIso(days) {
   return new Date(Date.now() - days * 86400000).toISOString();
@@ -29,9 +29,11 @@ export async function overview(env, params) {
     'SELECT COUNT(*) AS n FROM visitors WHERE consent = 1'
   ).first();
 
+  /* المعدّل يُحسب من جلسات accuracy فقط؛ محاكاة الأداء (Tycoon) ليست إجابات صحيحة/خاطئة */
   const topGames = await env.DB.prepare(
     `SELECT game_id AS gameId, COUNT(*) AS sessions,
-            SUM(correct) AS correct, SUM(total) AS total,
+            SUM(CASE WHEN result_type = 'accuracy' THEN correct ELSE 0 END) AS correct,
+            SUM(CASE WHEN result_type = 'accuracy' THEN total ELSE 0 END) AS total,
             ROUND(AVG(duration_ms)) AS avgDurationMs
      FROM game_sessions WHERE created_at >= ?
      GROUP BY game_id ORDER BY sessions DESC LIMIT 10`
@@ -57,14 +59,22 @@ export async function overview(env, params) {
 
   return {
     range: { days, since },
+    /* معرّفات أجهزة/متصفحات وافقت على المشاركة: ليست أشخاصًا ولا أسماء */
     visitors: visitors ? Number(visitors.n) : 0,
     consentingVisitors: consenting ? Number(consenting.n) : 0,
     sessions: sessions ? Number(sessions.n) : 0,
     attempts: attempts ? Number(attempts.n) : 0,
+    notes: {
+      visitors: 'عدد معرّفات الأجهزة/المتصفحات التي وافقت على المشاركة، وليس عدد أشخاص.',
+      accuracy: 'المعدّل من جلسات نوع accuracy فقط؛ جلسات المحاكاة لا تُحسب إجابات صحيحة أو خاطئة.'
+    },
     topGames: (topGames.results || []).map(r => ({
       gameId: r.gameId,
       sessions: Number(r.sessions) || 0,
-      accuracy: Number(r.total) ? Math.round((Number(r.correct) / Number(r.total)) * 100) : null,
+      resultType: GAME_RESULT_TYPES[r.gameId] || 'accuracy',
+      accuracy: (GAME_RESULT_TYPES[r.gameId] || 'accuracy') === 'accuracy' && Number(r.total)
+        ? Math.round((Number(r.correct) / Number(r.total)) * 100)
+        : null,
       avgDurationMs: r.avgDurationMs == null ? null : Number(r.avgDurationMs)
     })),
     ratings: {
@@ -141,7 +151,9 @@ export async function gamesUsage(env, params) {
   const days = clampInt(params.days, 1, 365, 30);
   const since = daysAgoIso(days);
   const rows = await env.DB.prepare(
-    `SELECT game_id AS gameId, COUNT(*) AS sessions, SUM(total) AS total, SUM(correct) AS correct,
+    `SELECT game_id AS gameId, COUNT(*) AS sessions,
+            SUM(CASE WHEN result_type = 'accuracy' THEN total ELSE 0 END) AS total,
+            SUM(CASE WHEN result_type = 'accuracy' THEN correct ELSE 0 END) AS correct,
             ROUND(AVG(duration_ms)) AS avgDurationMs, MAX(created_at) AS lastAt
      FROM game_sessions WHERE created_at >= ? GROUP BY game_id`
   ).bind(since).all();
@@ -153,10 +165,14 @@ export async function gamesUsage(env, params) {
 
   return CANONICAL_GAMES.map(id => {
     const r = byId[id] || {};
+    const resultType = GAME_RESULT_TYPES[id] || 'accuracy';
     return {
       gameId: id,
       sessions: Number(r.sessions) || 0,
-      accuracy: Number(r.total) ? Math.round((Number(r.correct) / Number(r.total)) * 100) : null,
+      resultType,
+      accuracy: resultType === 'accuracy' && Number(r.total)
+        ? Math.round((Number(r.correct) / Number(r.total)) * 100)
+        : null,
       avgDurationMs: r.avgDurationMs == null ? null : Number(r.avgDurationMs),
       lastAt: r.lastAt || null,
       hidden: hidden.indexOf(id) > -1

@@ -300,6 +300,9 @@
             <button class="tab-btn" onclick="switchTab('match', this)">
                 <span data-mp-icon="thesaurus" aria-hidden="true"></span> وصّل المفاهيم
             </button>
+            <button class="tab-btn" onclick="switchTab('apply', this)">
+                <span data-mp-icon="check" aria-hidden="true"></span> قرار تطبيقي
+            </button>
         </div>
 
 
@@ -355,6 +358,40 @@
             </div>
         </div>
 
+        <!-- ═══════════════════════════
+             PANEL 3 – قرار تطبيقي (أنشطة موقفية قصيرة)
+        ═══════════════════════════ -->
+        <div id="panel-apply" class="game-panel">
+            <style>
+                .ap-wrap { max-width: 760px; margin: 0 auto; color: #e7eefb; }
+                .ap-card { background: rgba(10, 20, 36, .72); border: 1px solid rgba(6, 182, 212, .28); border-radius: 16px; padding: 20px; }
+                .ap-kicker { color: #67e8f9; font-weight: 800; font-size: 13px; letter-spacing: .04em; }
+                .ap-context { background: rgba(255, 255, 255, .05); border-inline-start: 3px solid #22d3ee; border-radius: 10px; padding: 12px 14px; margin: 12px 0 18px; line-height: 1.9; }
+                .ap-q { font-size: 18px; font-weight: 800; margin: 0 0 12px; }
+                .ap-options { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; border: 0; }
+                .ap-option { display: flex; gap: 10px; align-items: flex-start; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; padding: 12px 14px; cursor: pointer; line-height: 1.7; }
+                .ap-option:hover { border-color: rgba(6, 182, 212, .5); }
+                .ap-option:focus-within { outline: 3px solid #fbbf24; outline-offset: 2px; }
+                .ap-option input { margin-top: 4px; accent-color: #06b6d4; }
+                .ap-option.is-correct { border-color: #22c55e; background: rgba(34, 197, 94, .12); }
+                .ap-option.is-wrong { border-color: #f87171; background: rgba(248, 113, 113, .12); }
+                .ap-feedback { border-radius: 12px; padding: 12px 14px; line-height: 1.9; margin: 0 0 14px; }
+                .ap-feedback.ok { background: rgba(34, 197, 94, .14); border: 1px solid #22c55e; }
+                .ap-feedback.no { background: rgba(248, 113, 113, .14); border: 1px solid #f87171; }
+                .ap-feedback b { color: #fff; }
+                .ap-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; margin: 14px 0; }
+                .ap-bar > span { display: block; height: 100%; background: #22d3ee; width: 0; transition: width .2s ease; }
+                .ap-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+                .ap-status { color: #cbd5e1; font-size: 14px; }
+                @media (prefers-reduced-motion: reduce) { .ap-bar > span { transition: none; } }
+            </style>
+            <div class="ap-wrap">
+                <h1 style="color: #fff; margin-bottom: 8px;">قرار تطبيقي</h1>
+                <p class="ap-status" style="margin: 0 0 16px;">ثلاثة مواقف قصيرة من التكشيف ومصادر المعلومات والحفظ والصون. لكل موقف قراران، ولكل قرار تفسير.</p>
+                <div id="applyHost" class="ap-card"></div>
+            </div>
+        </div>
+
     </div><!-- end .minigames-wrapper -->
 
 
@@ -402,6 +439,7 @@
             // Re-init the activated game so it's ready
             if (name === 'memory') initMemoryGame();
             if (name === 'match')  initMatchGame();
+            if (name === 'apply')  initAppliedActivity();
         }
 
 
@@ -943,6 +981,262 @@
                 });
             }
         };
+
+        /* ══════════════════════════════════════════
+           GAME 3 – قرار تطبيقي (أنشطة موقفية)
+           ثلاثة مواقف: التكشيف، مصادر المعلومات، الحفظ والصون.
+           كل قرار له تفسير، والنتيجة تُسجّل في نظام التقدم الحالي.
+        ══════════════════════════════════════════ */
+        const APPLIED_SCENARIOS = [
+            {
+                id: 'act-indexing-terms',
+                field: 'التكشيف والاستخلاص',
+                objectiveId: 'obj-index-term-select',
+                skillId: 'skill-indexing',
+                conceptIds: ['indexing'],
+                context: 'وصلت إليك وثيقة بعنوان: «أثر الرقمنة على إتاحة المخطوطات العربية في المكتبات الجامعية»، وتريد تكشيفها بثلاثة مصطلحات دالة.',
+                questions: [
+                    {
+                        id: 'q1',
+                        prompt: 'أي مجموعة مصطلحات تختارها لمدخل الموضوع؟',
+                        options: [
+                            { text: 'المخطوطات العربية — الرقمنة — المكتبات الجامعية', correct: true, why: 'المصطلحات تحدد الموضوع والوسط والمؤسسة، وكلها دالة على المحتوى نفسه.' },
+                            { text: 'البحث العلمي — التكنولوجيا — المعلومات', correct: false, why: 'مصطلحات عامة تصلح لألاف الوثائق ولا تميّز هذه الوثيقة.' },
+                            { text: 'جامعة — مكتبة — مخطوط', correct: false, why: 'مفردات شائعة جدًا تضعف الدلالة وتُغرق الفهرس بمداخل غير مفيدة.' }
+                        ]
+                    },
+                    {
+                        id: 'q2',
+                        prompt: 'وجدت في النص «الرقمنة» و«التحول الرقمي» بمعنى واحد. ما التصرف التكشيفي؟',
+                        options: [
+                            { text: 'توحيدهما تحت مصطلح مفضّل واحد مع إحالة من الآخر', correct: true, why: 'ضبط المفردات يجمع الوثائق المتشابهة تحت مدخل واحد ويمنع تشتتها.' },
+                            { text: 'إضافة الاثنين كمدخلين مستقلين بلا ربط', correct: false, why: 'يفصل مواد الموضوع الواحد في موضعين ويُربك الباحث.' },
+                            { text: 'اختيار الأكثر شيوعًا في الاستخدام العام', correct: false, why: 'الشيوع ليس معيارًا تكشيفيًا؛ المعيار هو المفردة المفضّلة في قائمة الضبط.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'act-sources-choice',
+                field: 'مصادر المعلومات ومجموعاتها',
+                objectiveId: 'obj-sources-type-match',
+                skillId: 'skill-sources',
+                conceptIds: ['sources'],
+                context: 'باحث يحتاج مراجعة سريعة لأحدث الدراسات المحكّمة حول «الذكاء الاصطناعي في الفهرسة» خلال السنتين الماضيتين.',
+                questions: [
+                    {
+                        id: 'q1',
+                        prompt: 'أي مصدر تنصح به أولًا؟',
+                        options: [
+                            { text: 'قاعدة بيانات دوريات محكّمة مع بحث بالتاريخ والموضوع', correct: true, why: 'الاحتياج زمني ومحكّم، وقاعدة الدوريات تتيح التصفية بالتاريخ والتحكيم.' },
+                            { text: 'كتاب مدرسي منشور قبل عشر سنوات', correct: false, why: 'يخالف شرط الحداثة ولا يغطّي التطورات المطلوبة.' },
+                            { text: 'موسوعة عامة على الويب', correct: false, why: 'مناسبة للتعرّف الأولي، لا لمراجعة دراسات محكّمة حديثة.' }
+                        ]
+                    },
+                    {
+                        id: 'q2',
+                        prompt: 'كيف تفسر قرارك للباحث؟',
+                        options: [
+                            { text: 'أربط القرار بحداثة المصدر وتحكيمه وصلته بالسؤال', correct: true, why: 'التفسير يجعل القرار قابلًا للنقد ويعلّم الباحث معايير الاختيار.' },
+                            { text: 'أقول إنها الأفضل بلا تفصيل', correct: false, why: 'حكم بلا معيار لا يساعد الباحث ولا يمكن التحقق منه.' },
+                            { text: 'أحيله إلى محرك بحث عام ليجرب', correct: false, why: 'يتركه أمام كم هائل من النتائج غير المصفّاة.' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'act-preserve-decision',
+                field: 'الحفظ والصون والرقمنة',
+                objectiveId: 'obj-preserve-risk-assess',
+                skillId: 'skill-preservation',
+                conceptIds: ['preservation'],
+                context: 'أثناء الجرد وجدت مجموعة رسائل جامعية في صندوق كرتوني بجانب نافذة، وبعض الأوراق فيها اصفرار ورطوبة ظاهرة.',
+                questions: [
+                    {
+                        id: 'q1',
+                        prompt: 'ما أول تصرف صحيح؟',
+                        options: [
+                            { text: 'نقلها إلى بيئة جافة مضبوطة وعزلها لفحص التلف', correct: true, why: 'إزالة سبب التلف أولًا تمنع تفاقمه، والعزل يحمي بقية المجموعة.' },
+                            { text: 'تعقيم الأوراق فورًا بالماء', correct: false, why: 'الرطوبة والماء يزيدان الضرر ويشجعان الفطريات.' },
+                            { text: 'إبقاءها كما هي حتى موعد الجرد القادم', correct: false, why: 'التأخير يضاعف التلف ويقلل فرص المعالجة.' }
+                        ]
+                    },
+                    {
+                        id: 'q2',
+                        prompt: 'أي توصية لفريق الرقمنة تقدمها؟',
+                        options: [
+                            { text: 'تصوير نسخة رقمية الآن وتوثيق حالتها قبل أي ترميم', correct: true, why: 'النسخة الرقمية تحفظ المحتوى إن تلف الأصل، وتوثّق الحالة للمعالجة.' },
+                            { text: 'تأجيل الرقمنة حتى تنتهي كل عمليات الترميم', correct: false, why: 'قد يتلف المحتوى قبل الترميم، والرقمنة لا تنتظر اكتماله.' },
+                            { text: 'رقمنة الأوراق السليمة فقط وترك التالفة', correct: false, why: 'الأوراق التالفة هي الأكثر خطرًا على المحتوى وأولى بالتوثيق.' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let appliedState = null;
+
+        function appliedItems() {
+            const items = [];
+            APPLIED_SCENARIOS.forEach(scenario => {
+                scenario.questions.forEach(q => items.push({ scenario: scenario, question: q }));
+            });
+            return items;
+        }
+
+        function initAppliedActivity() {
+            appliedState = {
+                index: 0,
+                correct: 0,
+                answers: [],
+                startedAt: Date.now(),
+                sessionId: 'mini-apply-' + Date.now().toString(36),
+                finished: false
+            };
+            renderApplied();
+        }
+
+        function appliedEsc(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+        }
+
+        function renderApplied() {
+            const host = document.getElementById('applyHost');
+            if (!host) return;
+            if (!appliedState) { initAppliedActivity(); return; }
+            const items = appliedItems();
+
+            if (appliedState.finished) {
+                const total = items.length;
+                const pct = Math.round((appliedState.correct / total) * 100);
+                host.innerHTML = [
+                    '<p class="ap-kicker">انتهى النشاط</p>',
+                    '<h2 style="color:#fff;margin:8px 0 12px;">أجبت بشكل صحيح عن ' + appliedState.correct + ' من ' + total + '</h2>',
+                    '<p class="ap-status" role="status">نسبة القرارات الصحيحة: ' + pct + '٪. هذه نتيجة تدريبية داخل المنصة، وليست تقييمًا تشخيصيًا أو قياسًا نفسيًا.</p>',
+                    '<div class="ap-actions" style="margin-top:16px;">',
+                    '<button type="button" class="btn btn-primary" id="applyRestart">أعد النشاط</button>',
+                    '<a class="btn btn-secondary" href="my-learning.html">ما الخطوة التالية؟</a>',
+                    '</div>'
+                ].join('');
+                const restart = document.getElementById('applyRestart');
+                if (restart) restart.addEventListener('click', initAppliedActivity);
+                return;
+            }
+
+            const item = items[appliedState.index];
+            const scenario = item.scenario;
+            const question = item.question;
+            const name = 'apply-' + item.question.id;
+            const progress = Math.round((appliedState.index / items.length) * 100);
+
+            host.innerHTML = [
+                '<p class="ap-kicker">', appliedEsc(scenario.field), ' · سؤال ', String(appliedState.index + 1), ' من ', String(items.length), '</p>',
+                '<div class="ap-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="', String(progress), '"><span style="width:', String(progress), '%"></span></div>',
+                '<p class="ap-context">', appliedEsc(scenario.context), '</p>',
+                '<fieldset class="ap-options">',
+                '<legend class="ap-q">', appliedEsc(question.prompt), '</legend>',
+                question.options.map((option, i) => [
+                    '<label class="ap-option" data-option="', String(i), '">',
+                    '<input type="radio" name="', name, '" value="', String(i), '">',
+                    '<span>', appliedEsc(option.text), '</span>',
+                    '</label>'
+                ].join('')).join(''),
+                '</fieldset>',
+                '<div id="applyFeedback" aria-live="polite"></div>',
+                '<div class="ap-actions">',
+                '<button type="button" class="btn btn-primary" id="applySubmit" disabled>تحقق من القرار</button>',
+                '<button type="button" class="btn btn-secondary" id="applyNext" hidden>السؤال التالي</button>',
+                '</div>'
+            ].join('');
+
+            const form = host.querySelector('fieldset');
+            const submit = document.getElementById('applySubmit');
+            const next = document.getElementById('applyNext');
+            const feedback = document.getElementById('applyFeedback');
+            let chosen = -1;
+
+            host.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', function () {
+                    chosen = Number(this.value);
+                    submit.disabled = false;
+                });
+            });
+
+            submit.addEventListener('click', function () {
+                if (chosen < 0) return;
+                const option = question.options[chosen];
+                const correctOption = question.options.filter(o => o.correct)[0];
+                appliedState.answers.push({
+                    scenarioId: scenario.id, questionId: question.id, chosen: chosen, correct: !!option.correct
+                });
+                if (option.correct) appliedState.correct += 1;
+
+                host.querySelectorAll('.ap-option').forEach(label => {
+                    const idx = Number(label.getAttribute('data-option'));
+                    if (question.options[idx].correct) label.classList.add('is-correct');
+                    else if (idx === chosen) label.classList.add('is-wrong');
+                    const input = label.querySelector('input');
+                    if (input) input.disabled = true;
+                });
+
+                feedback.innerHTML = [
+                    '<p class="ap-feedback ', option.correct ? 'ok' : 'no', '">',
+                    '<b>', option.correct ? 'قرار صحيح.' : 'ليس القرار الأنسب.', '</b> ', appliedEsc(option.why),
+                    option.correct ? '' : ' <br><b>الأنسب:</b> ' + appliedEsc(correctOption.text) + ' — ' + appliedEsc(correctOption.why),
+                    '</p>'
+                ].join('');
+
+                try {
+                    if (window.MPLearner && typeof window.MPLearner.recordAttempt === 'function') {
+                        window.MPLearner.recordAttempt({
+                            gameId: 'minigames',
+                            sessionId: appliedState.sessionId,
+                            challengeId: appliedState.sessionId + '|' + question.id,
+                            conceptIds: scenario.conceptIds,
+                            skillIds: [scenario.skillId],
+                            objectiveIds: [scenario.objectiveId],
+                            correct: !!option.correct,
+                            difficulty: 2,
+                            at: Date.now()
+                        });
+                    }
+                } catch (e) { /* التقييم لا يكسر النشاط */ }
+
+                submit.hidden = true;
+                next.hidden = false;
+                next.focus();
+            });
+
+            next.addEventListener('click', function () {
+                appliedState.index += 1;
+                if (appliedState.index >= items.length) {
+                    appliedState.finished = true;
+                    recordAppliedResult(items.length);
+                }
+                renderApplied();
+            });
+        }
+
+        function recordAppliedResult(total) {
+            try {
+                if (window.MPProgress && typeof window.MPProgress.recordResult === 'function') {
+                    window.MPProgress.recordResult({
+                        gameId: 'minigames',
+                        game: 'minigames',
+                        sessionId: appliedState.sessionId,
+                        resultType: 'accuracy',
+                        attempts: total,
+                        total: total,
+                        correct: appliedState.correct,
+                        wrong: total - appliedState.correct,
+                        score: Math.round((appliedState.correct / total) * 100),
+                        durationSeconds: Math.max(1, Math.round((Date.now() - appliedState.startedAt) / 1000))
+                    });
+                }
+            } catch (e) { /* التسجيل المحلي لا يكسر النشاط */ }
+        }
 
     </script>
     <script>MPHowTo.init('minigames');</script>

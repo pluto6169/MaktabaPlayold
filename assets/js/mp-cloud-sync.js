@@ -185,21 +185,33 @@
     var batchSessions = state.sessions.slice(0, Math.max(1, Number(cfg().syncBatchSize) || 25));
     var batchAttempts = state.attempts.slice(0, 50);
 
-    var jobs = [];
+    /* الترتيب مهم: الجلسات أولًا ثم محاولاتها. لو أُرسل الاثنان معًا
+       لَرُفضت محاولة تصل قبل جلستها؛ لذلك الإرسال متتابع لا متوازٍ. */
+    var chain = Promise.resolve();
     if (batchSessions.length) {
-      jobs.push(post('/api/events/sessions', { visitorId: id, events: batchSessions }).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        state.sessions = state.sessions.filter(function (s) { return batchSessions.indexOf(s) < 0; });
-      }));
+      chain = chain.then(function () {
+        return post('/api/events/sessions', { visitorId: id, events: batchSessions }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          state.sessions = state.sessions.filter(function (s) { return batchSessions.indexOf(s) < 0; });
+        });
+      });
     }
     if (batchAttempts.length) {
-      jobs.push(post('/api/events/attempts', { visitorId: id, events: batchAttempts }).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        state.attempts = state.attempts.filter(function (a) { return batchAttempts.indexOf(a) < 0; });
-      }));
+      chain = chain.then(function () {
+        return post('/api/events/attempts', { visitorId: id, events: batchAttempts }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          /* retry = محاولات لم تُسجَّل جلستها بعد؛ تبقى في الطابور بلا فقدان */
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            var retry = data && Array.isArray(data.retry) ? data.retry.map(String) : [];
+            state.attempts = state.attempts.filter(function (a) {
+              return batchAttempts.indexOf(a) < 0 || retry.indexOf(String(a.id)) > -1;
+            });
+          });
+        });
+      });
     }
 
-    return Promise.all(jobs).then(function () {
+    return chain.then(function () {
       state.failures = 0;
       state.lastError = '';
       state.lastSyncAt = Date.now();

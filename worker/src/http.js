@@ -79,6 +79,18 @@ export function withCors(response, request, env) {
   return new Response(response.body, { status: response.status, headers });
 }
 
+/* ── حماية CSRF: الطلبات المتغيّرة من متصفح يجب أن تكون من نفس الأصل ──
+   لا نعتمد على الكوكي وحدها (SameSite=Strict طبقة إضافية لا بديل). */
+export function isSameOriginRequest(request) {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch (e) {
+    return false;
+  }
+}
+
 /* ── كوكيز ── */
 export function getCookie(request, name) {
   const raw = request.headers.get('cookie') || '';

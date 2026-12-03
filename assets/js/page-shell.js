@@ -31,6 +31,8 @@
     { label: 'المسارات التعليمية', href: 'index.html#paths' },
     { label: 'تقدّمي', href: 'my-learning.html' },
     { label: 'عن المشروع', href: 'about.html' },
+    { label: 'الخصوصية', href: 'privacy.html' },
+    { label: 'شروط الاستخدام', href: 'terms.html' },
     { label: 'تواصل', href: 'contact.html' }
   ];
 

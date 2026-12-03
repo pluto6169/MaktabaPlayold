@@ -619,6 +619,20 @@
             margin-bottom: 4px;
         }
     </style>
+    <style>
+        /* تركيز مرئي واضح للعب بلوحة المفاتيح، وإلغاء الحركة عند طلب المستخدم */
+        .incoming-book:focus-visible,
+        .shelf-slot:focus-visible {
+            outline: 3px solid #fbbf24;
+            outline-offset: 3px;
+        }
+        .incoming-book[aria-pressed="true"] {
+            box-shadow: 0 0 0 3px #22d3ee inset;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+        }
+    </style>
 </head>
 
 <body>
@@ -840,6 +854,10 @@
                 el.id = shelf.id;
                 el.dataset.min = shelf.min;
                 el.dataset.max = shelf.max;
+                /* بديل لوحة المفاتيح: الرفّ هدف قابل للتركيز عندما يختار اللاعب كتابًا */
+                el.tabIndex = 0;
+                el.setAttribute('role', 'button');
+                el.setAttribute('aria-label', 'رف ' + shelf.label + ' ' + shelf.range + ' — ضع الكتاب المختار هنا');
                 el.innerHTML = `
                 <div class="shelf-label">
                     ${shelf.label}
@@ -854,6 +872,12 @@
                     el.classList.add('drag-over');
                 });
                 el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+                el.addEventListener('keydown', e => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    if (!draggedBookData) return;
+                    e.preventDefault();
+                    handleDrop(shelf, el);
+                });
                 el.addEventListener('drop', e => {
                     e.preventDefault();
                     el.classList.remove('drag-over');
@@ -901,6 +925,19 @@
             el.dataset.dewey = book.dewey;
             el.dataset.title = book.title;
             el.dataset.color = book.color;
+            /* بديل لوحة المفاتيح: Enter يختار الكتاب، ثم Enter على الرفّ يضعه */
+            el.tabIndex = 0;
+            el.setAttribute('role', 'button');
+            el.setAttribute('aria-label', 'كتاب ' + book.title + ' برقم ديوي ' + book.dewey + ' — اضغط Enter للاختيار');
+            el.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { draggedBookData = null; el.removeAttribute('aria-pressed'); return; }
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                draggedBookData = { dewey: book.dewey, title: book.title, color: book.color, element: el };
+                el.setAttribute('aria-pressed', 'true');
+                const firstShelf = document.querySelector('.shelf-slot');
+                if (firstShelf) firstShelf.focus();
+            });
             el.innerHTML = `
             <div class="book-mini-title">${book.title}</div>
             <div class="book-mini-dewey">${book.dewey}</div>

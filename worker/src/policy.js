@@ -20,6 +20,19 @@ export const ELIGIBLE_RIGHTS = ['original', 'licensed', 'public_domain', 'synthe
 
 const PRIVATE_MARKERS = /private-classification|data\/private|private_root/i;
 
+/* سجلات تُقرّر معلومة خارجية: لا تُنشر بمجرد status=approved،
+   بل يلزم دليل مرجعي أو إعلان تأليف أصلي صريح. */
+export const CLAIM_TYPES = ['fact', 'definition', 'rule', 'example', 'scenario'];
+
+function hasAttribution(record) {
+  return !!(record && (record.attribution || (record.content && record.content.author)));
+}
+
+export function hasEvidence(record) {
+  const refs = record && record.evidenceRefs;
+  return Array.isArray(refs) && refs.some(ref => ref && ref.sourceId);
+}
+
 export function inList(value, list) {
   if (value === null || value === undefined) return false;
   return list.indexOf(String(value).trim()) > -1;
@@ -51,6 +64,9 @@ export function isPublicEligible(record) {
   if (!inList(rights, ELIGIBLE_RIGHTS)) return false;
   if (inList(rights, BLOCKED_RIGHTS) || isUnresolved(rights)) return false;
   if (isPrivateBound(record)) return false;
+  /* رواية علمية بلا دليل ولا إعلان تأليف: غير قابلة للنشر */
+  if (inList(record.recordType || record.record_type, CLAIM_TYPES)
+      && !hasEvidence(record) && !hasAttribution(record)) return false;
   return true;
 }
 
@@ -65,5 +81,7 @@ export function reason(record) {
   if (isUnresolved(rights)) return 'حقوق غير محسومة';
   if (inList(rights, BLOCKED_RIGHTS)) return 'حقوق محجوبة: ' + rights;
   if (!inList(rights, ELIGIBLE_RIGHTS)) return 'حقوق غير معتمدة للتشغيل: ' + rights;
+  if (inList(record.recordType || record.record_type, CLAIM_TYPES)
+      && !hasEvidence(record) && !hasAttribution(record)) return 'معلومة بلا مرجع دليل أو إعلان تأليف';
   return 'مؤهل';
 }

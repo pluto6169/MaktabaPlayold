@@ -13,6 +13,12 @@ import { clampInt, nowIso, randomToken, safeText } from './http.js';
 export const CANONICAL_GAMES = ['hangman', 'ladder', 'race', 'sorter', 'tree', 'minigames', 'tycoon', 'detective', 'traffic'];
 export const GAME_IDS = CANONICAL_GAMES.concat(['match']);
 export const RESULT_TYPES = ['accuracy', 'performance', 'completion'];
+/* نوع النتيجة المتوقّع لكل لعبة: Tycoon محاكاة أداء لا معدّل إجابات */
+export const GAME_RESULT_TYPES = {
+  hangman: 'accuracy', ladder: 'accuracy', race: 'accuracy', sorter: 'accuracy',
+  tree: 'accuracy', minigames: 'accuracy', detective: 'accuracy', traffic: 'accuracy',
+  tycoon: 'performance', match: 'accuracy'
+};
 export const ATTEMPT_RESULTS = ['correct', 'wrong', 'timeout', 'abandoned'];
 export const FEEDBACK_STATUS = ['visible', 'hidden', 'archived'];
 
@@ -62,6 +68,14 @@ export async function ensureVisitor(env, visitorId, consent, deleteToken) {
 export async function setConsent(env, visitorId, granted, deleteToken) {
   const id = String(visitorId || '').trim();
   if (!validVisitorId(id)) return { ok: false, status: 400, error: 'invalid_visitor' };
+  const existing = await env.DB.prepare('SELECT id, delete_token_hash FROM visitors WHERE id = ?').bind(id).first();
+  /* من يعرف المعرّف وحده لا يغيّر موافقة جهاز غيره ولا يمسح بياناته */
+  if (existing) {
+    const stored = String(existing.delete_token_hash || '');
+    const provided = await deleteTokenHash(deleteToken);
+    if (!stored) return { ok: false, status: 403, error: 'delete_token_missing' };
+    if (!provided || provided !== stored) return { ok: false, status: 403, error: 'invalid_delete_token' };
+  }
   const now = nowIso();
   const tokenHash = await deleteTokenHash(deleteToken);
   await env.DB.prepare(
@@ -119,7 +133,9 @@ export async function ingestSessions(env, body) {
     const e = item && typeof item === 'object' ? item : {};
     const id = String(e.id || '').trim();
     if (!ID_RE.test(id) || !validGameId(e.gameId)) { rejected.push({ id: id || null, reason: 'invalid_event' }); continue; }
-    const resultType = RESULT_TYPES.indexOf(String(e.resultType)) > -1 ? String(e.resultType) : 'accuracy';
+    /* الخادم يفرض نوع النتيجة المتوقّع للعبة، ولا يثق بما يرسله المتصفح */
+    const declared = RESULT_TYPES.indexOf(String(e.resultType)) > -1 ? String(e.resultType) : 'accuracy';
+    const resultType = GAME_RESULT_TYPES[String(e.gameId)] || declared;
     const total = clampInt(e.total, 0, 10000, 0);
     const correct = clampInt(e.correct, 0, total || 10000, 0);
     const score = clampInt(e.score, 0, 1000000, 0);
@@ -145,23 +161,66 @@ export async function ingestSessions(env, body) {
   return { ok: true, accepted, duplicates, rejected };
 }
 
+/* جلسات موجودة مسبقًا: للتحقق من ملكية الزائر وتطابق اللعبة قبل ربط أي محاولة */
+async function sessionsFor(env, ids) {
+  if (!ids.length) return new Map();
+  const placeholders = ids.map(() => '?').join(',');
+  const rows = await env.DB.prepare(
+    `SELECT id, visitor_id AS visitorId, game_id AS gameId
+     FROM game_sessions WHERE id IN (${placeholders})`
+  ).bind(...ids).all();
+  const map = new Map();
+  (rows.results || []).forEach(r => map.set(String(r.id), r));
+  return map;
+}
+
 export async function ingestAttempts(env, body) {
   const visitor = await consentingVisitor(env, body.visitorId);
   if (!visitor) return { ok: false, status: 403, error: 'consent_required' };
   const events = Array.isArray(body.events) ? body.events.slice(0, 100) : [];
   if (!events.length) return { ok: false, status: 400, error: 'no_events' };
 
-  let accepted = 0;
-  let duplicates = 0;
+  /* الطلبات المؤهلة شكلًا فقط؛ نحتاج معرّفات الجلسات للتحقق المجمّع */
+  const candidates = [];
   const rejected = [];
-  const now = nowIso();
-
   for (const item of events) {
     const e = item && typeof item === 'object' ? item : {};
     const id = String(e.id || '').trim();
     if (!ID_RE.test(id) || !validGameId(e.gameId)) { rejected.push({ id: id || null, reason: 'invalid_event' }); continue; }
     if (ATTEMPT_RESULTS.indexOf(String(e.result)) < 0) { rejected.push({ id, reason: 'invalid_result' }); continue; }
-    const sessionId = e.sessionId && ID_RE.test(String(e.sessionId)) ? String(e.sessionId) : null;
+    candidates.push({
+      raw: e,
+      id,
+      gameId: String(e.gameId),
+      sessionId: e.sessionId && ID_RE.test(String(e.sessionId)) ? String(e.sessionId) : null
+    });
+  }
+
+  const sessionIds = Array.from(new Set(candidates.map(c => c.sessionId).filter(Boolean)));
+  const sessions = await sessionsFor(env, sessionIds);
+
+  /* محاولة تنتظر جلستها: تُعاد للعميل لتبقى في الطابور بدل أن تُفقد */
+  const retry = [];
+  let accepted = 0;
+  let duplicates = 0;
+  const now = nowIso();
+
+  for (const c of candidates) {
+    if (c.sessionId) {
+      const session = sessions.get(c.sessionId);
+      if (!session) { retry.push(c.id); continue; }
+      if (String(session.visitorId || '') !== String(visitor.id)) {
+        rejected.push({ id: c.id, reason: 'session_foreign' });
+        continue;
+      }
+      if (String(session.gameId) !== c.gameId) {
+        rejected.push({ id: c.id, reason: 'session_game_mismatch' });
+        continue;
+      }
+    }
+    const e = c.raw;
+    const id = c.id;
+    const sessionId = c.sessionId;
     /* لا تُخزَّن النصوص الحرة: concept/skill/objective identifiers فقط */
     const res = await env.DB.prepare(
       `INSERT OR IGNORE INTO game_attempts
@@ -184,7 +243,7 @@ export async function ingestAttempts(env, body) {
   }
 
   await env.DB.prepare('UPDATE visitors SET last_seen_at = ? WHERE id = ?').bind(now, visitor.id).run();
-  return { ok: true, accepted, duplicates, rejected };
+  return { ok: true, accepted, duplicates, rejected, retry };
 }
 
 export async function submitFeedback(env, body) {

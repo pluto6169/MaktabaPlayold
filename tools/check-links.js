@@ -40,6 +40,11 @@ function localTarget(page, reference) {
     pathname = value.split(/[?#]/, 1)[0];
   }
   if (!pathname) return null;
+  /* روابط مطلقة مع بادئة موقع GitHub Pages (تُستخدم في 404.html التي تُعرض على أي مسار) */
+  const SITE_BASE = '/MaktabaPlayold';
+  if (pathname === SITE_BASE || pathname.startsWith(SITE_BASE + '/')) {
+    pathname = pathname.slice(SITE_BASE.length) || '/';
+  }
   const target = pathname.startsWith('/')
     ? path.resolve(root, `.${pathname}`)
     : path.resolve(path.dirname(page), pathname);

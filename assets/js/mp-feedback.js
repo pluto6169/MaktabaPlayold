@@ -53,11 +53,12 @@
 
     wrap.innerHTML = [
       '<p class="mp-feedback__title">كيف كانت تجربتك؟ <small>(اختياري)</small></p>',
-      '<div class="mp-feedback__stars" role="radiogroup" aria-label="تقييم اللعبة من 1 إلى 5">',
+      '<div class="mp-feedback__stars" role="radiogroup" aria-label="تقييم اللعبة من 1 إلى 5" aria-describedby="mpFbStarsHelp">',
       [1, 2, 3, 4, 5].map(function (n) {
-        return '<button type="button" class="mp-feedback__star" role="radio" aria-checked="false" aria-label="' + n + ' من 5" data-star="' + n + '">★</button>';
+        return '<button type="button" class="mp-feedback__star" role="radio" aria-checked="false" tabindex="' + (n === 1 ? '0' : '-1') + '" aria-label="' + n + ' من 5" data-star="' + n + '">★</button>';
       }).join(''),
       '</div>',
+      '<p id="mpFbStarsHelp" class="mp-feedback__hint">استخدم الأسهم أو Home/End لاختيار عدد النجوم، ثم Enter للتأكيد.</p>',
       '<label class="mp-feedback__label" for="mpFbComment">ملاحظة قصيرة (اختياري)</label>',
       '<textarea id="mpFbComment" class="mp-feedback__comment" maxlength="500" rows="2" placeholder="ما الذي ساعدك أو أربكك؟"></textarea>',
       '<div class="mp-feedback__actions">',
@@ -72,11 +73,15 @@
     var statusEl = wrap.querySelector('.mp-feedback__status');
     var comment = wrap.querySelector('#mpFbComment');
 
-    function paintStars() {
+    function paintStars(focusRating) {
       stars.forEach(function (btn) {
-        var on = Number(btn.getAttribute('data-star')) <= rating;
+        var value = Number(btn.getAttribute('data-star'));
+        var on = value <= rating;
         btn.classList.toggle('is-on', on);
-        btn.setAttribute('aria-checked', Number(btn.getAttribute('data-star')) === rating ? 'true' : 'false');
+        btn.setAttribute('aria-checked', value === rating ? 'true' : 'false');
+        /* Tab يدخل المجموعة مرة واحدة، والأسهم تتنقل داخلها */
+        btn.setAttribute('tabindex', value === (rating || 1) ? '0' : '-1');
+        if (focusRating && value === rating) btn.focus();
       });
       sendBtn.disabled = !rating;
     }
@@ -84,6 +89,18 @@
       btn.addEventListener('click', function () {
         rating = Number(btn.getAttribute('data-star'));
         paintStars();
+      });
+      btn.addEventListener('keydown', function (event) {
+        var current = Number(btn.getAttribute('data-star'));
+        var next = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = Math.min(5, current + 1);
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = Math.max(1, current - 1);
+        else if (event.key === 'Home') next = 1;
+        else if (event.key === 'End') next = 5;
+        if (next == null) return;
+        event.preventDefault();
+        rating = next;
+        paintStars(true);
       });
     });
 

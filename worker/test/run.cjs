@@ -147,6 +147,25 @@ async function main() {
     assert.ok(r.data.data.length >= 3);
   });
 
+  /* شرط إضافي: الاعتماد وحده لا يكفي للمعلومات الخارجية بلا دليل */
+  r = await h.request('POST', '/api/admin/content', {
+    recordType: 'fact', language: 'ar', domain: 'indexing',
+    content: { text: 'معلومة بلا مرجع' },
+    rightsStatus: 'original', usagePolicy: 'public_runtime', contentStatus: 'review'
+  });
+  const factId = r.data && r.data.record && r.data.record.id;
+  r = await h.request('POST', '/api/admin/content/' + factId + '/review', { decision: 'approve' });
+  check('لا يُعتمد Fact بلا مرجع أو إعلان تأليف', () => {
+    assert.equal(r.status, 409);
+    assert.equal(r.data.message, 'معلومة بلا مرجع دليل أو إعلان تأليف');
+  });
+  r = await h.request('PUT', '/api/admin/content/' + factId, {
+    evidenceRefs: [{ sourceId: 'src-ddc-23', locator: { page: 1 } }]
+  });
+  check('إضافة مرجع دليل تجعل السجل قابلًا للاعتماد', () => assert.equal(r.status, 200));
+  r = await h.request('POST', '/api/admin/content/' + factId + '/review', { decision: 'approve' });
+  check('Fact موثق يُعتمد', () => assert.equal(r.status, 200));
+
   const publicRes = await h.request('GET', '/api/content/public');
   check('Public API يعرض السجل المعتمد فقط', () => {
     assert.equal(publicRes.status, 200);
@@ -323,7 +342,74 @@ async function main() {
   const otherVisitor = await h.db.prepare('SELECT COUNT(*) AS n FROM game_sessions WHERE visitor_id = ?').bind(VISITOR_B).first();
   check('بيانات زائر آخر لم تُمَس', () => assert.equal(Number(otherVisitor.n), 1));
 
+  console.log('\n10) سلامة ربط المحاولات بالجلسات');
+  const VISITOR_C = 'visitor_test_0003';
+  const DELETE_TOKEN_C = 'delete-token-test-0000000000000003';
+  await h.request('POST', '/api/visitors', { visitorId: VISITOR_C, consent: true, deleteToken: DELETE_TOKEN_C });
+
+  r = await h.request('POST', '/api/events/attempts', {
+    visitorId: VISITOR_C,
+    events: [{ id: 'att_orphan_0001', sessionId: 'sess_missing_0001', gameId: 'ladder', result: 'correct' }]
+  });
+  check('محاولة قبل جلستها تعود في retry ولا تُحفظ', () => {
+    assert.equal(r.status, 200);
+    assert.equal(r.data.accepted, 0);
+    assert.deepEqual(r.data.retry, ['att_orphan_0001']);
+    assert.equal(r.data.rejected.length, 0);
+  });
+
+  await h.request('POST', '/api/events/sessions', {
+    visitorId: VISITOR_C,
+    events: [{ id: 'sess_visitor_c_01', gameId: 'ladder', score: 10, correct: 1, total: 2 }]
+  });
+  r = await h.request('POST', '/api/events/attempts', {
+    visitorId: VISITOR_B,
+    events: [{ id: 'att_foreign_0001', sessionId: 'sess_visitor_c_01', gameId: 'ladder', result: 'correct' }]
+  });
+  check('لا يمكن ربط محاولة بجلسة زائر آخر', () => {
+    assert.equal(r.status, 200);
+    assert.equal(r.data.accepted, 0);
+    assert.equal(r.data.rejected[0].reason, 'session_foreign');
+  });
+  r = await h.request('POST', '/api/events/attempts', {
+    visitorId: VISITOR_C,
+    events: [{ id: 'att_mismatch_0001', sessionId: 'sess_visitor_c_01', gameId: 'sorter', result: 'correct' }]
+  });
+  check('لعبة المحاولة يجب أن تطابق لعبة الجلسة', () => {
+    assert.equal(r.data.accepted, 0);
+    assert.equal(r.data.rejected[0].reason, 'session_game_mismatch');
+  });
+  r = await h.request('POST', '/api/consent', {
+    visitorId: VISITOR_C, granted: false, deleteToken: DELETE_TOKEN_B
+  });
+  check('سحب الموافقة يرفض سرّ جهاز آخر', () => assert.equal(r.status, 403));
+
+  console.log('\n11) نوع النتيجة: المحاكاة ليست معدّل إجابات');
+  await h.request('POST', '/api/events/sessions', {
+    visitorId: VISITOR_C,
+    events: [{ id: 'sess_tycoon_0001', gameId: 'tycoon', score: 900, correct: 9, total: 10, resultType: 'accuracy' }]
+  });
+  const tycoonRow = await h.db.prepare('SELECT result_type FROM game_sessions WHERE id = ?').bind('sess_tycoon_0001').first();
+  check('الخادم يفرض resultType=performance على Tycoon', () => assert.equal(tycoonRow.result_type, 'performance'));
+  r = await h.request('GET', '/api/admin/games');
+  const tycoon = r.data.data.find(g => g.gameId === 'tycoon');
+  check('Tycoon لا يعرض accuracy في لوحة الإدارة', () => assert.equal(tycoon.accuracy, null));
+
   h.close();
+
+  console.log('\n12) Bootstrap متزامن + حدود المعدل');
+  const concurrency = await testConcurrentBootstrap();
+  check('طلبات Bootstrap المتزامنة تُنتج مالكًا واحدًا فقط', () => {
+    assert.equal(concurrency.created, 1);
+    assert.equal(concurrency.conflicts, concurrency.total - 1);
+    assert.equal(concurrency.owners, 1);
+  });
+  const limits = await testRateLimit();
+  check('تجاوز حد الدخول يُرَدّ بـ429 مع Retry-After', () => {
+    assert.ok(limits.blocked >= 1);
+    assert.ok(limits.retryAfter > 0);
+  });
+  check('تعود الخدمة طبيعية بعد انتهاء النافذة', () => assert.equal(limits.recovered, 401));
 
   const failed = results.filter(x => !x.ok);
   console.log('\n────────────────────────────');
@@ -437,6 +523,44 @@ async function runSyncQueueTest(h, visitorId) {
     noConsentQueued,
     playReturned
   };
+}
+
+/* ── Bootstrap متزامن على قاعدة فارغة ── */
+async function testConcurrentBootstrap() {
+  const h = await createHarness();
+  const attempts = 4;
+  const body = i => ({
+    email: 'owner' + i + '@example.com',
+    username: 'owner' + i,
+    password: 'StrongPass123'
+  });
+  const responses = await Promise.all(Array.from({ length: attempts }, (_, i) => h.request(
+    'POST', '/api/admin/bootstrap', body(i), { 'x-bootstrap-token': h.env.ADMIN_BOOTSTRAP_TOKEN }
+  )));
+  const created = responses.filter(x => x.status === 201).length;
+  const conflicts = responses.filter(x => x.status === 409).length;
+  const owners = await h.db.prepare("SELECT COUNT(*) AS n FROM admin_accounts WHERE role = 'owner'").first();
+  h.close();
+  return { created, conflicts, owners: Number(owners.n), total: attempts };
+}
+
+/* ── حد المعدل: D1، وعودة طبيعية بعد انتهاء النافذة ── */
+async function testRateLimit() {
+  const h = await createHarness();
+  let blocked = 0;
+  let retryAfter = 0;
+  for (let i = 0; i < 14; i++) {
+    const res = await h.request('POST', '/api/admin/login', { identifier: 'owner', password: 'wrong-password' });
+    if (res.status === 429) {
+      blocked += 1;
+      retryAfter = Math.max(retryAfter, Number(res.headers.get('retry-after')) || 0);
+    }
+  }
+  /* محاكاة انتهاء النافذة: حذف العدّادات المنتهية كما يفعل Worker */
+  await h.db.prepare('DELETE FROM rate_limits').run();
+  const after = await h.request('POST', '/api/admin/login', { identifier: 'owner', password: 'wrong-password' });
+  h.close();
+  return { blocked, retryAfter, recovered: after.status };
 }
 
 main().catch(err => {
