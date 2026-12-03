@@ -7,7 +7,8 @@
   'use strict';
 
   var DONE_PREFIX = 'maktabaplay.feedback.';
-  /* سرّ حذف التقييم: يُسلَّم مرة واحدة عند الإرسال ويبقى على هذا الجهاز فقط */
+  /* سرّ حذف التقييم: يُسلَّم مرة واحدة عند الإرسال ويبقى على هذا الجهاز فقط.
+     المفتاح يحمل معرّف اللعبة، فتُعرف أسرار هذه اللعبة وحدها بعد تحديث الصفحة. */
   var TOKEN_PREFIX = 'maktabaplay.feedback.token.';
 
   function apiBase() {
@@ -17,11 +18,6 @@
   function enabled() {
     var cfg = window.MPBackendConfig || {};
     return !!apiBase() && cfg.feedbackEnabled !== false;
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
   }
   /* جلسة الصفحة: تُستخدم عند غياب sessionId من اللعبة، فتُتاح الفرصة
      مرة واحدة لكل تحميل صفحة بدل قفل التقييم إلى الأبد. */
@@ -43,20 +39,102 @@
     return '';
   }
 
-  function tokenKey(id) { return TOKEN_PREFIX + String(id || ''); }
-  function saveToken(id, token) {
-    if (!id || !token) return;
-    try { localStorage.setItem(tokenKey(id), String(token)); } catch (e) { /* private mode */ }
+  function tokenKey(gameId, id) {
+    return TOKEN_PREFIX + String(gameId || '') + '.' + String(id || '');
   }
-  function dropToken(id) {
-    try { localStorage.removeItem(tokenKey(id)); } catch (e) { /* private mode */ }
+  function saveToken(gameId, id, token) {
+    if (!gameId || !id || !token) return;
+    try { localStorage.setItem(tokenKey(gameId, id), String(token)); } catch (e) { /* private mode */ }
+  }
+  function dropToken(gameId, id) {
+    try { localStorage.removeItem(tokenKey(gameId, id)); } catch (e) { /* private mode */ }
+  }
+  /* أسرار الحذف المحفوظة لهذه اللعبة: تبقى بعد تحديث الصفحة، فتبقى إمكانية
+     حذف تقييم أُرسل سابقًا بدل أن يبقى السرّ بلا واجهة. */
+  function storedTokens(gameId) {
+    var prefix = tokenKey(gameId, '');
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(prefix) !== 0) continue;
+        var id = key.slice(prefix.length);
+        var token = localStorage.getItem(key);
+        if (id && token) out.push({ id: id, token: String(token) });
+      }
+    } catch (e) { /* private mode */ }
+    return out;
+  }
+
+  function deleteRating(id, token) {
+    return fetch(apiBase() + '/api/feedback/' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { 'x-feedback-token': token },
+      credentials: 'omit'
+    }).then(function (res) {
+      /* 404: لم يبق على الخادم شيء، فلا معنى لإبقاء السرّ على الجهاز */
+      if (res.ok || res.status === 404) return true;
+      throw new Error(res.status === 403 ? 'تعذّر التحقق من ملكية هذا التقييم.' : 'تعذّر الحذف.');
+    });
+  }
+
+  function deleteLabel(count) {
+    return count === 1 ? 'احذف تقييمي السابق' : 'احذف تقييماتي السابقة (' + count + ')';
+  }
+
+  /* بطاقة حذف التقييمات السابقة: تظهر ما دام سرّها محفوظًا على الجهاز */
+  function renderPrevious(wrap, gameId) {
+    var tokens = storedTokens(gameId);
+    var block = wrap.querySelector('[data-previous]');
+    if (!tokens.length) {
+      if (block) block.parentNode.removeChild(block);
+      return;
+    }
+    if (!block) {
+      block = document.createElement('div');
+      block.className = 'mp-feedback__previous';
+      block.setAttribute('data-previous', '');
+      wrap.appendChild(block);
+    }
+    block.innerHTML = [
+      '<p class="mp-feedback__note">هذا الجهاز يحفظ سرّ حذف تقييم أرسلته سابقًا لهذه اللعبة. الحذف فوري وبلا حساب.</p>',
+      '<div class="mp-feedback__actions">',
+      '<button type="button" class="mp-btn mp-feedback__delete" data-delete-previous></button>',
+      '<span class="mp-feedback__status" role="status"></span>',
+      '</div>'
+    ].join('');
+
+    var btn = block.querySelector('[data-delete-previous]');
+    var status = block.querySelector('.mp-feedback__status');
+    btn.textContent = deleteLabel(tokens.length);
+
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      status.textContent = 'جارٍ الحذف…';
+      Promise.all(tokens.map(function (entry) {
+        return deleteRating(entry.id, entry.token).then(function () {
+          dropToken(gameId, entry.id);
+          return true;
+        }, function () { return false; });
+      })).then(function (outcomes) {
+        var failed = outcomes.filter(function (ok) { return !ok; }).length;
+        if (!failed) {
+          block.innerHTML = '<p class="mp-feedback__note">حُذف تقييمك السابق من الخادم.</p>';
+          return;
+        }
+        btn.disabled = false;
+        btn.textContent = deleteLabel(storedTokens(gameId).length);
+        status.textContent = failed === outcomes.length ? 'تعذّر الحذف.' : 'حُذف بعض التقييمات وتعذّر بعضها.';
+      });
+    });
   }
 
   function mount(container, options) {
     var host = typeof container === 'string' ? document.querySelector(container) : container;
     var opts = options || {};
     if (!host || !enabled() || !opts.gameId) return null;
-    if (alreadySent(opts.gameId, opts.sessionId)) return null;
+    /* جلسة سُجّل تقييمها ولا سرّ محفوظ لها: لا شيء نعرضه */
+    if (alreadySent(opts.gameId, opts.sessionId) && !storedTokens(opts.gameId).length) return null;
 
     var wrap = document.createElement('div');
     wrap.className = 'mp-feedback';
@@ -79,6 +157,8 @@
       '</div>'
     ].join('');
     host.appendChild(wrap);
+    /* تقييم أُرسل في زيارة سابقة على هذا الجهاز: نُبقي باب الحذف مفتوحًا */
+    renderPrevious(wrap, opts.gameId);
 
     var stars = Array.prototype.slice.call(wrap.querySelectorAll('[data-star]'));
     var sendBtn = wrap.querySelector('[data-send]');
@@ -117,7 +197,7 @@
     });
 
     /* بعد الإرسال: رسالة شكر + حذف ذاتي فوري بسرّ التقييم */
-    function showSent(id) {
+    function showSent(id, token) {
       wrap.innerHTML = [
         '<p class="mp-feedback__title">شكرًا لملاحظتك — تُقرأ فعليًا وتؤثر في التطوير.</p>',
         '<p class="mp-feedback__note">حُفظت النجوم والتعليق على خادم المنصة. يمكنك حذفها الآن، بلا حاجة إلى حساب.</p>',
@@ -130,17 +210,10 @@
       var note = wrap.querySelector('.mp-feedback__status');
       if (!deleteBtn) return;
       deleteBtn.addEventListener('click', function () {
-        var token = '';
-        try { token = localStorage.getItem(tokenKey(id)) || ''; } catch (e) { token = ''; }
         deleteBtn.disabled = true;
         note.textContent = 'جارٍ الحذف…';
-        fetch(apiBase() + '/api/feedback/' + encodeURIComponent(id), {
-          method: 'DELETE',
-          headers: { 'x-feedback-token': token },
-          credentials: 'omit'
-        }).then(function (res) {
-          if (!res.ok) throw new Error('تعذّر الحذف.');
-          dropToken(id);
+        deleteRating(id, token || '').then(function () {
+          dropToken(opts.gameId, id);
           wrap.innerHTML = '<p class="mp-feedback__title">حُذف تقييمك من الخادم.</p>';
         }).catch(function (error) {
           deleteBtn.disabled = false;
@@ -175,8 +248,8 @@
         });
       }).then(function (data) {
         markSent(opts.gameId, opts.sessionId);
-        saveToken(data.id, data.deleteToken);
-        showSent(data.id);
+        saveToken(opts.gameId, data.id, data.deleteToken);
+        showSent(data.id, data.deleteToken);
       }).catch(function (error) {
         statusEl.textContent = error.message || 'تعذّر الإرسال.';
         sendBtn.disabled = false;

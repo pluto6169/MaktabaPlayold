@@ -126,6 +126,18 @@
   cursor: not-allowed;
 }
 
+/* بطاقة حذف تقييم أُرسل في زيارة سابقة (سرّه ما زال على الجهاز) */
+.mp-feedback__previous {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, .18);
+}
+
+.mp-feedback__previous .mp-feedback__note {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
 /* ── موافقة المشاركة ── */
 .mp-consent {
   margin-top: 18px;

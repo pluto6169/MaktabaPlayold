@@ -70,6 +70,9 @@ jobs:
       - name: Games catalog and engines (required)
         run: node tools/test-games.js
 
+      - name: Feedback widget reload behaviour (required)
+        run: node tools/test-feedback-widget.js
+
       - name: Release contract — catalog, policies, sitemap, secrets (required)
         run: node tools/check-release-contract.js
 
