@@ -51,6 +51,42 @@ export async function countAdmins(env) {
   return row ? Number(row.n) || 0 : 0;
 }
 
+/* إنشاء المالك الأول بعملية ذرّية واحدة:
+   INSERT ... SELECT ... WHERE NOT EXISTS + فهرس فريد على role='owner'.
+   لا نفحص العدد أولًا ثم نُدرج (كان يسمح بطلبين متزامنين ناجحين). */
+export async function createFirstOwner(env, input) {
+  const email = validEmail(input && input.email);
+  const username = validUsername(input && input.username);
+  const password = String((input && input.password) || '');
+  if (!email) return { ok: false, status: 400, error: 'invalid_email' };
+  if (!username) return { ok: false, status: 400, error: 'invalid_username' };
+  if (password.length < PASSWORD_MIN || password.length > 200) {
+    return { ok: false, status: 400, error: 'weak_password' };
+  }
+  const iterations = iterationCount(env);
+  const salt = randomToken(16);
+  const hash = await hashPassword(password, salt, iterations);
+  const id = 'adm_' + randomToken(9);
+  const now = nowIso();
+  let res;
+  try {
+    res = await env.DB.prepare(
+      `INSERT INTO admin_accounts
+       (id, email, username, password_hash, password_salt, password_iterations, role, status, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, 'owner', 'active', ?
+       WHERE NOT EXISTS (SELECT 1 FROM admin_accounts)`
+    ).bind(id, email, username, hash, salt, iterations, now).run();
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    if (/UNIQUE|constraint/i.test(msg)) return { ok: false, status: 409, error: 'already_initialized' };
+    throw e;
+  }
+  if (!res || !res.meta || Number(res.meta.changes) < 1) {
+    return { ok: false, status: 409, error: 'already_initialized' };
+  }
+  return { ok: true, account: { id, email, username, role: 'owner' } };
+}
+
 export async function createAdmin(env, input) {
   const email = validEmail(input && input.email);
   const username = validUsername(input && input.username);
@@ -164,6 +200,7 @@ export async function pruneSessions(env) {
   ).bind(nowIso()).run();
 }
 
+/* علامة تشغيلية فقط (سجل)، وليست بوابة تمنع الإعداد الصحيح بعد خطأ. */
 export async function bootstrapAlreadyUsed(env) {
   const row = await env.DB.prepare("SELECT value FROM site_settings WHERE key = 'bootstrap_used_at'").first();
   return !!(row && row.value);

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-03",
   "note": "مهارات المنصة التعليمية. معرّفاتها مشتقة من حقول المفاهيم في data/concepts.json، مع ربط اختياري بمهارات تقدم اللاعب في MPProgress. لا تحتوي هذه الحزمة أي ادعاء علمي خارجي.",
   "packages": {
     "skills": { "file": "skills.json", "records": 9 },
-    "objectives": { "file": "objectives.json", "records": 12 },
+    "objectives": { "file": "objectives.json", "records": 22 },
     "terms": { "file": "terms.json", "records": 72 },
     "definitions": { "file": "definitions.json", "records": 70 },
     "facts": { "file": "facts.json", "records": 8 },

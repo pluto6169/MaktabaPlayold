@@ -205,7 +205,7 @@ async function renderOverview(host) {
     ? data.topGames.map(g => `<tr>
         <td>${esc(gameName(g.gameId))}</td>
         <td>${fmtNum(g.sessions)}</td>
-        <td>${pctTxt(g.accuracy)}</td>
+        <td>${g.resultType !== 'accuracy' ? '<span class="muted" title="محاكاة أداء: لا تُحسب إجابات صحيحة/خاطئة">— محاكاة</span>' : pctTxt(g.accuracy)}</td>
         <td>${g.avgDurationMs ? fmtNum(Math.round(g.avgDurationMs / 1000)) + ' ث' : '—'}</td>
       </tr>`).join('')
     : '<tr><td colspan="4" class="muted">لا توجد جلسات في هذه الفترة.</td></tr>';
@@ -232,12 +232,17 @@ async function renderOverview(host) {
     <p class="page-sub">آخر ٣٠ يومًا · بيانات حقيقية من D1</p>
 
     <div class="kpis">
-      <div class="kpi"><b>${fmtNum(data.visitors)}</b><span>زائر متميز (معرّفات مجهولة)</span></div>
+      <div class="kpi"><b>${fmtNum(data.visitors)}</b><span>جهاز/متصفح مشارك (معرّف مجهول)</span></div>
       <div class="kpi"><b>${fmtNum(data.sessions)}</b><span>جلسة مكتملة</span></div>
       <div class="kpi"><b>${fmtNum(data.attempts)}</b><span>محاولة تعليمية</span></div>
       <div class="kpi"><b>${data.ratings.average == null ? '—' : fmtNum(data.ratings.average) + ' / ٥'}</b><span>متوسط التقييم (${fmtNum(data.ratings.count)})</span></div>
-      <div class="kpi"><b>${fmtNum(data.consentingVisitors)}</b><span>موافقة مشاركة معروفة</span></div>
+      <div class="kpi"><b>${fmtNum(data.consentingVisitors)}</b><span>موافقة مشاركة مسجّلة</span></div>
     </div>
+
+    <p class="note">
+      ${esc((data.notes && data.notes.visitors) || 'الأرقام تصف معرّفات أجهزة وافقت على المشاركة، وليست أشخاصًا.')}
+      ${esc((data.notes && data.notes.accuracy) || '')}
+    </p>
 
     <div class="grid-2">
       <div class="card">
@@ -277,7 +282,7 @@ async function renderActivity(host) {
   const rows = data.sessions.length ? data.sessions.map(s => `<tr>
       <td>${esc(gameName(s.gameId))}</td>
       <td>${fmtNum(s.correct)} / ${fmtNum(s.total)} ${s.attemptCount ? `<span class="muted">(${fmtNum(s.attemptCount)} محاولة)</span>` : ''}</td>
-      <td>${pctTxt(s.total ? Math.round((s.correct / s.total) * 100) : null)}</td>
+      <td>${s.resultType !== 'accuracy' ? '<span class="muted">— محاكاة</span>' : pctTxt(s.total ? Math.round((s.correct / s.total) * 100) : null)}</td>
       <td>${s.difficulty == null ? '—' : fmtNum(s.difficulty)}</td>
       <td>${fmtNum(Math.round((s.durationMs || 0) / 1000))} ث</td>
       <td>${s.visitorType === 'learner' ? 'حساب' : 'مجهول'}</td>
@@ -353,7 +358,7 @@ async function renderGames(host) {
   const rows = data.map(g => `<tr>
       <td>${esc(gameName(g.gameId))}</td>
       <td>${fmtNum(g.sessions)}</td>
-      <td>${pctTxt(g.accuracy)}</td>
+      <td>${g.resultType !== 'accuracy' ? '<span class="muted" title="محاكاة أداء: لا تُحسب إجابات صحيحة/خاطئة">— محاكاة</span>' : pctTxt(g.accuracy)}</td>
       <td>${g.avgDurationMs ? fmtNum(Math.round(g.avgDurationMs / 1000)) + ' ث' : '—'}</td>
       <td>${g.lastAt ? fmtDate(g.lastAt) : 'لا بيانات'}</td>
       <td>${g.hidden ? '<span class="pill warn">مخفية</span>' : '<span class="pill ok">ظاهرة</span>'}</td>

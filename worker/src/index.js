@@ -4,7 +4,10 @@
    الواجهة الإدارية تُقدَّم من نفس الأصل على /admin/.
    ============================================================ */
 
-import { fail, json, readJson, text, withCors, nowIso, constantTimeEqual, getCookie } from './http.js';
+import {
+  fail, json, readJson, text, withCors, nowIso, constantTimeEqual, getCookie, isSameOriginRequest
+} from './http.js';
+import * as limit from './ratelimit.js';
 import * as auth from './auth.js';
 import * as content from './content.js';
 import * as events from './events.js';
@@ -26,24 +29,36 @@ const ADMIN_CSP = [
   "frame-ancestors 'none'"
 ].join('; ');
 
-/* حد محاولات دخول بسيط في الذاكرة (لا يُخزَّن أي IP) */
-const loginFailures = new Map();
-const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const LOGIN_MAX_FAILURES = 8;
-
+/* حدود المعدل في D1 (لا ذاكرة عزل، ولا IP خام) */
 function loginKey(identifier) {
   return String(identifier || '').toLowerCase().slice(0, 120);
 }
-function loginBlocked(key) {
-  const row = loginFailures.get(key);
-  if (!row) return false;
-  if (Date.now() - row.first > LOGIN_WINDOW_MS) { loginFailures.delete(key); return false; }
-  return row.count >= LOGIN_MAX_FAILURES;
+
+async function rateLimit(env, request, scope, cfg, identity, ctx) {
+  let res;
+  try {
+    res = await limit.hit(env, request, scope, Object.assign({}, cfg, identity ? { identity } : {}));
+  } catch (error) {
+    /* فشل مغلق: لا ملح افتراضي معلن. نرفض بوضوح بدل حماية وهمية. */
+    if (error && error.name === 'RateLimitConfigError') {
+      console.error('rate limit misconfigured:', error.message);
+      return fail(503, 'rate_limit_unconfigured',
+        'حماية الطلبات غير مهيّأة على الخادم: يلزم ضبط RATE_LIMIT_SALT كسرّ.');
+    }
+    throw error;
+  }
+  limit.scheduleCleanup(env, ctx);
+  if (res.allowed) return null;
+  return fail(429, 'rate_limited', 'طلبات كثيرة؛ حاول بعد قليل', {
+    'retry-after': String(res.retryAfter),
+    'cache-control': 'no-store'
+  });
 }
-function noteLoginFailure(key) {
-  const row = loginFailures.get(key);
-  if (!row || Date.now() - row.first > LOGIN_WINDOW_MS) loginFailures.set(key, { first: Date.now(), count: 1 });
-  else row.count += 1;
+
+/* كل تعديل إداري من متصفح يجب أن يكون من نفس الأصل */
+function crossOriginBlocked(request, method) {
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return null;
+  return isSameOriginRequest(request) ? null : fail(403, 'cross_origin_forbidden', 'طلب من أصل مختلف مرفوض');
 }
 
 function adminHtml() {
@@ -66,7 +81,7 @@ async function adminGuard(env, request) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     const method = request.method.toUpperCase();
@@ -93,29 +108,34 @@ export default {
       /* ── فحص الصحة ── */
       if (path === '/api/health') {
         const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM admin_accounts').first();
+        const salt = limit.saltStatus(env);
         return withCors(json({
           ok: true,
           service: 'maktabaplay-api',
           adminConfigured: !!(row && Number(row.n) > 0),
+          /* لا تُكشف قيمة الملح، فقط هل التهيئة مكتملة */
+          rateLimitConfigured: salt.configured,
           time: nowIso()
         }), request, env);
       }
 
       /* ── إعداد أول حساب إدارة (محمي بسر، ويُعطَّل بعد أول نجاح) ── */
       if (path === '/api/admin/bootstrap' && method === 'POST') {
+        const crossed = crossOriginBlocked(request, method);
+        if (crossed) return crossed;
         const token = env.ADMIN_BOOTSTRAP_TOKEN;
         if (!token) return fail(503, 'bootstrap_disabled', 'لم يُضبط ADMIN_BOOTSTRAP_TOKEN على الخادم');
-        const admins = await auth.countAdmins(env);
-        if (admins > 0 || await auth.bootstrapAlreadyUsed(env)) {
-          return fail(409, 'already_initialized', 'يوجد حساب إدارة بالفعل');
-        }
+        const limited = await rateLimit(env, request, 'bootstrap', limit.LIMITS.bootstrap, null, ctx);
+        if (limited) return limited;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
         const supplied = request.headers.get('x-bootstrap-token') || body.value.token || '';
         if (!constantTimeEqual(supplied, token)) {
           return fail(403, 'invalid_bootstrap_token', 'رمز الإعداد غير صحيح');
         }
-        const created = await auth.createAdmin(env, {
+        /* ذرّية: لا فحص-ثم-إدراج. الفهرس الفريد + INSERT..SELECT يمنعان المالك الثاني
+           حتى مع طلبين متزامنين، ولا يتركان حالة تهيئة معلّقة عند الفشل. */
+        const created = await auth.createFirstOwner(env, {
           email: body.value.email,
           username: body.value.username,
           password: body.value.password
@@ -133,18 +153,24 @@ export default {
 
       /* ── دخول/خروج ── */
       if (path === '/api/admin/login' && method === 'POST') {
+        const crossedLogin = crossOriginBlocked(request, method);
+        if (crossedLogin) return crossedLogin;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
         const identifier = body.value.identifier || body.value.email || body.value.username;
         const key = loginKey(identifier);
-        if (loginBlocked(key)) return fail(429, 'too_many_attempts', 'محاولات دخول كثيرة؛ حاول لاحقًا');
+        /* حدّان مستقلان: لكل عنوان شبكة (يمنع تجاوز الحساب بتغيير الاسم)
+           ولكل معرّف حساب (يمنع تخمين كلمة مرور حساب واحد).
+           كلاهما بصمة مملّحة في D1، بلا IP خام ولا اسم مستخدم خام. */
+        const limitedIp = await rateLimit(env, request, 'login_ip', limit.LIMITS.loginIp, null, ctx);
+        if (limitedIp) return limitedIp;
+        const limitedLogin = await rateLimit(env, request, 'login', limit.LIMITS.login, key || 'anonymous', ctx);
+        if (limitedLogin) return limitedLogin;
         const account = await auth.verifyLogin(env, identifier, body.value.password);
         if (!account) {
-          noteLoginFailure(key);
           await audit(env, key || 'unknown', 'admin.login_failed', 'admin_account', null, {});
           return fail(401, 'invalid_credentials', 'بيانات الدخول غير صحيحة');
         }
-        loginFailures.delete(key);
         const session = await auth.createSession(env, account.id, request.headers.get('user-agent'));
         await audit(env, account.username, 'admin.login', 'admin_account', account.id, {});
         return json({
@@ -163,6 +189,8 @@ export default {
 
       /* ── من هنا: كل مسارات الإدارة تحتاج جلسة صالحة ── */
       if (path.indexOf('/api/admin/') === 0) {
+        const crossed = crossOriginBlocked(request, method);
+        if (crossed) return crossed;
         const guard = await adminGuard(env, request);
         if (!guard.account) return guard.response;
         const me = guard.account;
@@ -287,6 +315,8 @@ export default {
 
       /* ── الزوار والموافقة ── */
       if (path === '/api/visitors' && method === 'POST') {
+        const limitedVisitor = await rateLimit(env, request, 'visitors', limit.LIMITS.visitor, null, ctx);
+        if (limitedVisitor) return limitedVisitor;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
         const visitor = await events.ensureVisitor(env, body.value.visitorId, !!body.value.consent, body.value.deleteToken);
@@ -294,6 +324,8 @@ export default {
         return withCors(json({ ok: true, visitorId: visitor.id, consent: Number(visitor.consent) === 1 }), request, env);
       }
       if (path === '/api/consent' && method === 'POST') {
+        const limitedConsent = await rateLimit(env, request, 'visitors', limit.LIMITS.visitor, null, ctx);
+        if (limitedConsent) return limitedConsent;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
         const res = await events.setConsent(env, body.value.visitorId, !!body.value.granted, body.value.deleteToken);
@@ -310,6 +342,8 @@ export default {
 
       /* ── مزامنة أحداث التعلم ── */
       if (path === '/api/events/sessions' && method === 'POST') {
+        const limitedSessions = await rateLimit(env, request, 'sessions', limit.LIMITS.sessions, null, ctx);
+        if (limitedSessions) return limitedSessions;
         const body = await readJson(request, 128 * 1024);
         if (!body.ok) return fail(body.status, body.error);
         const res = await events.ingestSessions(env, body.value);
@@ -317,6 +351,8 @@ export default {
         return withCors(json(res), request, env);
       }
       if (path === '/api/events/attempts' && method === 'POST') {
+        const limitedAttempts = await rateLimit(env, request, 'attempts', limit.LIMITS.attempts, null, ctx);
+        if (limitedAttempts) return limitedAttempts;
         const body = await readJson(request, 256 * 1024);
         if (!body.ok) return fail(body.status, body.error);
         const res = await events.ingestAttempts(env, body.value);
@@ -326,11 +362,24 @@ export default {
 
       /* ── تقييم المستخدم ── */
       if (path === '/api/feedback' && method === 'POST') {
+        const limitedFeedback = await rateLimit(env, request, 'feedback', limit.LIMITS.feedback, null, ctx);
+        if (limitedFeedback) return limitedFeedback;
         const body = await readJson(request, 16 * 1024);
         if (!body.ok) return fail(body.status, body.error);
         const res = await events.submitFeedback(env, body.value);
         if (!res.ok) return fail(res.status, res.error);
         return withCors(json(res), request, env);
+      }
+
+      /* حذف تقييم مستقل (بلا معرّف زائر) بسرّ الحذف الخاص به فقط */
+      const feedbackDelete = path.match(/^\/api\/feedback\/([^/]+)$/);
+      if (feedbackDelete && method === 'DELETE') {
+        const limitedFeedbackDelete = await rateLimit(env, request, 'feedback_delete', limit.LIMITS.feedbackDelete, null, ctx);
+        if (limitedFeedbackDelete) return limitedFeedbackDelete;
+        const token = request.headers.get('x-feedback-token') || '';
+        const res = await events.deleteFeedback(env, decodeURIComponent(feedbackDelete[1]), token);
+        if (!res.ok) return fail(res.status, res.error);
+        return withCors(json({ ok: true, deleted: true }), request, env);
       }
 
       if (path.indexOf('/api/') === 0) return fail(404, 'not_found');
@@ -345,5 +394,21 @@ export default {
         message: missingTable ? 'طبّق migrations على قاعدة D1 أولًا' : 'خطأ داخلي في الخادم'
       }, 500), request, env);
     }
+  },
+
+  /* ── جدولة التنظيف (Cron Trigger): حذف صفوف حدود المعدل المنتهية ──
+     مستقلة عن أي هوية أو عدّاد طلبات، ومحدودة الصفوف لكل تشغيل. */
+  async scheduled(event, env, ctx) {
+    const task = limit.pruneExpired(env, { maxRows: 500, rounds: 4 })
+      .then(result => {
+        if (result && result.removed) console.log('rate_limits pruned:', result.removed);
+        return result;
+      })
+      .catch(error => {
+        console.error('rate limit cleanup failed', String(error && error.message || error));
+        return null;
+      });
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    return task;
   }
 };

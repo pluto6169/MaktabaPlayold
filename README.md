@@ -42,7 +42,7 @@ MaktabaPlay keeps two approaches distinct: **Game-Based Learning** (the game its
 
 ### 🎮 Educational Games & Modules
 
-The platform currently features **nine** interactive learning experiences covering cataloging, classification, library management, and archival terminology:
+The platform currently features **nine** interactive learning games covering cataloging, classification, library management, reference services, and manuscript terminology:
 
 | # | Game / Module | Focus Area & Description |
 | :-: | :--- | :--- |
@@ -50,13 +50,15 @@ The platform currently features **nine** interactive learning experiences coveri
 | **2** | **Library Tycoon** | Experience library administration and resource management through an interactive simulation. |
 | **3** | **Classification Ladder** | Progress through classification challenges with escalating difficulty levels. |
 | **4** | **Shelf Sorter** | Practice organizing, shelving, and arranging library materials accurately. |
-| **5** | **Index Tree** | Build classification hierarchy chains by ordering Dewey class numbers from broader to narrower. |
+| **5** | **Index Tree — Classification Hierarchy** | Build classification hierarchy chains by ordering Dewey class numbers from broader to narrower — a hierarchy drill, not an indexing drill. |
 | **6** | **Classification Race** | Test your speed and accuracy in classifying subjects under time pressure. |
 | **7** | **Quick Training** | Reinforce library science concepts through bite-sized interactive drills. |
-| **8** | **User Guide** | Interactive onboarding module to navigate and master the platform's features. |
+| **8** | **Traffic Controller** | Route patrons to the right service or source for a stated information need. |
 | **9** | **Manuscript Hangman** | Master specialized library and manuscript terminology via a word-guessing game. |
 
 > *Note: Game mechanics, question banks, and modules are subject to continuous expansion and refinement.*
+
+**Companion experience (not one of the nine):** *Match Concepts* (`match-concepts.html`) is a short matching drill that supports the same skill set; it is recorded separately and is not counted as a core game. There is no standalone “User Guide” game: onboarding is handled by the in-page help panel of each game.
 
 ---
 
@@ -79,8 +81,10 @@ The platform currently features **nine** interactive learning experiences coveri
 ![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?style=flat-square&logo=githubpages&logoColor=white)
 
 * **Frontend:** Semantic HTML5, modern CSS3, and Vanilla JavaScript (ES6+).
-* **Architecture:** Modular JavaScript structure for maintainable game logic and state management.
-* **Version Control & Hosting:** Managed with Git/GitHub and deployed via GitHub Pages.
+* **Architecture:** Modular JavaScript structure for maintainable game logic and state management; a single game catalog (`data/games.js`) feeds progress, learner state, and the sync layer.
+* **Optional backend:** Cloudflare **Workers + D1** with **Wrangler 4** (`worker/`), providing an admin panel at `/admin/`, a content studio, anonymous consent-based learning sync, and game feedback. The static site keeps working with no backend configured.
+* **Quality gates:** GitHub Actions runs catalog, content, provenance, analytics, integration, accessibility-oriented game tests, plus Worker API/D1 tests and a Wrangler deploy dry-run.
+* **Version Control & Hosting:** Managed with Git/GitHub and deployed via GitHub Pages (for the site) and Cloudflare Workers (for the API, when enabled).
 
 ---
 
@@ -164,7 +168,7 @@ Independently designed, developed, and maintained by:
 
 ### 🎮 الألعاب والوحدات التعليمية
 
-تضم المنصة حاليًا **تسع تجارب تعليمية تفاعلية** تغطي مجالات الفهرسة، والتصنيف، وإدارة المكتبات، ومصطلحات المخطوطات:
+تضم المنصة حاليًا **تسع ألعاب تعليمية تفاعلية** تغطي مجالات الفهرسة، والتصنيف، وإدارة المكتبات، والخدمات المرجعية، ومصطلحات المخطوطات:
 
 | # | اللعبة / الوحدة | المجال والوصف |
 | :-: | :--- | :--- |
@@ -172,13 +176,15 @@ Independently designed, developed, and maintained by:
 | **2** | **Library Tycoon – مدير المكتبة** | تجربة إدارة المكتبات وتنظيم الموارد من خلال محاكاة تفاعلية. |
 | **3** | **Classification Ladder – سلم التصنيف** | التدرج في حل تحديات التصنيف بمستويات صعوبة متصاعدة. |
 | **4** | **Shelf Sorter – منظم الأرفف** | التدريب العملي على تنظيم وترتيب المواد المكتبية على الأرفف. |
-| **5** | **Index Tree – شجرة الكشافات** | ترتيب الموضوعات من الأعم إلى الأخص لبناء سلاسل هرمية من أرقام تصنيف ديوي. |
+| **5** | **Index Tree – سلسلة الفهرس الشجري** | ترتيب الموضوعات من الأعم إلى الأخص لبناء سلاسل هرمية من أرقام تصنيف ديوي (تدريب تصنيف، لا تكشيف). |
 | **6** | **Classification Race – سباق التصنيف** | اختبار القدرة والسرعة في تصنيف الموضوعات المختلفة تحت ضغط الوقت. |
 | **7** | **Quick Training – التدريب السريع** | ممارسة مفاهيم المكتبات من خلال أنشطة وتدريبات تفاعلية قصيرة. |
-| **8** | **User Guide – دليل المستخدم** | دليل تفاعلي للتعرف على كيفية استخدام المنصة والتنقل بين أقسامها. |
+| **8** | **Traffic Controller – موجّه المستفيدين** | توجيه المستفيد إلى الخدمة أو المصدر المناسب لاحتياجه البحثي. |
 | **9** | **Manuscript Hangman – المشنقة والمخطوطات** | تعلم مصطلحات المكتبات والمخطوطات من خلال لعبة تخمين الكلمات. |
 
 > *ملاحظة: الألعاب ومحتوياتها وبنوك الأسئلة قابلة للتحديث والتطوير المستمر.*
+
+**تجربة مساندة (ليست من التسع):** *Match Concepts* (`match-concepts.html`) تدريب قصير على مطابقة المفاهيم، يُسجّل منفصلًا ولا يُحتسب ضمن الألعاب الأساسية. لا توجد لعبة مستقلة باسم «دليل المستخدم»: التعريف بكل لعبة يظهر في لوحة تعليماتها داخل الصفحة.
 
 ---
 
@@ -195,8 +201,10 @@ Independently designed, developed, and maintained by:
 ### 🛠️ التقنيات المستخدمة وبنية المشروع
 
 * **تقنيات الواجهة الأمامية:** HTML5، CSS3، وJavaScript (ES6+).
-* **البنية البرمجية:** الاعتماد على بنية **Modular JavaScript** لتنظيم منطق الألعاب وتسهيل الصيانة والتطوير.
-* **إدارة الإصدارات والاستضافة:** Git وGitHub، مع النشر المباشر عبر **GitHub Pages**.
+* **البنية البرمجية:** بنية **Modular JavaScript** لتنظيم منطق الألعاب، وكتالوج ألعاب واحد (`data/games.js`) يقرأ منه التقدّم وحالة المتعلم وطبقة المزامنة.
+* **الخادم الاختياري:** **Cloudflare Workers + D1** مع **Wrangler 4** في مجلد `worker/`: لوحة إدارة على `/admin/`، واستوديو محتوى، ومزامنة تعلم مجهولة بعد موافقة، وتقييمات ألعاب. الموقع يعمل كاملًا دون تفعيل الخادم.
+* **بوابات الجودة:** GitHub Actions يشغّل فحوص الكتالوج والمحتوى والإسناد والتحليلات والتكامل واختبارات الألعاب، إضافة إلى اختبارات Worker/D1 وdry-run للنشر.
+* **إدارة الإصدارات والاستضافة:** Git وGitHub، مع **GitHub Pages** للموقع و**Cloudflare Workers** للواجهة البرمجية عند تفعيلها.
 
 ---
 

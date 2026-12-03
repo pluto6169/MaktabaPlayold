@@ -37,7 +37,7 @@ jobs:
               echo "::error file=$file::Syntax error"
               fail=1
             fi
-          done < <(find assets data tools shared games server -name '*.js' -not -path '*/node_modules/*' -print0)
+          done < <(find assets data tools shared games server worker -name '*.js' -not -path '*/node_modules/*' -not -path '*/.wrangler/*' -print0)
           exit $fail
 
       - name: Links (required)
@@ -66,6 +66,15 @@ jobs:
 
       - name: Content studio (required)
         run: node tools/content-studio/test-studio.js
+
+      - name: Games catalog and engines (required)
+        run: node tools/test-games.js
+
+      - name: Feedback widget reload behaviour (required)
+        run: node tools/test-feedback-widget.js
+
+      - name: Release contract — catalog, policies, sitemap, secrets (required)
+        run: node tools/check-release-contract.js
 
       # تقارير تشخيصية: لا تُفشل البناء، لأن فجوات المحرّر معروفة ومقصودة.
       - name: Learning coverage report (informational)
@@ -96,3 +105,39 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
           retention-days: 30
+
+  worker-gates:
+    name: Worker API + D1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Install pinned dependencies (required)
+        working-directory: worker
+        run: npm ci
+
+      - name: Worker integration tests (required)
+        working-directory: worker
+        run: npm test
+
+      - name: Build admin bundle (required)
+        working-directory: worker
+        run: npm run build:admin
+
+      - name: Verify generated admin bundle is committed
+        run: git diff --exit-code -- worker/admin/client.generated.js
+
+      - name: Wrangler deploy dry-run (required)
+        working-directory: worker
+        env:
+          NODE_OPTIONS: --max-old-space-size=1024
+        run: npm run deploy:dry-run

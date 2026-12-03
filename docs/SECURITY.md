@@ -1,251 +1,152 @@
-# 🔒 Security Improvements Applied to MaktabaPlay Server
+# MaktabaPlay — الأمان والخصوصية (البنية الحالية)
 
-## Summary of Changes
+هذا المستند يصف **ما هو منفّذ فعليًا** في `worker/` (Cloudflare Workers + D1).
+النسخة القديمة من هذا الملف كانت تصف خادم Express سابقًا (bcrypt/JWT/Helmet) وهو
+غير مستخدم في المسار الحالي؛ ما يلي هو المرجع الصحيح.
 
-### 1. **Strong Password Hashing**
-- ❌ Removed: Simple JavaScript hash function
-- ✅ Added: bcrypt with 12 salt rounds
-- **Why**: bcrypt is industry-standard, resistant to rainbow table attacks
+## 1. نموذج التهديد باختصار
 
-### 2. **Password Validation**
-- ✅ Added: Password strength requirements
-- Minimum 8 characters
-- At least 1 uppercase letter
-- At least 1 lowercase letter  
-- At least 1 number
-- At least 1 special character (@$!%*?&)
+| الأصل | التهديد | الضابط المنفّذ |
+| --- | --- | --- |
+| حساب المالك | إنشاء مالك ثانٍ بالتزامن | فهرس فريد + `INSERT … SELECT … WHERE NOT EXISTS` |
+| كلمة مرور المالك | استخراجها من القاعدة | PBKDF2-SHA256 + salt عشوائي، 210000 تكرار افتراضيًا |
+| جلسة الإدارة | سرقة الرمز أو إعادة استخدامه | كوكي `HttpOnly; Secure; SameSite=Strict`، القاعدة تحفظ بصمة SHA-256 فقط |
+| مسارات الإدارة | CSRF من أصل آخر | `SameSite=Strict` + فحص Origin للطلبات المتغيّرة + لا CORS لمسارات الإدارة |
+| الدخول والإعداد | تخمين/إغراق | حدود معدل في D1 لكل معرّف/نافذة، مع `Retry-After` |
+| الواجهات العامة | إغراق طلبات مكلفة | حدود لكل مسار + سقف حجم الدفعة + سقف حجم JSON |
+| بيانات المتعلم | جمع بلا موافقة | لا تُقبل جلسة/محاولة إلا لزائر `consent=1` |
+| حذف بيانات زائر | حذف بيانات جهاز آخر | سرّ حذف 32+ حرفًا، تُحفظ بصمته فقط، ويُتحقق منه في الحذف وسحب الموافقة |
+| المحتوى العلمي | نشر بلا حقوق أو دليل | `isPublicEligible` يتحقق من الحالة + الحقوق + السياسة + الدليل/التأليف |
+| لوحة الإدارة | XSS من محتوى/تعليقات | كل الإدراج عبر `esc()`، لا `innerHTML` لبيانات المستخدم خامًا |
 
-### 3. **Input Validation**
-- ✅ Username validation (3-20 characters, alphanumeric + underscore only)
-- ✅ Email validation using validator library
-- ✅ Game ID validation
-- ✅ Score range validation (0-10000)
-- **Why**: Prevents injection attacks and malformed data
+## 2. المصادقة والجلسات
 
-### 4. **JWT Authentication**
-- ✅ Added: JWT tokens for secure session management
-- ✅ 24-hour token expiration
-- Tokens included in `Authorization: Bearer <token>` headers
-- **Why**: Stateless, scalable, secure authentication
+- `POST /api/admin/bootstrap`: يتطلب `ADMIN_BOOTSTRAP_TOKEN`، ويُنشئ المالك **ذرّيًا**:
+  ```sql
+  INSERT INTO admin_accounts (...) SELECT ... WHERE NOT EXISTS (SELECT 1 FROM admin_accounts);
+  ```
+  مع `CREATE UNIQUE INDEX idx_admin_single_owner ON admin_accounts(role) WHERE role='owner'`.
+  لا يوجد «فحص ثم إدراج»، لذلك لا ينجح طلبان متزامنان. لا تُترك علامة تهيئة معلّقة تمنع
+  الإنشاء الصحيح؛ العلامة (`site_settings.bootstrap_used_at`) سجل تشغيلي فقط.
+- `POST /api/admin/login`: مقارنة كلمة المرور بـPBKDF2 ومقارنة ثابتة الزمن، ثم جلسة عشوائية.
+- الجلسة: `SESSION_TTL_SECONDS = 12h`، تُحفظ بصمة SHA-256 للرمز، وتُبطَل عند `logout`
+  بإضافة `revoked_at` (لا تُحذف فورًا كي يبقى الأثر).
+- رموز الجلسات **لا تُخزَّن** في `localStorage` ولا تُعاد في جسم الاستجابة.
 
-### 5. **Rate Limiting**
-- ✅ General: 100 requests per 15 minutes per IP
-- ✅ Auth endpoints: 5 login attempts per 15 minutes
-- ✅ Score updates: 10 requests per minute
-- **Why**: Prevents brute force attacks and DoS attacks
+## 3. حدود المعدل (D1)
 
-### 6. **CORS Protection**
-- ❌ Removed: Unrestricted CORS (`app.use(cors())`)
-- ✅ Added: Whitelist-based CORS
-- Only allowed origins can access the API
-- **How to configure**: Set `ALLOWED_ORIGINS` in `.env`
+الملف `worker/src/ratelimit.js`، والجدول `rate_limits`:
 
-### 7. **Security Headers**
-- ✅ Added: Helmet.js middleware
-- Sets X-Frame-Options, X-Content-Type-Options, etc.
-- **Why**: Protects against common web vulnerabilities
+- المفتاح = `SHA-256(salt | scope | identity | windowSlot)`، ولا يُخزَّن IP خام ولا معرّف خام.
+- **`RATE_LIMIT_SALT` سرّ إلزامي** (32 حرفًا على الأقل، عشوائي عالي الإنتروبيا). لا توجد قيمة
+  افتراضية في الشيفرة إطلاقًا: لا `DEFAULT_SALT` ولا سقوط إلى ثابت معلن. بغيابه أو قصرِه
+  تُرفض المسارات المحمية بـ`503 rate_limit_unconfigured` مع سجل خادم صريح (فشل مغلق)،
+  ويعلن `/api/health` ذلك في `rateLimitConfigured:false` دون كشف القيمة.
+  التوليد: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
+  ثم `npx wrangler secret put RATE_LIMIT_SALT`. محليًا وضعه في `worker/.dev.vars`
+  (نموذجها `worker/.dev.vars.example`)، وفي الاختبارات يضبطه `worker/test/harness.cjs`
+  بملح اختباري فقط — لا يدخل الإنتاج.
+- **هوية العميل:** تُوثق `CF-Connecting-IP` وحدها (تكتبها Cloudflare وتستبدل ما يرسله العميل).
+  `X-Forwarded-For` **لا تُقرأ** افتراضيًا لأن أي عميل يستطيع تزويرها؛ لا تُفعَّل إلا بـ
+  `RATE_LIMIT_TRUST_FORWARDED_FOR=1` خلف وكيل عكسي موثوق يكتبها بنفسه. بلا أي منهما
+  يستخدم الجميع دلوًا مشتركًا واحدًا (أشدّ تحفظًا، ولا يفتح تجاوزًا).
+- النافذة تُحسب بـ`floor(now/window)`، لذا المفتاح يتجدد تلقائيًا. **التنظيف:** مهمة مجدولة
+  (`scheduled` + `triggers.crons` كل ساعة) تحذف المنتهي على دفعات محدودة (500 صف/جولة،
+  4 جولات)، مع تنظيف فرصي محدود (200 صف كل 10 دقائق لكل عزل) عبر `ctx.waitUntil`.
+  لا يعتمد التنظيف على عدّاد هوية أو على وصول أي زائر إلى عدد طلبات معين.
 
-### 8. **Request Size Limits**
-- ✅ JSON: 10KB limit
-- ✅ URL-encoded: 10KB limit
-- **Why**: Prevents memory exhaustion attacks
+| المسار | الحد | النافذة |
+| --- | --- | --- |
+| `/api/admin/bootstrap` | 5 | 15 دقيقة |
+| `/api/admin/login` (لكل معرّف حساب) | 10 | 15 دقيقة |
+| `/api/admin/login` (لكل `CF-Connecting-IP`) | 12 | 15 دقيقة |
+| `/api/visitors`, `/api/consent` | 30 | دقيقة |
+| `/api/events/sessions` | 40 | دقيقة |
+| `/api/events/attempts` | 60 | دقيقة |
+| `/api/feedback` | 10 | 10 دقائق |
+| `DELETE /api/feedback/:id` | 10 | 10 دقائق |
 
-### 9. **Protected Admin Routes**
-- ❌ Removed: Publicly accessible `/api/admin/users`
-- ✅ Added: JWT authentication requirement
-- ✅ isAdmin flag validation
-- ✅ New endpoint: DELETE `/api/admin/users/:username`
+حدّ الدخول مزدوج عمدًا: حدّ الحساب يمنع تخمين كلمة مرور حساب واحد، وحدّ العنوان يمنع
+تجاوز الأول بتغيير اسم المستخدم في كل محاولة.
 
-### 10. **Protected Score Updates**
-- ❌ Removed: Anyone could update any user's score
-- ✅ Added: JWT authentication
-- ✅ User can only update their own scores
-- **Why**: Prevents cheating and unauthorized modifications
+سقوف الحجوم: جلسات 128KB/50 حدثًا، محاولات 256KB/100 حدث، تقييم 16KB.
 
-### 11. **Data Privacy**
-- ✅ Email no longer returned in login response
-- ✅ Passwords never returned from API
-- **Why**: Reduces exposure of sensitive data
+## 4. موافقة المتعلم وحذف بياناته
 
-### 12. **Error Handling**
-- ✅ Global error handler
-- ✅ Safe error messages (no stack traces to users)
-- ✅ JSON parse error handling
-- **Why**: Prevents information leakage through errors
+- `POST /api/visitors` ينشئ زائرًا مجهولًا ويحفظ **بصمة** سرّ الحذف.
+- `POST /api/consent`: سحب الموافقة يتطلب سرّ الجهاز الصحيح (403 لغيره)، ويحذف الجلسات
+  والمحاولات المعلّقة على الخادم، ويوقف المزامنة المستقبلية من المتصفح.
+- `DELETE /api/visitors/:id`: يتطلب `x-visitor-token` المطابق؛ سجل قديم بلا بصمة سرّ
+  يُرفض بـ`delete_token_missing` ولا يُفتح للحذف بلا تحقق.
+- **التقييم المستقل:** `POST /api/feedback` يعمل بلا موافقة وبلا معرّف زائر (يُقبل `visitor_id = NULL`).
+  يُولّد الخادم سرّ حذف خاصًّا بكل تقييم (`randomToken(24)`)، يُعيده مرة واحدة للعميل، ويحفظ
+  **بصمته SHA-256 فقط** في `feedback.delete_token_hash` (ترحيل `0004`).
+  `DELETE /api/feedback/:id` مع `x-feedback-token` يحذف السجل؛ الخطأ أو الغياب أو سرّ زائر آخر
+  يُرجع `403` ولا يحذف شيئًا. حذف بيانات المتصفح يبقى يشمل التقييمات المرتبطة به.
+- اللعب لا يعتمد على أي من هذه الطلبات؛ فشل الشبكة يبقي الأحداث في طابور محلي.
 
-### 13. **Database Improvements**
-- ✅ Added: `UNIQUE` constraint on email
-- ✅ Added: `lastLogin` tracking
-- ✅ Added: `isAdmin` flag
-- ✅ Added: `audit_log` table for future logging
-- **Why**: Data integrity and admin management
+## 5. سلامة أحداث التعلم
 
----
+- المزامنة متتابعة في العميل: الجلسات ثم المحاولات.
+- الخادم يرفض `session_foreign` (جلسة زائر آخر) و`session_game_mismatch`، ويعيد
+  المحاولة التي لم تُسجَّل جلستها بعد في `retry` لتبقى في الطابور بدل فقدانها.
+- `INSERT OR IGNORE` مع مفاتيح أساسية يمنع التكرار على مستوى الخادم.
+- `result_type` يفرضه الخادم حسب اللعبة (`tycoon = performance`)، و`xp_reported`
+  للعرض فقط؛ لوحة الإدارة تحسب الدقة من `correct/total` لجلسات `accuracy` فقط.
 
-## 🚀 Installation & Setup
+## 6. نشر المحتوى العلمي
 
-### Step 1: Install Required Dependencies
+`worker/src/policy.js` و`assets/js/content/content-policy.js` نسختان متطابقتان
+(يتحقق منهما `tools/test-integration.js`):
+
+1. الحالة ضمن `approved | demo-approved`.
+2. `usage_policy = public_runtime`.
+3. الحقوق ضمن `original | licensed | public_domain | synthetic_public_domain`.
+4. لا ارتباط بالأرشيف الخاص (`data/private-classification`).
+5. **سجلات fact/definition/rule/example/scenario** تحتاج مرجع دليل (`sourceId`) أو
+   إعلان تأليف صريح (`attribution` أو `content.author`) — الحالة وحدها لا تكفي.
+
+الاعتماد لا يتم من مسار التعديل؛ له مسار مراجعة مستقل يسجّل المراجع والوقت والملاحظة
+في `content_revisions` و`audit_log`.
+
+## 7. رؤوس HTTP وCORS
+
+- مسارات الإدارة: لا تُصدر `Access-Control-Allow-Origin` إطلاقًا.
+- الواجهات العامة: CORS من `ALLOWED_ORIGINS` فقط، مع `Vary: Origin`.
+- صفحة الإدارة: `Content-Security-Policy` صارمة (`default-src 'self'`، `script-src 'self'`،
+  `frame-ancestors 'none'`)، و`X-Frame-Options: DENY`، `X-Content-Type-Options: nosniff`،
+  و`Referrer-Policy: no-referrer`، و`Cache-Control: no-store`.
+- JSON دائمًا `no-store` + `nosniff`.
+
+## 8. الأسرار والإعدادات
+
+| الاسم | النوع | ملاحظات |
+| --- | --- | --- |
+| `ADMIN_BOOTSTRAP_TOKEN` | Secret | لا يُوضع في `wrangler.jsonc` ولا في Git |
+| `ALLOWED_ORIGINS` | var | قائمة أصول مفصولة بفواصل |
+| `PBKDF2_ITERATIONS` | var | 210000 افتراضيًا |
+| `RATE_LIMIT_SALT` | **Secret إلزامي** | ≥32 حرفًا؛ بغيابه 503 للمسارات المحمية |
+| `RATE_LIMIT_TRUST_FORWARDED_FOR` | var اختياري | `1` فقط خلف وكيل موثوق |
+
+`.gitignore` يستبعد `node_modules/` و`.wrangler/` و`.dev.vars` وقواعد SQLite و`*.key`/`*.pem`.
+`tools/check-release-contract.js` يفشل إذا ظهرت أسرار طويلة في المصادر أو ملفات تشغيل متعقَّبة.
+
+## 9. ما لم يُنفَّذ بعد (بصراحة)
+
+- لا توجد مصادقة متعددة الأدوار أو حسابات موظفين؛ حساب مالك واحد فقط (مقصود لهذه المرحلة).
+- لا يوجد تنبيه آلي عند محاولات Bootstrap/دخول متكررة، ولا تنقية مجدولة للجلسات
+  (`pruneSessions` موجودة لكنها غير مجدولة تلقائيًا؛ التنظيف المجدول يخص `rate_limits` فقط).
+- حماية حدود المعدل لا تحمي من هجوم موزّع عبر عناوين كثيرة (كل عنوان له دلوه)؛ هذا سقف
+  مقصود للخطة المجانية، لا بديل عن WAF/Cloudflare Rate Limiting في الإنتاج الكبير.
+- التقييم المستقل بلا سرّ لا يمكن حذفه ذاتيًا بعد مسح المتصفح؛ يبقى مسار التواصل اليدوي.
+- حدود المعدل تعتمد على D1 وليست على WAF/Cloudflare Rate Limiting المدفوع.
+- لا توجد مراجعة اختراق خارجية، ولا اختبار حقن SQL آلي شامل (الاستعلامات كلها بمعاملات).
+
+## 10. التحقق
 
 ```bash
-npm install bcrypt jsonwebtoken helmet express-rate-limit validator
-npm install dotenv  # For environment variables
+cd worker && npm test        # 59 فحصًا يشمل: bootstrap متزامن، حدود المعدل، ربط الجلسات، الحذف
+cd worker && npm run deploy:dry-run
+node tools/check-release-contract.js
+node tools/check-provenance.js
 ```
-
-### Step 2: Create .env File
-
-Copy `.env.example` to `.env` and update:
-
-```bash
-cp .env.example .env
-```
-
-**Critical**: Generate a strong JWT_SECRET:
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### Step 3: Configure Admin User
-
-To set up your first admin user, run:
-
-```bash
-node
-const sqlite3 = require('sqlite3');
-const bcrypt = require('bcrypt');
-const db = new sqlite3.Database('./maktaba.db');
-
-// Hash password
-bcrypt.hash('YourStrongPassword', 12, (err, hash) => {
-    if (err) return console.error(err);
-    
-    db.run(
-        'UPDATE users SET isAdmin = 1 WHERE username = ?',
-        ['admin_username'],
-        (err) => {
-            if (err) console.error(err);
-            else console.log('Admin user created');
-            db.close();
-        }
-    );
-});
-```
-
----
-
-## 🔐 Production Checklist
-
-- [ ] Set `NODE_ENV=production`
-- [ ] Generate strong `JWT_SECRET` (32 bytes)
-- [ ] Configure `ALLOWED_ORIGINS` (remove localhost)
-- [ ] Use HTTPS only
-- [ ] Set secure database path with proper permissions
-- [ ] Enable database backups
-- [ ] Monitor error logs
-- [ ] Use environment variables for all secrets
-- [ ] Consider adding database encryption
-- [ ] Implement HTTPS enforcement
-- [ ] Set up Web Application Firewall (WAF)
-- [ ] Regular security updates for dependencies
-
-### Install Dependencies for Production:
-```bash
-npm ci --only=production
-```
-
----
-
-## 📋 API Changes for Frontend
-
-### Authentication
-All protected endpoints now require JWT token:
-
-```javascript
-const headers = {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json'
-};
-
-// Example: Update score
-fetch('/api/score', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ username, gameId, score })
-});
-```
-
-### Login Response (Updated)
-```json
-{
-    "success": true,
-    "message": "تم تسجيل الدخول",
-    "token": "eyJhbGc...",
-    "user": {
-        "username": "user123",
-        "stats": {
-            "totalScore": 1500,
-            "gamesPlayed": 10,
-            "badges": []
-        },
-        "gameScores": {}
-    }
-}
-```
-
-### Register (Updated)
-Now requires password confirmation and stronger password:
-
-```json
-{
-    "username": "user123",
-    "email": "user@example.com",
-    "password": "SecurePass123!",
-    "passwordConfirm": "SecurePass123!"
-}
-```
-
----
-
-## 🐛 Troubleshooting
-
-### "Invalid token" error
-- Check token format: `Bearer <token>`
-- Verify token hasn't expired (24h)
-- Ensure JWT_SECRET matches between requests
-
-### "Too many requests"
-- Rate limiting triggered
-- Wait 15 minutes and try again
-- For development, modify rate limit settings
-
-### "Unauthorized" on score update
-- Ensure you're authenticated with valid token
-- Token must belong to the user whose score you're updating
-
----
-
-## 🔄 Future Improvements
-
-- [ ] Implement refresh tokens
-- [ ] Add 2FA (Two-Factor Authentication)
-- [ ] Add email verification
-- [ ] Implement audit logging
-- [ ] Add database encryption
-- [ ] Implement CSRF tokens for state-changing requests
-- [ ] Add Content Security Policy (CSP)
-- [ ] Implement request signing
-- [ ] Add suspicious activity detection
-- [ ] Set up Security Headers scanner
-
----
-
-## 📚 Security Resources
-
-- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
-- [Node.js Security Checklist](https://blog.risingstack.com/node-js-security-checklist/)
-- [Express.js Security Best Practices](https://expressjs.com/en/advanced/best-practice-security.html)
-- [bcrypt npm](https://www.npmjs.com/package/bcrypt)
-
----
-
-**Last Updated**: 2026-06-12
-**Security Level**: Medium (suitable for small to medium applications)

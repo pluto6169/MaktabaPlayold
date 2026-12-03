@@ -63,7 +63,7 @@ export function corsHeaders(request, env) {
   const list = allowedOrigins(env);
   const headers = {
     'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-    'access-control-allow-headers': 'content-type, x-visitor-token',
+    'access-control-allow-headers': 'content-type, x-visitor-token, x-feedback-token',
     'access-control-max-age': '86400',
     vary: 'Origin'
   };
@@ -77,6 +77,18 @@ export function withCors(response, request, env) {
   const extra = corsHeaders(request, env);
   Object.keys(extra).forEach(k => headers.set(k, extra[k]));
   return new Response(response.body, { status: response.status, headers });
+}
+
+/* ── حماية CSRF: الطلبات المتغيّرة من متصفح يجب أن تكون من نفس الأصل ──
+   لا نعتمد على الكوكي وحدها (SameSite=Strict طبقة إضافية لا بديل). */
+export function isSameOriginRequest(request) {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch (e) {
+    return false;
+  }
 }
 
 /* ── كوكيز ── */

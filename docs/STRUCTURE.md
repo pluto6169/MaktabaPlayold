@@ -2,6 +2,13 @@
 
 Status: Phases 6 (`classification-race`), 10 (`hangman`), 14 (`library-tycoon`), and 21 (`hangman` fixes) are implemented. Hangman's page, shared foundations, and the term bank are in their target folders; remaining game moves and shared asset moves are still planned.
 
+> **تحديث Release Candidate 1.0 (ديسمبر 2026):** هذا المستند خطة هجرة تاريخية. بعض عباراته
+> عن «ملفات غير موجودة» لم تعد صحيحة ونُقحت في مكانها حيث أمكن: `404.html` و`privacy.html`
+> و`terms.html` و`robots.txt` و`sitemap.xml` موجودة الآن في الجذر، و`worker/` موجودة كخادم
+> Cloudflare Workers + D1 اختياري. "لا تبدأ الروابط بـ`/`" تبقى القاعدة العامة للصفحات؛
+> الاستثناءان المقصودان: روابط `404.html` المطلقة لأن GitHub Pages يقدّمها على أي مسار،
+> وروابط `/admin/` داخل Worker (نفس الأصل).
+
 ## Conventions and scope
 
 - Paths below are relative to the repository root. Runtime links must not start with `/`; this preserves the GitHub Pages `/<repo>/` prefix.

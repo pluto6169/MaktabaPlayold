@@ -390,6 +390,332 @@
       },
       "createdAt": null,
       "updatedAt": null
+    },
+    {
+      "id": "obj-index-term-select",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "يختار من نص معطى المصطلحات الأكثر دلالة على موضوعه بدل الكلمات العامة.",
+        "aliases": []
+      },
+      "bloomLevel": "analyze",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames",
+        "tree"
+      ],
+      "assessment": "اختيار ثلاثة مصطلحات دالة من ملخص قصير، مع تفسير سبب استبعاد كلمة عامة.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-index-synonym-control",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "يوحّد المرادفات والمترادفات تحت مصطلح مفضّل واحد مع إحالة من غير المفضّل.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames"
+      ],
+      "assessment": "بناء مدخل مفضّل لثلاثة مرادفات مع إحالات، في نشاط واحد.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-index-abstract-elements",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "indexing",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-indexing"
+      ],
+      "content": {
+        "text": "يميّز عناصر الملخص التكشيفي: الغرض والنطاق والنتيجة، لا السرد التفصيلي.",
+        "aliases": []
+      },
+      "bloomLevel": "understand",
+      "objectiveKind": "cognitive",
+      "gameIds": [
+        "tree",
+        "minigames"
+      ],
+      "assessment": "ترتيب جمل ملخص تكشيفي وفق وظيفتها في ثلاث فئات.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-sources-type-match",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "يختار نوع المصدر المناسب لاحتياج بحثي محدد ويفسّر قراره.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "traffic",
+        "minigames"
+      ],
+      "assessment": "اختيار مصدر مرجعي أو دورية محكّمة أو قاعدة بيانات لحالة بحثية، مع تعليل.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-sources-evaluate",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "يقيّم مصدرًا وفق الحداثة والتحكيم وصلته بالسؤال وسمعة الناشر.",
+        "aliases": []
+      },
+      "bloomLevel": "evaluate",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames",
+        "traffic"
+      ],
+      "assessment": "الحكم على مصدرين متناقضين بمعايير معلنة واختيار الأرجح.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-sources-collection-scope",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "sources",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-sources"
+      ],
+      "content": {
+        "text": "يحدد نطاق المجموعة المناسب لفئة مستفيدين دون توسّع غير مبرر.",
+        "aliases": []
+      },
+      "bloomLevel": "understand",
+      "objectiveKind": "cognitive",
+      "gameIds": [
+        "minigames"
+      ],
+      "assessment": "اختيار نطاق مجموعة من ثلاث بدائل وفق ملف المستفيدين.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-preserve-risk-assess",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "يصنّف درجة خطر مادة مكتبية وفق مادتها وحالتها وظروف حفظها.",
+        "aliases": []
+      },
+      "bloomLevel": "analyze",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames",
+        "hangman"
+      ],
+      "assessment": "تصنيف ثلاث مواد إلى منخفض/متوسط/عالي الخطورة مع سبب.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-preserve-storage-env",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "يختار ظروف التخزين المناسبة لكل نوع مادة: حرارة ورطوبة وضوء وتغليف.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames"
+      ],
+      "assessment": "مطابقة ثلاث مواد بثلاث بيئات تخزين مع تبرير الرفض.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-preserve-digitize-priority",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "يرتب أولويات الرقمنة وفق الندرة والخطورة والطلب.",
+        "aliases": []
+      },
+      "bloomLevel": "evaluate",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames"
+      ],
+      "assessment": "ترتيب ثلاث مواد للرقمنة مع ذكر المعيار الحاكم.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "obj-preserve-damage-handling",
+      "recordType": "objective",
+      "version": 1,
+      "language": "ar",
+      "domain": "preservation",
+      "conceptIds": [],
+      "skillIds": [
+        "skill-preservation"
+      ],
+      "content": {
+        "text": "يتعامل مع مادة تالفة بما يمنع زيادة الضرر ويوجّهها للمعالجة.",
+        "aliases": []
+      },
+      "bloomLevel": "apply",
+      "objectiveKind": "applied",
+      "gameIds": [
+        "minigames",
+        "hangman"
+      ],
+      "assessment": "اختيار التصرف الأول الصحيح عند اكتشاف تلف أو رطوبة.",
+      "evidenceRefs": [],
+      "contentStatus": "demo-approved",
+      "rightsStatus": "original",
+      "usagePolicy": "public_runtime",
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "decisionNote": null
+      },
+      "createdAt": null,
+      "updatedAt": null
     }
   ]
 }

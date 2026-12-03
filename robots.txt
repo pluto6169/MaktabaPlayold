@@ -1,0 +1,19 @@
+# MaktabaPlay — robots.txt
+# الصفحات العامة مرحّب بفهرستها. الصفحات الشخصية والملفات الداخلية مستبعدة.
+
+User-agent: *
+Allow: /
+
+# تقدّم المتعلم محلي وشخصي: لا فائدة من فهرسته
+Disallow: /my-learning.html
+Disallow: /profile.html
+
+# ملفات داخلية/تشغيلية لا تُفهرس
+Disallow: /worker/
+Disallow: /tools/
+Disallow: /server/
+Disallow: /docs/
+Disallow: /data/studio/
+Disallow: /data/private-classification/
+
+Sitemap: https://pluto6169.github.io/MaktabaPlayold/sitemap.xml
