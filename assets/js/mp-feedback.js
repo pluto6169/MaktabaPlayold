@@ -7,6 +7,8 @@
   'use strict';
 
   var DONE_PREFIX = 'maktabaplay.feedback.';
+  /* سرّ حذف التقييم: يُسلَّم مرة واحدة عند الإرسال ويبقى على هذا الجهاز فقط */
+  var TOKEN_PREFIX = 'maktabaplay.feedback.token.';
 
   function apiBase() {
     var cfg = window.MPBackendConfig || {};
@@ -41,6 +43,15 @@
     return '';
   }
 
+  function tokenKey(id) { return TOKEN_PREFIX + String(id || ''); }
+  function saveToken(id, token) {
+    if (!id || !token) return;
+    try { localStorage.setItem(tokenKey(id), String(token)); } catch (e) { /* private mode */ }
+  }
+  function dropToken(id) {
+    try { localStorage.removeItem(tokenKey(id)); } catch (e) { /* private mode */ }
+  }
+
   function mount(container, options) {
     var host = typeof container === 'string' ? document.querySelector(container) : container;
     var opts = options || {};
@@ -61,6 +72,7 @@
       '<p id="mpFbStarsHelp" class="mp-feedback__hint">استخدم الأسهم أو Home/End لاختيار عدد النجوم، ثم Enter للتأكيد.</p>',
       '<label class="mp-feedback__label" for="mpFbComment">ملاحظة قصيرة (اختياري)</label>',
       '<textarea id="mpFbComment" class="mp-feedback__comment" maxlength="500" rows="2" placeholder="ما الذي ساعدك أو أربكك؟"></textarea>',
+      '<p class="mp-feedback__note">بالضغط على «أرسل التقييم» تُرسَل النجوم والتعليق إلى خادم MaktabaPlay فورًا. الإرسال مستقل عن موافقتك على مشاركة جلسات التعلّم: بدون موافقة تُرسَل النجوم والتعليق فقط، بلا اسم ولا معرّف زائر.</p>',
       '<div class="mp-feedback__actions">',
       '<button type="button" class="mp-btn mp-btn--gold" data-send disabled>أرسل التقييم</button>',
       '<span class="mp-feedback__status" role="status"></span>',
@@ -104,6 +116,39 @@
       });
     });
 
+    /* بعد الإرسال: رسالة شكر + حذف ذاتي فوري بسرّ التقييم */
+    function showSent(id) {
+      wrap.innerHTML = [
+        '<p class="mp-feedback__title">شكرًا لملاحظتك — تُقرأ فعليًا وتؤثر في التطوير.</p>',
+        '<p class="mp-feedback__note">حُفظت النجوم والتعليق على خادم المنصة. يمكنك حذفها الآن، بلا حاجة إلى حساب.</p>',
+        '<div class="mp-feedback__actions">',
+        (id ? '<button type="button" class="mp-btn mp-feedback__delete" data-delete>احذف تقييمي</button>' : ''),
+        '<span class="mp-feedback__status" role="status"></span>',
+        '</div>'
+      ].join('');
+      var deleteBtn = wrap.querySelector('[data-delete]');
+      var note = wrap.querySelector('.mp-feedback__status');
+      if (!deleteBtn) return;
+      deleteBtn.addEventListener('click', function () {
+        var token = '';
+        try { token = localStorage.getItem(tokenKey(id)) || ''; } catch (e) { token = ''; }
+        deleteBtn.disabled = true;
+        note.textContent = 'جارٍ الحذف…';
+        fetch(apiBase() + '/api/feedback/' + encodeURIComponent(id), {
+          method: 'DELETE',
+          headers: { 'x-feedback-token': token },
+          credentials: 'omit'
+        }).then(function (res) {
+          if (!res.ok) throw new Error('تعذّر الحذف.');
+          dropToken(id);
+          wrap.innerHTML = '<p class="mp-feedback__title">حُذف تقييمك من الخادم.</p>';
+        }).catch(function (error) {
+          deleteBtn.disabled = false;
+          note.textContent = error.message || 'تعذّر الحذف.';
+        });
+      });
+    }
+
     sendBtn.addEventListener('click', function () {
       if (!rating) return;
       sendBtn.disabled = true;
@@ -125,12 +170,13 @@
         credentials: 'omit'
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
-          if (res.ok) return data;
+          if (res.ok) return data || {};
           throw new Error(data && data.error === 'duplicate_feedback' ? 'سُجّل تقييم هذه الجلسة بالفعل.' : 'تعذّر الإرسال.');
         });
-      }).then(function () {
+      }).then(function (data) {
         markSent(opts.gameId, opts.sessionId);
-        wrap.innerHTML = '<p class="mp-feedback__title">شكرًا لملاحظتك — تُقرأ فعليًا وتؤثر في التطوير.</p>';
+        saveToken(data.id, data.deleteToken);
+        showSent(data.id);
       }).catch(function (error) {
         statusEl.textContent = error.message || 'تعذّر الإرسال.';
         sendBtn.disabled = false;

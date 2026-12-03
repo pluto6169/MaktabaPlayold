@@ -76,7 +76,8 @@ npm run db:migrate:remote
 
 يطبّق `migrations/0001_init.sql` (الجداول والفهارس والقيود) ثم
 `0002_seed.sql` (٦ إعدادات نصية آمنة فقط، بلا أي حساب أو سر) ثم
-`0003_release_readiness.sql` (فهرس المالك الواحد + جدول `rate_limits`) بالترتيب.
+`0003_release_readiness.sql` (فهرس المالك الواحد + جدول `rate_limits`) ثم
+`0004_feedback_delete_token.sql` (عمود `feedback.delete_token_hash` لحذف التقييم الذاتي) بالترتيب.
 الترحيلات مُسجَّلة في جدول `d1_migrations`، وإعادة التشغيل لا تعيد تطبيق
 ما طُبِّق.
 
@@ -94,6 +95,27 @@ npx wrangler secret put ADMIN_BOOTSTRAP_TOKEN
   `npx wrangler secret delete ADMIN_BOOTSTRAP_TOKEN` — الحساب يبقى يعمل،
   ولن يُقبل إعداد ثانٍ (409).
 - محليًا: انسخ `.dev.vars.example` إلى `.dev.vars` (مستبعد من Git).
+
+## ز-١. إعداد `RATE_LIMIT_SALT` (سرّ إلزامي)
+
+حماية الطلبات في D1 تبصم عنوان الشبكة بمفتاح SHA-256 مملّح. لا قيمة افتراضية لهذا الملح
+في الشيفرة، ولذلك **لا بد من ضبطه**، وإلا رُفضت المسارات المحمية بـ`503
+rate_limit_unconfigured` وأعلن `/api/health` أن `rateLimitConfigured:false`.
+
+```bash
+# وَلّد سرًّا عالي الإنتروبيا (43 حرفًا base64url ≈ 256 بت):
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+
+npx wrangler secret put RATE_LIMIT_SALT
+```
+
+- 32 حرفًا على الأقل (الأقل يُعتبر غير مضبوط).
+- لا يُوضع أبدًا في `wrangler.jsonc` ولا في Git ولا في ملفات الواجهة.
+- محليًا: ضع قيمة تطوير عشوائية في `worker/.dev.vars` (النموذج: `.dev.vars.example`).
+- تدوير السرّ: `wrangler secret put RATE_LIMIT_SALT` بقيمة جديدة؛ لا أثر على البيانات
+  المخزنة لأن المفاتيح مشتقة من قيم مؤقتة.
+- على Cloudflare تُوثق `CF-Connecting-IP` وحدها. لا تُفعّل
+  `RATE_LIMIT_TRUST_FORWARDED_FOR` إلا خلف وكيل عكسي موثوق، لأن `X-Forwarded-For` قابلة للتزوير.
 
 ## ح. ضبط `ALLOWED_ORIGINS`
 
@@ -190,8 +212,11 @@ npx wrangler d1 execute maktabaplay --remote \
   بتعديل ترحيل مُطبَّق.
 - **CORS**: أصل الواجهة غير مدرج في `ALLOWED_ORIGINS` ⇒ لا `ACAO`. صحّح القائمة
   وأعد النشر.
-- **`too many requests` / 429**: ناجم عن محاولات دخول متكررة؛ انتظر ثم أعد
-  المحاولة.
+- **`too many requests` / 429**: ناجم عن محاولات دخول متكررة (لكل حساب أو لكل
+  عنوان شبكة)؛ انتظر ثم أعد المحاولة.
+- **`503 rate_limit_unconfigured`**: لم يُضبط `RATE_LIMIT_SALT` أو أنه أقصر من 32 حرفًا.
+  اضبطه بـ`wrangler secret put RATE_LIMIT_SALT` ثم أعد النشر. هذا سلوك مقصود: لا حماية
+  بملح معلن للعموم.
 
 ---
 
@@ -199,7 +224,7 @@ npx wrangler d1 execute maktabaplay --remote \
 
 ```bash
 cd worker
-cp .dev.vars.example .dev.vars        # ضع ADMIN_BOOTSTRAP_TOKEN
+cp .dev.vars.example .dev.vars        # ضع ADMIN_BOOTSTRAP_TOKEN وRATE_LIMIT_SALT
 npm run db:migrate:local              # قاعدة محلية في .wrangler/state
 npm run dev                           # http://127.0.0.1:8787
 ```
@@ -214,7 +239,8 @@ DBDIR=D:/mp-wrangler-clean
 rm -rf "$DBDIR"
 npx wrangler d1 migrations apply maktabaplay --local --persist-to "$DBDIR"
 npx wrangler dev --local --ip 127.0.0.1 --port 8791 --persist-to "$DBDIR" \
-  --var ADMIN_BOOTSTRAP_TOKEN:local-test-token-0123456789
+  --var ADMIN_BOOTSTRAP_TOKEN:local-test-token-0123456789 \
+  --var RATE_LIMIT_SALT:local-test-salt-0123456789abcdefghij
 ```
 
 ### بدون Wrangler (جسر تطوير فقط)
@@ -235,7 +261,8 @@ node worker/test/dev-server.cjs 8788
 | `binding` | `wrangler.jsonc` | `DB` — تقرأه الشيفرة كـ`env.DB` |
 | `ALLOWED_ORIGINS` | `vars` | أصول الواجهة المسموحة، مفصولة بفواصل |
 | `PBKDF2_ITERATIONS` | `vars` | 210000 (الحد الأدنى 10000) |
-| `RATE_LIMIT_SALT` | `vars`/Secret اختياري | ملح بصمات حدود المعدل؛ يُفضّل ضبطه في الإنتاج |
+| `RATE_LIMIT_SALT` | **Secret إلزامي** | ≥32 حرفًا؛ بغيابه 503 للمسارات المحمية |
+| `RATE_LIMIT_TRUST_FORWARDED_FOR` | var اختياري | `1` فقط خلف وكيل موثوق يكتب `X-Forwarded-For` بنفسه |
 | `ADMIN_BOOTSTRAP_TOKEN` | **Secret** | سر عشوائي طويل لإنشاء أول حساب؛ يُحذف بعدها |
 | `apiUrl` | `assets/js/backend-config.js` | عنوان Worker المنشور (عام، ليس سرًّا) |
 
@@ -254,7 +281,8 @@ node worker/test/dev-server.cjs 8788
 | `GET /api/settings/public` | إعلان الموقع والألعاب المخفية |
 | `POST /api/visitors` · `POST /api/consent` · `DELETE /api/visitors/:id` | هوية مجهولة وموافقة وحذف بيانات؛ الحذف يتطلب `x-visitor-token` المطابق لسرّ الجهاز (معرّف الزائر وحده لا يكفي) |
 | `POST /api/events/sessions` · `POST /api/events/attempts` | مزامنة مُجمَّعة (`events: [...]`)؛ تتطلب موافقة |
-| `POST /api/feedback` | تقييم 1–5 + تعليق اختياري |
+| `POST /api/feedback` | تقييم 1–5 + تعليق اختياري (يُقبل بلا موافقة وبلا معرّف زائر)؛ يُعيد `deleteToken` |
+| `DELETE /api/feedback/:id` | حذف ذاتي للتقييم بترويسة `x-feedback-token`؛ سواه 403 |
 
 إدارة (تتطلب جلسة):
 
@@ -277,13 +305,17 @@ node worker/test/dev-server.cjs 8788
 
 ```bash
 cd worker
-npm test                 # 59/59 — اختبارات Worker/D1 على البيانات الوهمية
+npm test                 # 79/79 — اختبارات Worker/D1 على البيانات الوهمية
 npm run build:admin      # يعيد توليد admin/client.generated.js من client.js
 npm run deploy:dry-run   # تحقق من الإعداد والحزمة دون نشر
 ```
 
 `npm test` يغطي: الصحة، الإعداد مرة واحدة، **Bootstrap متزامن (مالك واحد فقط)**،
 الدخول/الخروج، 401 للإدارة، **حدود المعدل في D1 والعودة الطبيعية بعد النافذة**،
+**فشل مغلق عند غياب `RATE_LIMIT_SALT` و503 صريح**، **عدم الثقة في `X-Forwarded-For`
+وثقة `CF-Connecting-IP` فقط**، **حدّ عنوان الشبكة في الدخول (تغيير اسم المستخدم لا يتجاوزه)**،
+**تنظيف `rate_limits` المجدول للصفوف المنتهية ولو كان طلبًا واحدًا**،
+**تقييم مستقل بلا موافقة وحذفه بسرّه وحماية من حذف تقييم غيره**،
 دورة المحتوى (مسودة → مراجعة → رفض غير المؤهل → رفض بلا دليل → اعتماد → Public API → النسخ)،
 الجلسات والمحاولات ومنع التكرار، **رفض ربط محاولة بجلسة زائر آخر أو بلعبة مختلفة**،
 **إرجاع المحاولة التي تنتظر جلستها في `retry`**، طابور المزامنة بعد فشل الشبكة،
@@ -294,6 +326,13 @@ npm run deploy:dry-run   # تحقق من الإعداد والحزمة دون ن
 
 كما جرى التحقق يدويًا على `wrangler dev` (workerd + D1 محلي من مجلد فارغ)
 بـ33 فحصًا: bootstrap/login/CORS/محتوى/مزامنة/تقييم/حذف/ملفات الإدارة.
+وفي RC 1.1 أُعيد التحقق على workerd/D1 من مجلد فارغ (4 ترحيلات) بـ11 فحصًا إضافيًا:
+`rateLimitConfigured` في الصحة، فشل مغلق 503 عند غياب الملح، الـCORS لترويسة
+`x-feedback-token`، تقييم بلا معرّف زائر ثم حذفه بالسرّ (403/200/404)،
+وحدّ الدخول لكل عنوان شبكة مع عدم تأثر عنوان آخر.
+
+تنبيه تشغيلي: `triggers.crons` تُشغّل التنظيف على النشر فقط (`wrangler dev` لا يشغّل
+الـcron محليًا)؛ يمكن استدعاء `worker.scheduled` مباشرة في الاختبارات، وهو ما يفعله `npm test`.
 
 ## 7. ملاحظات
 
