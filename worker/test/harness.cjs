@@ -31,12 +31,24 @@ async function createHarness(options) {
   const env = {
     DB: db,
     ADMIN_BOOTSTRAP_TOKEN: opts.bootstrapToken || 'test-bootstrap-token-0123456789',
+    /* ملح اختباري فقط: الإنتاج يطلبه كسرّ عبر `wrangler secret put`.
+       لا قيمة افتراضية في شيفرة Worker نفسها. */
+    RATE_LIMIT_SALT: opts.noSalt ? '' : (opts.rateLimitSalt || 'test-only-rate-limit-salt-0123456789abcdef'),
     PBKDF2_ITERATIONS: String(opts.iterations || 10000),
     ALLOWED_ORIGINS: 'http://localhost:8127,http://127.0.0.1:8127',
     ADMIN_ORIGIN: ''
   };
 
   let cookie = '';
+  /* سياق التنفيذ: يجمع waitUntil كما يفعل workerd */
+  const pending = [];
+  const ctx = {
+    waitUntil(promise) { pending.push(Promise.resolve(promise).catch(() => null)); },
+    passThroughOnException() {}
+  };
+  async function drain() {
+    while (pending.length) await Promise.all(pending.splice(0, pending.length));
+  }
 
   async function request(method, pathname, body, extraHeaders) {
     const headers = Object.assign({}, extraHeaders || {});
@@ -46,7 +58,7 @@ async function createHarness(options) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body)
-    }), env, {});
+    }), env, ctx);
     const setCookie = res.headers.get('set-cookie');
     if (setCookie) cookie = setCookie.split(';')[0];
     let data = null;
@@ -62,6 +74,8 @@ async function createHarness(options) {
     db,
     migrations,
     worker,
+    ctx,
+    drain,
     request,
     get cookie() { return cookie; },
     set cookie(value) { cookie = value || ''; },

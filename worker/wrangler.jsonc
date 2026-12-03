@@ -7,6 +7,11 @@
   "compatibility_date": "2025-09-01",
   "observability": { "enabled": true },
 
+  /* ── تنظيف مجدول لجدول حدود المعدل ───────────────────────────
+     يحذف الصفوف المنتهية (rate_limits.expires_at) كل ساعة، بحدّ
+     صفوف لكل تشغيل. لا يعتمد على أي هوية أو عدّاد طلبات. */
+  "triggers": { "crons": ["23 * * * *"] },
+
   /* ── قاعدة D1 ───────────────────────────────────────────────
      binding  : DB (هو ما تقرأه الشيفرة عبر env.DB)
      name     : maktabaplay (اسم القاعدة على حساب Cloudflare)
@@ -26,8 +31,10 @@
      ALLOWED_ORIGINS : أصول الواجهة المسموح لها باستدعاء الـAPI،
                        مفصولة بفواصل. لا تضع مسارًا ولا شرطة مائلة أخيرة.
      PBKDF2_ITERATIONS: تكلفة تجزئة كلمة مرور الإدارة (الحد الأدنى 10000).
-     الأسرار لا تُكتب هنا: ADMIN_BOOTSTRAP_TOKEN يوضع عبر
-     `wrangler secret put ADMIN_BOOTSTRAP_TOKEN` أو في .dev.vars محليًا.  */
+     الأسرار لا تُكتب هنا: ADMIN_BOOTSTRAP_TOKEN وRATE_LIMIT_SALT يوضعان عبر
+     `wrangler secret put <NAME>` أو في .dev.vars محليًا.
+     RATE_LIMIT_SALT إلزامي (32 حرفًا على الأقل) ولا قيمة افتراضية له:
+     بغيابه تُرجع المسارات المحمية 503 بدل حماية معلومة للعموم.  */
   "vars": {
     "ALLOWED_ORIGINS": "https://pluto6169.github.io,http://localhost:8127,http://127.0.0.1:8127",
     "PBKDF2_ITERATIONS": "210000"

@@ -63,7 +63,7 @@ export function corsHeaders(request, env) {
   const list = allowedOrigins(env);
   const headers = {
     'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-    'access-control-allow-headers': 'content-type, x-visitor-token',
+    'access-control-allow-headers': 'content-type, x-visitor-token, x-feedback-token',
     'access-control-max-age': '86400',
     vary: 'Origin'
   };

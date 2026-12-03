@@ -34,8 +34,20 @@ function loginKey(identifier) {
   return String(identifier || '').toLowerCase().slice(0, 120);
 }
 
-async function rateLimit(env, request, scope, cfg, identity) {
-  const res = await limit.hit(env, request, scope, Object.assign({}, cfg, identity ? { identity } : {}));
+async function rateLimit(env, request, scope, cfg, identity, ctx) {
+  let res;
+  try {
+    res = await limit.hit(env, request, scope, Object.assign({}, cfg, identity ? { identity } : {}));
+  } catch (error) {
+    /* فشل مغلق: لا ملح افتراضي معلن. نرفض بوضوح بدل حماية وهمية. */
+    if (error && error.name === 'RateLimitConfigError') {
+      console.error('rate limit misconfigured:', error.message);
+      return fail(503, 'rate_limit_unconfigured',
+        'حماية الطلبات غير مهيّأة على الخادم: يلزم ضبط RATE_LIMIT_SALT كسرّ.');
+    }
+    throw error;
+  }
+  limit.scheduleCleanup(env, ctx);
   if (res.allowed) return null;
   return fail(429, 'rate_limited', 'طلبات كثيرة؛ حاول بعد قليل', {
     'retry-after': String(res.retryAfter),
@@ -69,7 +81,7 @@ async function adminGuard(env, request) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     const method = request.method.toUpperCase();
@@ -96,10 +108,13 @@ export default {
       /* ── فحص الصحة ── */
       if (path === '/api/health') {
         const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM admin_accounts').first();
+        const salt = limit.saltStatus(env);
         return withCors(json({
           ok: true,
           service: 'maktabaplay-api',
           adminConfigured: !!(row && Number(row.n) > 0),
+          /* لا تُكشف قيمة الملح، فقط هل التهيئة مكتملة */
+          rateLimitConfigured: salt.configured,
           time: nowIso()
         }), request, env);
       }
@@ -110,7 +125,7 @@ export default {
         if (crossed) return crossed;
         const token = env.ADMIN_BOOTSTRAP_TOKEN;
         if (!token) return fail(503, 'bootstrap_disabled', 'لم يُضبط ADMIN_BOOTSTRAP_TOKEN على الخادم');
-        const limited = await rateLimit(env, request, 'bootstrap', limit.LIMITS.bootstrap);
+        const limited = await rateLimit(env, request, 'bootstrap', limit.LIMITS.bootstrap, null, ctx);
         if (limited) return limited;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
@@ -144,8 +159,12 @@ export default {
         if (!body.ok) return fail(body.status, body.error);
         const identifier = body.value.identifier || body.value.email || body.value.username;
         const key = loginKey(identifier);
-        /* الحد مفتاحه بصمة المعرّف المقدَّم + النافذة، لا IP خام، ويعمل عبر كل نسخ Worker */
-        const limitedLogin = await rateLimit(env, request, 'login', limit.LIMITS.login, key || 'anonymous');
+        /* حدّان مستقلان: لكل عنوان شبكة (يمنع تجاوز الحساب بتغيير الاسم)
+           ولكل معرّف حساب (يمنع تخمين كلمة مرور حساب واحد).
+           كلاهما بصمة مملّحة في D1، بلا IP خام ولا اسم مستخدم خام. */
+        const limitedIp = await rateLimit(env, request, 'login_ip', limit.LIMITS.loginIp, null, ctx);
+        if (limitedIp) return limitedIp;
+        const limitedLogin = await rateLimit(env, request, 'login', limit.LIMITS.login, key || 'anonymous', ctx);
         if (limitedLogin) return limitedLogin;
         const account = await auth.verifyLogin(env, identifier, body.value.password);
         if (!account) {
@@ -296,7 +315,7 @@ export default {
 
       /* ── الزوار والموافقة ── */
       if (path === '/api/visitors' && method === 'POST') {
-        const limitedVisitor = await rateLimit(env, request, 'visitors', limit.LIMITS.visitor);
+        const limitedVisitor = await rateLimit(env, request, 'visitors', limit.LIMITS.visitor, null, ctx);
         if (limitedVisitor) return limitedVisitor;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
@@ -305,7 +324,7 @@ export default {
         return withCors(json({ ok: true, visitorId: visitor.id, consent: Number(visitor.consent) === 1 }), request, env);
       }
       if (path === '/api/consent' && method === 'POST') {
-        const limitedConsent = await rateLimit(env, request, 'visitors', limit.LIMITS.visitor);
+        const limitedConsent = await rateLimit(env, request, 'visitors', limit.LIMITS.visitor, null, ctx);
         if (limitedConsent) return limitedConsent;
         const body = await readJson(request);
         if (!body.ok) return fail(body.status, body.error);
@@ -323,7 +342,7 @@ export default {
 
       /* ── مزامنة أحداث التعلم ── */
       if (path === '/api/events/sessions' && method === 'POST') {
-        const limitedSessions = await rateLimit(env, request, 'sessions', limit.LIMITS.sessions);
+        const limitedSessions = await rateLimit(env, request, 'sessions', limit.LIMITS.sessions, null, ctx);
         if (limitedSessions) return limitedSessions;
         const body = await readJson(request, 128 * 1024);
         if (!body.ok) return fail(body.status, body.error);
@@ -332,7 +351,7 @@ export default {
         return withCors(json(res), request, env);
       }
       if (path === '/api/events/attempts' && method === 'POST') {
-        const limitedAttempts = await rateLimit(env, request, 'attempts', limit.LIMITS.attempts);
+        const limitedAttempts = await rateLimit(env, request, 'attempts', limit.LIMITS.attempts, null, ctx);
         if (limitedAttempts) return limitedAttempts;
         const body = await readJson(request, 256 * 1024);
         if (!body.ok) return fail(body.status, body.error);
@@ -343,13 +362,24 @@ export default {
 
       /* ── تقييم المستخدم ── */
       if (path === '/api/feedback' && method === 'POST') {
-        const limitedFeedback = await rateLimit(env, request, 'feedback', limit.LIMITS.feedback);
+        const limitedFeedback = await rateLimit(env, request, 'feedback', limit.LIMITS.feedback, null, ctx);
         if (limitedFeedback) return limitedFeedback;
         const body = await readJson(request, 16 * 1024);
         if (!body.ok) return fail(body.status, body.error);
         const res = await events.submitFeedback(env, body.value);
         if (!res.ok) return fail(res.status, res.error);
         return withCors(json(res), request, env);
+      }
+
+      /* حذف تقييم مستقل (بلا معرّف زائر) بسرّ الحذف الخاص به فقط */
+      const feedbackDelete = path.match(/^\/api\/feedback\/([^/]+)$/);
+      if (feedbackDelete && method === 'DELETE') {
+        const limitedFeedbackDelete = await rateLimit(env, request, 'feedback_delete', limit.LIMITS.feedbackDelete, null, ctx);
+        if (limitedFeedbackDelete) return limitedFeedbackDelete;
+        const token = request.headers.get('x-feedback-token') || '';
+        const res = await events.deleteFeedback(env, decodeURIComponent(feedbackDelete[1]), token);
+        if (!res.ok) return fail(res.status, res.error);
+        return withCors(json({ ok: true, deleted: true }), request, env);
       }
 
       if (path.indexOf('/api/') === 0) return fail(404, 'not_found');
@@ -364,5 +394,21 @@ export default {
         message: missingTable ? 'طبّق migrations على قاعدة D1 أولًا' : 'خطأ داخلي في الخادم'
       }, 500), request, env);
     }
+  },
+
+  /* ── جدولة التنظيف (Cron Trigger): حذف صفوف حدود المعدل المنتهية ──
+     مستقلة عن أي هوية أو عدّاد طلبات، ومحدودة الصفوف لكل تشغيل. */
+  async scheduled(event, env, ctx) {
+    const task = limit.pruneExpired(env, { maxRows: 500, rounds: 4 })
+      .then(result => {
+        if (result && result.removed) console.log('rate_limits pruned:', result.removed);
+        return result;
+      })
+      .catch(error => {
+        console.error('rate limit cleanup failed', String(error && error.message || error));
+        return null;
+      });
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    return task;
   }
 };

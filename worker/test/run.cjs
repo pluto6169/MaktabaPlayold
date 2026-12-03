@@ -341,6 +341,8 @@ async function main() {
   check('لا محاولات متروكة بعد الحذف', () => assert.equal(Number(after.n), 0));
   const otherVisitor = await h.db.prepare('SELECT COUNT(*) AS n FROM game_sessions WHERE visitor_id = ?').bind(VISITOR_B).first();
   check('بيانات زائر آخر لم تُمَس', () => assert.equal(Number(otherVisitor.n), 1));
+  const purgedFeedback = await h.db.prepare('SELECT COUNT(*) AS n FROM feedback WHERE visitor_id = ?').bind(VISITOR).first();
+  check('حذف بيانات الزائر يشمل تقييماته المرتبطة', () => assert.equal(Number(purgedFeedback.n), 0));
 
   console.log('\n10) سلامة ربط المحاولات بالجلسات');
   const VISITOR_C = 'visitor_test_0003';
@@ -395,9 +397,63 @@ async function main() {
   const tycoon = r.data.data.find(g => g.gameId === 'tycoon');
   check('Tycoon لا يعرض accuracy في لوحة الإدارة', () => assert.equal(tycoon.accuracy, null));
 
+  console.log('\n12) تقييم مستقل بلا موافقة + حذف بسرّ التقييم');
+  r = await h.request('POST', '/api/feedback', {
+    gameId: 'ladder', rating: 3, comment: 'ملاحظة بلا موافقة', page: '/ladder-classification.html'
+  });
+  const standaloneId = r.data && r.data.id;
+  const standaloneToken = r.data && r.data.deleteToken;
+  check('تقييم بلا معرّف زائر يُقبل ويعيد سرّ حذف', () => {
+    assert.equal(r.status, 200);
+    assert.ok(standaloneId);
+    assert.match(String(standaloneToken || ''), /^[A-Za-z0-9_-]{32,128}$/);
+  });
+  const standaloneRow = await h.db.prepare('SELECT visitor_id, comment, delete_token_hash FROM feedback WHERE id = ?')
+    .bind(standaloneId).first();
+  check('التقييم المستقل يُحفظ بلا معرّف زائر وبصمة سرّ فقط', () => {
+    assert.equal(standaloneRow.visitor_id, null);
+    assert.equal(standaloneRow.comment, 'ملاحظة بلا موافقة');
+    assert.ok(standaloneRow.delete_token_hash);
+    assert.notEqual(standaloneRow.delete_token_hash, standaloneToken);
+  });
+
+  r = await h.request('DELETE', '/api/feedback/' + standaloneId);
+  check('حذف التقييم بلا سرّ يُرفض', () => assert.equal(r.status, 403));
+  r = await h.request('DELETE', '/api/feedback/' + standaloneId, undefined, { 'x-feedback-token': DELETE_TOKEN });
+  check('حذف التقييم بسرّ زائر آخر يُرفض', () => assert.equal(r.status, 403));
+  r = await h.request('DELETE', '/api/feedback/' + standaloneId, undefined, { 'x-feedback-token': String(standaloneToken).slice(0, -2) + 'xy' });
+  check('حذف التقييم بسرّ معدَّل يُرفض', () => assert.equal(r.status, 403));
+  const survived = await h.db.prepare('SELECT COUNT(*) AS n FROM feedback WHERE id = ?').bind(standaloneId).first();
+  check('لا يُحذف التقييم قبل التحقق من سرّه', () => assert.equal(Number(survived.n), 1));
+  r = await h.request('DELETE', '/api/feedback/' + standaloneId, undefined, { 'x-feedback-token': standaloneToken });
+  check('حذف التقييم بسرّه الصحيح ينجح', () => assert.equal(r.status, 200));
+  const goneRow = await h.db.prepare('SELECT COUNT(*) AS n FROM feedback WHERE id = ?').bind(standaloneId).first();
+  check('التقييم المستقل اختفى من القاعدة', () => assert.equal(Number(goneRow.n), 0));
+  r = await h.request('DELETE', '/api/feedback/' + standaloneId, undefined, { 'x-feedback-token': standaloneToken });
+  check('إعادة الحذف نفسه تُرجع 404', () => assert.equal(r.status, 404));
+
+  console.log('\n13) تنظيف صفوف حدود المعدل المنتهية (Cron)');
+  const expiredAt = new Date(Date.now() - 3600 * 1000).toISOString();
+  const liveAt = new Date(Date.now() + 3600 * 1000).toISOString();
+  const seedBucket = h.db.prepare(
+    'INSERT INTO rate_limits (bucket, scope, count, window_start, expires_at) VALUES (?, ?, ?, ?, ?)'
+  );
+  await seedBucket.bind('bucket-expired-low', 'visitors', 1, expiredAt, expiredAt).run();
+  await seedBucket.bind('bucket-expired-two', 'login', 2, expiredAt, expiredAt).run();
+  await seedBucket.bind('bucket-expired-zero', 'feedback', 0, expiredAt, expiredAt).run();
+  await seedBucket.bind('bucket-live', 'login', 1, new Date().toISOString(), liveAt).run();
+  await h.worker.scheduled({ cron: '23 * * * *', scheduledTime: Date.now() }, h.env, h.ctx);
+  await h.drain();
+  const leftovers = await h.db.prepare(
+    "SELECT COUNT(*) AS n FROM rate_limits WHERE bucket IN ('bucket-expired-low','bucket-expired-two','bucket-expired-zero')"
+  ).first();
+  check('التنظيف المجدول يحذف المنتهي ولو كان طلبًا واحدًا', () => assert.equal(Number(leftovers.n), 0));
+  const liveRow = await h.db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE bucket = 'bucket-live'").first();
+  check('التنظيف المجدول لا يمس الصفوف الحيّة', () => assert.equal(Number(liveRow.n), 1));
+
   h.close();
 
-  console.log('\n12) Bootstrap متزامن + حدود المعدل');
+  console.log('\n14) Bootstrap متزامن + حدود المعدل');
   const concurrency = await testConcurrentBootstrap();
   check('طلبات Bootstrap المتزامنة تُنتج مالكًا واحدًا فقط', () => {
     assert.equal(concurrency.created, 1);
@@ -410,6 +466,30 @@ async function main() {
     assert.ok(limits.retryAfter > 0);
   });
   check('تعود الخدمة طبيعية بعد انتهاء النافذة', () => assert.equal(limits.recovered, 401));
+
+  console.log('\n15) تهيئة السرّ وهوية العميل في حدود المعدل');
+  const config = await testRateLimitConfig();
+  check('غياب RATE_LIMIT_SALT يرفض المسارات المحمية بـ503 (فشل مغلق)', () => {
+    assert.equal(config.withoutSalt, 503);
+    assert.equal(config.withoutSaltError, 'rate_limit_unconfigured');
+  });
+  check('/api/health يعلن أن حماية الطلبات غير مهيأة بلا كسر', () => assert.equal(config.healthConfigured, false));
+  check('X-Forwarded-For لا تُوثق افتراضيًا (دلو مشترك واحد)', () => {
+    assert.equal(config.xffFirstAllowed, true);
+    assert.equal(config.xffSecondAllowed, false);
+  });
+  check('CF-Connecting-IP تُوثق فتعطي كل عنوان دلوه', () => {
+    assert.equal(config.cfFirstAllowed, true);
+    assert.equal(config.cfSecondAllowed, true);
+  });
+  check('X-Forwarded-For تُقرأ فقط عند التصريح بالوكيل الموثوق', () => {
+    assert.equal(config.trustedFirstAllowed, true);
+    assert.equal(config.trustedSecondAllowed, true);
+  });
+  check('ملح قصير جدًا يُرفض كخطأ تهيئة', () => assert.equal(config.shortSaltRejected, true));
+  const loginLimits = await testLoginLimits();
+  check('تغيير اسم المستخدم من عنوان واحد لا يتجاوز الحماية', () => assert.ok(loginLimits.blocked >= 1));
+  check('عنوان آخر غير متأثر بحجب عنوان سابق', () => assert.equal(loginLimits.otherIp, 401));
 
   const failed = results.filter(x => !x.ok);
   console.log('\n────────────────────────────');
@@ -561,6 +641,75 @@ async function testRateLimit() {
   const after = await h.request('POST', '/api/admin/login', { identifier: 'owner', password: 'wrong-password' });
   h.close();
   return { blocked, retryAfter, recovered: after.status };
+}
+
+/* ── تهيئة سرّ حدود المعدل وهوية العميل ── */
+async function testRateLimitConfig() {
+  const bare = await createHarness({ noSalt: true });
+  const refused = await bare.request('POST', '/api/feedback', { gameId: 'ladder', rating: 5 });
+  const health = await bare.request('GET', '/api/health');
+  bare.close();
+
+  const h = await createHarness();
+  const mod = await import('../src/ratelimit.js');
+  const env = { DB: h.db, RATE_LIMIT_SALT: 'unit-test-only-salt-0123456789abcdefgh' };
+  const trustedEnv = Object.assign({}, env, { RATE_LIMIT_TRUST_FORWARDED_FOR: '1' });
+  const url = 'https://api.test.local/api/probe';
+  const req = headers => new Request(url, { headers: headers || {} });
+  let scopeCounter = 0;
+  const scope = name => 'unit_' + name + '_' + Date.now() + '_' + (scopeCounter++);
+
+  const xffScope = scope('xff');
+  const xffA = await mod.hit(env, req({ 'x-forwarded-for': '198.51.100.1' }), xffScope, { limit: 1, windowSeconds: 60 });
+  const xffB = await mod.hit(env, req({ 'x-forwarded-for': '198.51.100.2' }), xffScope, { limit: 1, windowSeconds: 60 });
+
+  const cfScope = scope('cf');
+  const cfA = await mod.hit(env, req({ 'cf-connecting-ip': '198.51.100.10' }), cfScope, { limit: 1, windowSeconds: 60 });
+  const cfB = await mod.hit(env, req({ 'cf-connecting-ip': '198.51.100.11' }), cfScope, { limit: 1, windowSeconds: 60 });
+
+  const trustScope = scope('trust');
+  const tA = await mod.hit(trustedEnv, req({ 'x-forwarded-for': '198.51.100.20' }), trustScope, { limit: 1, windowSeconds: 60 });
+  const tB = await mod.hit(trustedEnv, req({ 'x-forwarded-for': '198.51.100.21' }), trustScope, { limit: 1, windowSeconds: 60 });
+
+  let shortSaltRejected = false;
+  try {
+    await mod.hit({ DB: h.db, RATE_LIMIT_SALT: 'too-short' }, req({}), scope('short'), { limit: 1, windowSeconds: 60 });
+  } catch (error) {
+    shortSaltRejected = error && error.name === 'RateLimitConfigError';
+  }
+
+  h.close();
+  return {
+    withoutSalt: refused.status,
+    withoutSaltError: refused.data && refused.data.error,
+    healthConfigured: health.data && health.data.rateLimitConfigured,
+    xffFirstAllowed: xffA.allowed,
+    xffSecondAllowed: xffB.allowed,
+    cfFirstAllowed: cfA.allowed,
+    cfSecondAllowed: cfB.allowed,
+    trustedFirstAllowed: tA.allowed,
+    trustedSecondAllowed: tB.allowed,
+    shortSaltRejected
+  };
+}
+
+/* ── حد الدخول: عنوان الشبكة + معرّف الحساب ── */
+async function testLoginLimits() {
+  const h = await createHarness();
+  const ip = '203.0.113.5';
+  let blocked = 0;
+  /* أسماء مستخدمين مختلفة من نفس العنوان: حد الحساب لا يحمي هنا، فيجب أن يحمي حد العنوان */
+  for (let i = 0; i < 16; i++) {
+    const res = await h.request('POST', '/api/admin/login', {
+      identifier: 'user' + i, password: 'wrong-password'
+    }, { 'cf-connecting-ip': ip });
+    if (res.status === 429) blocked += 1;
+  }
+  const otherIp = await h.request('POST', '/api/admin/login', {
+    identifier: 'user' + 99, password: 'wrong-password'
+  }, { 'cf-connecting-ip': '203.0.113.6' });
+  h.close();
+  return { blocked, otherIp: otherIp.status };
 }
 
 main().catch(err => {

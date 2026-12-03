@@ -6,7 +6,7 @@
    - لا نصوص حرة ولا انطباعات خاطئة ولا XP موثوق من المتصفح.
    ============================================================ */
 
-import { clampInt, nowIso, randomToken, safeText } from './http.js';
+import { clampInt, nowIso, randomToken, safeText, constantTimeEqual } from './http.js';
 
 /* الألعاب التسع المعتمدة في واجهة المنصة، إضافة إلى صفحة مطابقة المفاهيم
    التي تُسجّل محاولاتها فعلاً فتُقبل بياناتها ولا تُفقد. */
@@ -264,16 +264,36 @@ export async function submitFeedback(env, body) {
   }
 
   const id = 'fb_' + randomToken(9);
+  /* سرّ حذف خاص بهذا التقييم: يُعاد للعميل مرة واحدة، ويُحفظ على الخادم بصمته فقط.
+     يتيح حذف تقييم مستقل (بلا معرّف زائر) بلا الاعتماد على بيانات التعلم. */
+  const deleteToken = randomToken(24);
+  const deleteTokenHashValue = await hashDeleteToken(deleteToken);
   try {
     await env.DB.prepare(
-      `INSERT INTO feedback (id, visitor_id, learner_id, game_id, page, session_id, rating, comment, review_status, created_at)
-       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'visible', ?)`
-    ).bind(id, visitorId, gameId, page, sessionId, rating, comment || null, nowIso()).run();
+      `INSERT INTO feedback (id, visitor_id, learner_id, game_id, page, session_id, rating, comment, review_status, created_at, delete_token_hash)
+       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'visible', ?, ?)`
+    ).bind(id, visitorId, gameId, page, sessionId, rating, comment || null, nowIso(), deleteTokenHashValue).run();
   } catch (e) {
     if (/UNIQUE/i.test(String(e && e.message || e))) {
       return { ok: false, status: 409, error: 'duplicate_feedback' };
     }
     throw e;
   }
-  return { ok: true, id, rating };
+  return { ok: true, id, rating, deleteToken };
+}
+
+/* حذف تقييم بسرّه الخاص: معرّف التقييم وحده لا يكفي، ولا سرّ جهاز آخر */
+export async function deleteFeedback(env, feedbackId, token) {
+  const id = String(feedbackId || '').trim();
+  if (!ID_RE.test(id)) return { ok: false, status: 400, error: 'invalid_feedback' };
+  const row = await env.DB.prepare('SELECT id, delete_token_hash FROM feedback WHERE id = ?').bind(id).first();
+  if (!row) return { ok: false, status: 404, error: 'not_found' };
+  const stored = String(row.delete_token_hash || '');
+  const provided = await deleteTokenHash(token);
+  if (!stored) return { ok: false, status: 403, error: 'delete_token_missing' };
+  if (!provided || !constantTimeEqual(provided, stored)) {
+    return { ok: false, status: 403, error: 'invalid_delete_token' };
+  }
+  await env.DB.prepare('DELETE FROM feedback WHERE id = ?').bind(id).run();
+  return { ok: true, deleted: true };
 }

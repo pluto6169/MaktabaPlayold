@@ -1,12 +1,22 @@
 # ============================================================
-# MaktabaPlay Worker — أسرار التطوير المحلي
-# انسخ هذا الملف إلى worker/.dev.vars (مستبعد من Git) واملأ القيم.
-# لا تضع أي قيمة حقيقية في هذا الملف أو في المستودع.
+# MaktabaPlay Worker — نموذج متغيّرات التطوير المحلي
+# انسخه إلى worker/.dev.vars (مستبعد من Git) ثم املأ القيم.
+# لا تضع أي قيمة حقيقية في هذا الملف ولا في wrangler.jsonc.
 # ============================================================
 
-# سر إعداد أول حساب إدارة. وَلِّد قيمة عشوائية طويلة:
-#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-ADMIN_BOOTSTRAP_TOKEN=
+# سرّ إنشاء أول حساب إدارة (استخدمه مرة واحدة، ثم احذفه).
+# توليد: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+ADMIN_BOOTSTRAP_TOKEN=replace-with-a-random-43-char-token
+
+# سرّ إلزامي لبصمات حدود المعدل: 32 حرفًا على الأقل، عشوائي عالي الإنتروبيا.
+# توليد: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# لا تضع قيمة حقيقية هنا في المستودع؛ هذه قيمة تطوير مؤقتة فقط.
+# بدونه تُرفض المسارات المحمية بـ503 (rate_limit_unconfigured).
+RATE_LIMIT_SALT=local-dev-only-salt-replace-me-0123456789abcdef
 
 # اختياري: تقليل تكلفة PBKDF2 في الاختبارات المحلية فقط (الحد الأدنى 10000)
 # PBKDF2_ITERATIONS=10000
+
+# (اختياري) لا تفعّله إلا خلف وكيل عكسي موثوق يكتب X-Forwarded-For بنفسه.
+# على Cloudflare نستخدم CF-Connecting-IP دائمًا ولا حاجة له.
+# RATE_LIMIT_TRUST_FORWARDED_FOR=1
