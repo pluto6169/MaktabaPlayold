@@ -76,6 +76,9 @@ jobs:
       - name: Data lifecycle — progress vs delete secrets (required)
         run: node tools/test-data-lifecycle.js
 
+      - name: Question engine — public content reaches the player (required)
+        run: node tools/test-question-engine.js
+
       - name: Release contract — catalog, policies, sitemap, secrets (required)
         run: node tools/check-release-contract.js
 

@@ -7,6 +7,10 @@
 
   const EXPOSURE_KEY = 'maktabaplay.exposure.v1';
   const ITEM_STATS_KEY = 'maktabaplay.itemstats.v1';
+  /* الحالات الصالحة للعب العلني — نفس قائمة assets/js/content/content-policy.js
+     (PUBLIC_STATUS). كانت المقارنة على 'approved' وحدها، فكانت كل قضايا
+     محقق MARC21 المولّدة (demo-approved) تُستبعد، فيصل المتعلم إلى جولة فارغة. */
+  const PUBLIC_STATUSES = ['approved', 'demo-approved'];
 
   function readJson(key, fallback) {
     try {
@@ -79,7 +83,7 @@
 
     const eligible = (Array.isArray(items) ? items : []).filter(item => {
       if (!item) return false;
-      if (approvedOnly && item.status && item.status !== 'approved') return false;
+      if (approvedOnly && item.status && PUBLIC_STATUSES.indexOf(item.status) === -1) return false;
       return true;
     });
 
