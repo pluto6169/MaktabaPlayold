@@ -73,6 +73,9 @@ jobs:
       - name: Feedback widget reload behaviour (required)
         run: node tools/test-feedback-widget.js
 
+      - name: Data lifecycle — progress vs delete secrets (required)
+        run: node tools/test-data-lifecycle.js
+
       - name: Release contract — catalog, policies, sitemap, secrets (required)
         run: node tools/check-release-contract.js
 

@@ -198,6 +198,13 @@
 
 /* بيانات */
 .mpl-data { display: flex; flex-wrap: wrap; gap: 8px; }
+.mpl-data--rows { display: grid; gap: 8px; }
+.mpl-data__row {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+  border: 1px solid #22314a; border-radius: 12px; padding: 10px 12px; background: rgba(255, 255, 255, .025);
+}
+.mpl-data__row b { display: block; margin-bottom: 2px; color: #e9f1fa; font-size: 12.5px; }
+.mpl-data__row small { color: #8296ad; font-size: 10.5px; line-height: 1.7; }
 .mpl-note { margin-top: 10px; font-size: 11px; color: #6f8398; line-height: 1.8; }
 
 /* أزرار */

@@ -78,6 +78,38 @@
     });
   }
 
+  /* كل تقييمات هذا المتصفح — معرّفات فقط، بلا أسرار (لواجهة «إدارة بياناتي») */
+  function stored() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(TOKEN_PREFIX) !== 0) continue;
+        var rest = key.slice(TOKEN_PREFIX.length);
+        var dot = rest.indexOf('.');
+        if (dot < 1) continue;
+        if (!localStorage.getItem(key)) continue;
+        out.push({ gameId: rest.slice(0, dot), id: rest.slice(dot + 1) });
+      }
+    } catch (e) { /* private mode */ }
+    return out.sort(function (a, b) {
+      if (a.gameId !== b.gameId) return a.gameId < b.gameId ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+  }
+  /* حذف تقييم محفوظ: لا يُمسح السرّ إلا بعد نجاح الخادم أو 404 */
+  function remove(gameId, id) {
+    var token = '';
+    try { token = localStorage.getItem(tokenKey(gameId, id)) || ''; } catch (e) { token = ''; }
+    if (!token) return Promise.resolve({ ok: false, reason: 'no-token' });
+    return deleteRating(id, token).then(function () {
+      dropToken(gameId, id);
+      return { ok: true };
+    }, function (error) {
+      return { ok: false, reason: (error && error.message) || 'delete-failed' };
+    });
+  }
+
   function deleteLabel(count) {
     return count === 1 ? 'احذف تقييمي السابق' : 'احذف تقييماتي السابقة (' + count + ')';
   }
@@ -285,7 +317,13 @@
   }
   injectStyles();
 
-  window.MPFeedback = { mount: mount, mountAll: mountAll, enabled: enabled };
+  window.MPFeedback = {
+    mount: mount,
+    mountAll: mountAll,
+    enabled: enabled,
+    stored: stored,
+    remove: remove
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mountAll(); });
   else mountAll();

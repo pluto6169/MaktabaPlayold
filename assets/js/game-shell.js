@@ -424,7 +424,8 @@
     });
     root.querySelector('[data-reset-tut]').addEventListener('click', () => {
       try {
-        Object.keys(localStorage).filter(k => k.indexOf('ml_tut_') === 0).forEach(k => localStorage.removeItem(k));
+        if (window.MPLocalData) window.MPLocalData.clearTutorials();
+        else Object.keys(localStorage).filter(k => k.indexOf('ml_tut_') === 0).forEach(k => localStorage.removeItem(k));
       } catch (e) { }
       window.MPSettings.sfx('click');
       const t = document.createElement('div');
@@ -437,14 +438,18 @@
     root.querySelector('[data-clear]').addEventListener('click', () => {
       window.MPModal.confirm({
         title: 'مسح التقدم المحلي؟',
-        text: 'سيُحذف أفضل نتيجة وسجل المراجعة وإعدادات المستويات من هذا المتصفح.',
+        text: 'سيُحذف XP والشارات وأفضل النتائج وسجل المراجعة وإعدادات الصوت والحركة من هذا المتصفح. تبقى بيانات التعلم المحلية (لها زر مستقل في صفحة «تعلّمي»)، وتبقى موافقتك على المشاركة ومعرّف الزائر وأسرار حذف التقييمات وأي جولات لم تُرسل بعد.',
         ok: 'نعم، امسح'
       }).then(ok => {
         if (!ok) return;
         try {
-          Object.keys(localStorage)
-            .filter(k => k.indexOf('maktabaplay.') === 0 || k.indexOf('ml_') === 0)
-            .forEach(k => localStorage.removeItem(k));
+          /* قائمة صريحة بدل البادئة العامة: الحذف بـ maktabaplay. كان يمسح معه
+             أسرار حذف التقييمات وهوية الزائر والموافقة وطابور المزامنة. */
+          if (!window.MPLocalData) {
+            console.warn('MPLocalData غير محمّل — أُلغي المسح حفاظًا على بياناتك.');
+            return;
+          }
+          window.MPLocalData.clearProgress();
         } catch (e) { }
         window.MPSettings.reset();
         location.reload();

@@ -31,6 +31,29 @@
     <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:-1px">جارٍ تحميل تقدمك… كل الحساب يتم في متصفحك.</p>
   </main>
 
+  <section class="mpl-wrap mpl-main" aria-labelledby="mpDataTitle">
+    <div class="mpl-card">
+      <div class="mpl-card__head">
+        <h2 id="mpDataTitle">إدارة بياناتي</h2>
+        <small>مرتبطة بمتصفح هذا الجهاز — بلا حساب</small>
+      </div>
+      <p class="mpl-muted">MaktabaPlay يعمل بلا حساب، فالبيانات هنا مرتبطة بهذا المتصفح وحده. هذه البطاقة تفصل ثلاثة أشياء تختلط عادة: ما يُحفظ محليًا، وما أرسلته أنت إلى الخادم، والتقييمات التي يملك هذا الجهاز مفتاح حذفها.</p>
+
+      <h3 style="margin:18px 0 8px;font-size:13.5px;color:#fff">تقييمات أرسلتها من هذا المتصفح</h3>
+      <div data-mp-feedback-list></div>
+
+      <h3 style="margin:18px 0 8px;font-size:13.5px;color:#fff">بيانات التعلم والموافقة</h3>
+      <div data-mp-consent></div>
+
+      <ul class="mpl-note" style="padding-inline-start:18px">
+        <li><b>محلي على جهازك:</b> XP والشارات وأفضل النتائج وسجل الأخطاء وبيانات التعلم المحلية. لا يصل منها شيء إلى الخادم إلا إذا فعّلت المشاركة.</li>
+        <li><b>مرسل إلى الخادم:</b> ملخص الجولات والمحاولات المرتبطة بمعرّف زائر عشوائي، وفقط بعد موافقتك الصريحة.</li>
+        <li><b>التقييمات:</b> تُرسَل عند ضغطك «أرسل التقييم» بلا حاجة إلى موافقة، ولكل تقييم مفتاح حذف على هذا الجهاز.</li>
+      </ul>
+      <p class="mpl-note">مسح «تقدمي» في هذه الصفحة يحذف بيانات التقدم المحلية فقط، ولا يحذف ما أُرسل إلى الخادم، ولا مفتاح حذف الزائر، ولا مفاتيح حذف التقييمات. لحذف ما على الخادم استخدم بطاقة المشاركة أعلاه (حذف بياناتي من الخادم) أو احذف كل تقييم من قائمته. مسح بيانات المتصفح لا يحذف نسخة الخادم، لكنه يزيل مفاتيح الحذف من جهازك، فتبقى الطلبات اليدوية عبر صفحة التواصل.</p>
+    </div>
+  </section>
+
   <input type="file" id="mplImportFile" accept="application/json,.json" hidden>
 
   <script src="data/library-terms.js"></script>
@@ -42,6 +65,7 @@
   <script src="assets/js/backend-config.js"></script>
   <script src="assets/js/mp-cloud-sync.js"></script>
   <script src="assets/js/mp-feedback.js"></script>
+  <script src="assets/js/mp-data-center.js"></script>
   <script src="assets/js/learning/learner-state.js"></script>
   <script src="assets/js/learning/review-scheduler.js"></script>
   <script src="assets/js/learning/progress-engine.js"></script>
