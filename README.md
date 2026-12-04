@@ -83,7 +83,7 @@ The platform currently features **nine** interactive learning games covering cat
 * **Frontend:** Semantic HTML5, modern CSS3, and Vanilla JavaScript (ES6+).
 * **Architecture:** Modular JavaScript structure for maintainable game logic and state management; a single game catalog (`data/games.js`) feeds progress, learner state, and the sync layer.
 * **Optional backend:** Cloudflare **Workers + D1** with **Wrangler 4** (`worker/`), providing an admin panel at `/admin/`, a content studio, anonymous consent-based learning sync, and game feedback. The static site keeps working with no backend configured.
-* **Quality gates:** GitHub Actions runs catalog, content, provenance, analytics, integration, accessibility-oriented game tests, plus Worker API/D1 tests and a Wrangler deploy dry-run.
+* **Quality gates:** GitHub Actions runs catalog, content, provenance, analytics, integration, accessibility-oriented game tests, feedback-widget reload tests, and a data-lifecycle gate (`tools/test-data-lifecycle.js`) proving that clearing local progress cannot erase delete secrets, visitor identity, consent or the unsent sync queue (`docs/DATA_LIFECYCLE.md`), plus Worker API/D1 tests and a Wrangler deploy dry-run.
 * **Version Control & Hosting:** Managed with Git/GitHub and deployed via GitHub Pages (for the site) and Cloudflare Workers (for the API, when enabled).
 
 ---
